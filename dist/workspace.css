@@ -931,3 +931,9 @@
 }
 
 #save-state[data-failed="true"]{color:#993e32;font-weight:600}
+
+/* Suggestions stay beneath the name field, including in compact controls. */
+@media screen{
+ body[data-controls]:not(.arrange-view) #editor .chord-suggestion{display:block;min-height:28px;max-width:100%;margin-top:2px;line-height:28px;font-size:14px}
+ body[data-controls]:not(.arrange-view) #editor .chord-suggestion button{display:block;max-width:100%;min-height:28px;height:28px;margin:0;padding:2px 3px;border:0;background:transparent;color:var(--green);font-size:14px;line-height:24px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-underline-offset:3px}
+}
