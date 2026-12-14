@@ -62,24 +62,41 @@ function barMetrics(p,s,bar,width,options={}){
   const points=times.map((beat,i)=>({beat,x:options.proportional?19+(width-31)*beat/beats(s):i===times.length-1?width-12:19+i*spacing}));
   return {bar,width,points};
 }
+// Chord charts need space for each actual onset, not a phrase-wide maximum.
+function practiceBarMetrics(p,s,bar,available){
+ const times=barTimes(p,s,bar),km=keyMap(s.key),gaps=times.slice(0,-1).map((beat,i)=>{
+  const labels=p.chords.filter(c=>c.bar===bar&&near(c.beat,beat)),notes=visibleEvents(p).filter(e=>e.bar===bar&&near(e.beat,beat));
+  const accidental=Math.max(0,...notes.map(e=>e.pitches.filter(n=>n.alter!==km[mod(n.step,7)]).length));
+  const minimum=Math.max(28+Math.min(3,accidental)*7,...labels.map(c=>Math.min(160,textWidth(c.text,14))+12));
+  return {minimum,ideal:Math.max(minimum,(times[i+1]-beat)*40*(p.noteSpacing??1))};
+ });
+ const minimum=gaps.reduce((a,g)=>a+g.minimum,0),ideal=gaps.reduce((a,g)=>a+g.ideal,0),room=Math.max(minimum,available-31),ratio=ideal>minimum?Math.min(1,(room-minimum)/(ideal-minimum)):0;
+ let x=19;const points=times.map((beat,i)=>{const point={beat,x};if(gaps[i])x+=gaps[i].minimum+(gaps[i].ideal-gaps[i].minimum)*ratio;return point;});
+ return {bar,width:x+12,points};
+}
+function labelLines(c,row,g){
+ if(!g.practiceSpacing)return textLines(c.text,g.labelWidth,14);
+ const bar=row.bars.find(b=>b.bar===c.bar),at=interpolate(bar.points,c.beat),next=bar.points.find(p=>p.beat>c.beat)?.x??bar.width-12;
+ return textLines(c.text,Math.max(24,next-at-12),14);
+}
 function interpolate(points,beat){for(let i=1;i<points.length;i++){if(beat<=points[i].beat){const a=points[i-1],b=points[i];return a.x+(b.x-a.x)*(beat-a.beat)/(b.beat-a.beat);}}return points.at(-1).x;}
 export function geometry(p,s,options={}){
   try{p=withVisibleGaps(p,s);}catch{}
-  const maxWidth=Math.max(280,options.maxWidth||p.width||700),left=Math.max(71+Math.abs(KEYS[s.key]||0)*8,...(p.clef==='grand'?['treble','bass']:[p.clef]).map(c=>notationLead(c,s.key,s.time)));
+  const maxWidth=Math.max(options.practiceSpacing?160:280,options.maxWidth||p.width||700),left=Math.max(71+Math.abs(KEYS[s.key]||0)*8,...(p.clef==='grand'?['treble','bass']:[p.clef]).map(c=>notationLead(c,s.key,s.time)));
   const {width:barWidth,labelWidth}=phraseSpacing(p,s,maxWidth,left,options);
   const staves=p.clef==='grand'?2:1,rows=[];let row={index:0,bars:[],width:left+12};
-  for(let b=0;b<p.bars;b++){let metric=barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
+  for(let b=0;b<p.bars;b++){let metric=options.practiceSpacing?practiceBarMetrics(p,s,b,maxWidth-left-12):barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
   if(row.bars.length)rows.push(row);
   // Practice systems use the box width; their bar count still follows the
   // space needed by the music rather than a fixed bars-per-line setting.
   if(options.fillWidth)for(const r of rows){
     const extra=Math.max(0,maxWidth-r.width)/r.bars.length;let x=left;
-    r.bars=r.bars.map(b=>{const metric=barMetrics(p,s,b.bar,b.width+extra,options);metric.x=x;metric.row=r.index;x+=metric.width;return metric;});r.width=x+12;
+    r.bars=r.bars.map(b=>{const width=b.width+extra,ratio=(width-31)/(b.width-31),metric={...b,width,points:b.points.map(p=>({...p,x:19+(p.x-19)*ratio}))};metric.x=x;metric.row=r.index;x+=metric.width;return metric;});r.width=x+12;
   }
   let y=0;
   for(const r of rows){
     r.y=y;const indices=r.bars.map(b=>b.bar),es=visibleEvents(p).filter(e=>indices.includes(e.bar)&&!e.id.startsWith('piano-preview'));
-    const chordLineCount=Math.max(1,...p.chords.filter(c=>indices.includes(c.bar)).map(c=>textLines(c.text,labelWidth,14).length));
+    const chordLineCount=Math.max(1,...p.chords.filter(c=>indices.includes(c.bar)).map(c=>labelLines(c,r,{labelWidth,practiceSpacing:options.practiceSpacing}).length));
     const extents=Array.from({length:staves},(_,staff)=>{const entries=r.bars.flatMap(bar=>es.filter(e=>e.staff===staff&&e.bar===bar.bar).sort((a,b)=>a.beat-b.beat).map(e=>({event:{...e,info:e.measureRest?{base:4,dotted:false,triplet:false}:durationInfo(e)},x:bar.x+interpolate(bar.points,e.beat)})));return notationExtents(entries,p.clef==='grand'?(staff?'bass':'treble'):p.clef,s.time,tupletGroups(entries.filter(i=>!i.event.implicitGap).map(i=>i.event),s));});
     r.top=y+(es.some(e=>durationInfo(e).triplet)?20:0)+Math.max(42,18+chordLineCount*16+extents[0].above);
     r.hasNoteLyrics=phraseLyricsVisible(p)&&es.some(e=>e.lyric);r.bassLyrics=false;
@@ -94,7 +111,7 @@ export function geometry(p,s,options={}){
     r.reminderLines=r.index===rows.length-1?textLines(p.reminder||'',Math.max(100,r.width-30),12):[];r.reminderY=y+r.height+8;if(r.reminderLines.length)r.height+=r.reminderLines.length*16+12;
     y+=r.height+20;
   }
-  return {gap:10,top:rows[0]?.top||48,left,width:Math.max(...rows.map(r=>r.width),200),height:Math.max(90,y-20),staves,rows,maxWidth,labelWidth};
+  return {gap:10,top:rows[0]?.top||48,left,width:Math.max(...rows.map(r=>r.width),200),height:Math.max(90,y-20),staves,rows,maxWidth,labelWidth,practiceSpacing:!!options.practiceSpacing};
 }
 export function positionAt(g,p,s,bar,beat,staff=0){const r=g.rows.find(r=>r.bars.some(b=>b.bar===bar))||g.rows[0],b=r.bars.find(b=>b.bar===bar)||r.bars[0];return {x:b.x+interpolate(b.points,beat),y:r.staffTops[Math.min(staff,r.staffTops.length-1)],row:r,bar:b};}
 export function staffAtPoint(g,y){
@@ -160,7 +177,7 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
       }
     }
     if(staves.length===2)new VF.StaveConnector(staves[0],staves[1]).setType(VF.StaveConnector.type.BRACE).setContext(ctx).draw();
-    for(const c of p.chords.filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt(g,p,s,c.bar,c.beat).x,lines=textLines(c.text,g.labelWidth,14),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label${selected?.chord?.bar===c.bar&&near(selected.chord.beat,c.beat)?' chord-label-selected':''}" role="button" tabindex="0" aria-label="Edit chord name ${esc(c.text)}" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
+    for(const c of p.chords.filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt(g,p,s,c.bar,c.beat).x,lines=labelLines(c,row,g),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label${selected?.chord?.bar===c.bar&&near(selected.chord.beat,c.beat)?' chord-label-selected':''}" role="button" tabindex="0" aria-label="Edit chord name ${esc(c.text)}" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
     row.reminderLines.forEach((text,i)=>ctx.out.push(`<text x="18" y="${row.reminderY+i*16}" class="practice-reminder" font-family="Arial" font-size="12" fill="#56645b">${esc(text)}</text>`));
     for(const bar of row.bars){const text=phraseLyricsVisible(p)?barLyric(p,bar.bar):'';if(text){const width=bar.width-22,fit=lyricFit(text,width);ctx.out.push(`<text x="${bar.x+bar.width/2}" y="${row.lyricY}" text-anchor="middle" class="lyric bar-lyric" data-lyric-bar="${bar.bar}" style="font-size:${fit.fontSize}px;letter-spacing:${fit.spacing}px" ${fit.length>=width-1?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(text)}</text>`);}}
 

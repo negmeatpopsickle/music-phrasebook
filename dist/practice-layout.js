@@ -16,7 +16,7 @@ export function ensurePracticeLayout(song){
 export function practiceSource(item,song){
  const source=item.source,original=source?.phrase||song.phrases.find(p=>p.id===item.phraseId);if(!original)return null;
  const score=source?{...song,key:source.key,time:source.time,tempo:source.tempo}:song;
- const phrase={...original,id:item.id,width:item.width,pageSpacing:item.spacing,pageScale:item.musicSize,practiceBox:item,practiceScore:{key:score.key,time:score.time,tempo:score.tempo}};
+ const phrase={...original,id:item.continuationOf||item.id,width:item.width,pageSpacing:item.spacing,pageScale:item.musicSize,practiceBox:item,practiceScore:{key:score.key,time:score.time,tempo:score.tempo}};
  return {phrase,score};
 }
 export function practiceSequence(song,page=null){
@@ -63,4 +63,11 @@ export function wrapPracticeText(text,width,measure){
    line+=part;
   }lines.push(line);
  }return lines;
+}
+
+export function practiceDropPosition(item,point,pages,scale=1){
+ if(!pages.length)return {...item};
+ const distance=r=>Math.max(r.left-point.x,0,point.x-r.right)**2+Math.max(r.top-point.y,0,point.y-r.bottom)**2;
+ const page=pages.reduce((best,p)=>distance(p)<distance(best)?p:best,pages[0]);
+ const next={...item,page:page.page};return movePracticeItem(next,(point.x-page.left)/scale,(point.y-page.top)/scale);
 }

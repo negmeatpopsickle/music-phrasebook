@@ -15,12 +15,12 @@ test('legacy phrases become independent boxes, and moving or resizing one never 
  validateSong(JSON.parse(JSON.stringify(s)));assert.equal(pageLayout(s)[0].pieces.find(q=>q.box.id===a.id).x,220);
 });
 
-test('resized phrase boxes fit all music within their boundaries with independent bar counts and spacing',()=>{
+test('small practice boxes continue on later sheets without shrinking or losing music',()=>{
  const s=freshSong(),p=s.phrases[0];p.bars=8;for(let i=0;i<32;i++)add(p,s,i,1,60+i%5);
  const box=ensurePracticeLayout(s).items[0];Object.assign(box,{x:0,y:0,width:300,height:180,barsPerLine:4,spacing:.7,musicSize:1.4});
- const piece=pageLayout(s)[0].pieces[0],source=practiceSource(box,s),g=geometry({...source.phrase,noteSpacing:box.spacing},source.score,{maxWidth:box.width/box.musicSize,barsPerLine:4,guitar:true});
- assert.deepEqual(g.rows.map(r=>r.bars.length),[4,4]);assert.ok(piece.notationWidth<=box.width+.001);assert.ok(piece.notationHeight*piece.scale+35<=box.height+.001);
- assert.equal(piece.rowEnd,g.rows.length);assert.match(pagePhraseSVG(piece,s),/data-phrase=/);validateSong(s);
+ const pieces=pageLayout(s).flatMap(page=>page.pieces),rows=pieces.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(r=>r.bars.map(b=>b.bar)));
+ assert.deepEqual(rows,[0,1,2,3,4,5,6,7]);assert.ok(pieces.length>1);
+ for(const piece of pieces){assert.ok(piece.notationWidth<=box.width+.001);assert.ok(piece.y+piece.height<=850.001);assert.equal(piece.scale,.72);assert.match(pagePhraseSVG(piece,s),/data-phrase=/);}validateSong(s);
 });
 
 test('removing a box keeps its original phrase and does not silently re-add it, while deliberate copies remain independent',()=>{
@@ -69,7 +69,7 @@ test('live previews use the same fitting as the final page without changing save
  const box=ensurePracticeLayout(s).items[0],saved=structuredClone(s);
  for(const changes of [{width:240,height:150},{width:500,height:400,musicSize:.5},{width:360,height:200,spacing:.5}]){
   const preview={...box,...changes},piece=practicePiece(preview,s);
-  assert.ok(piece.notationWidth<=preview.width+.001);assert.ok(piece.notationHeight*piece.scale<=preview.height-35+.001);
+  assert.ok(piece.notationWidth<=preview.width+.001);assert.ok(piece.notationHeight*piece.scale<=piece.height-35+.001);
   const copy=structuredClone(s);Object.assign(copy.practiceLayout.items[0],changes);
   const final=pageLayout(copy)[0].pieces[0];assert.equal(piece.scale,final.scale);assert.equal(piece.rowEnd,final.rowEnd);
  }
@@ -109,4 +109,22 @@ test('identical copies of a phrase keep separate SVG identities and playback cur
  const s=freshSong(),p=s.phrases[0];add(p,s,0);const a=ensurePracticeLayout(s).items[0],b=addPracticePhrase(s,s,p);Object.assign(b,{width:a.width,height:a.height,spacing:a.spacing});
  const pieces=pageLayout(s).flatMap(page=>page.pieces);assert.equal(pieces.length,2);
  for(const piece of pieces)assert.ok(pagePhraseSVG(piece,s).includes(`data-phrase="${piece.box.id}"`));
+});
+
+test('spacing keeps printed note size fixed, fits eight sparse bars, and never breaks a chord label into syllables',async()=>{
+ const {pageGeometry}=await import('../dist/page-layout.js');
+ const s=freshSong(),p=s.phrases[0];s.key='Ab';p.clef='grand';p.bars=16;
+ for(let bar=0;bar<16;bar++){insertEvent(p,s,cursorAt(bar*4,s,0),[60,63,65].map(n=>spell(n,'Ab')),4);insertEvent(p,s,cursorAt(bar*4,s,1),[spell(44,'Ab')],4);p.chords.push({bar,beat:0,text:bar===2?'A♭maj7':'A♭6'});}
+ const box=ensurePracticeLayout(s).items[0];Object.assign(box,{width:700,height:790});const sizes=[],rowCounts=[];
+ for(const spacing of [.25,.3,.45,.71,1,1.39]){box.spacing=spacing;const pieces=pageLayout(s).flatMap(page=>page.pieces),piece=pieces[0],g=pageGeometry(piece.phrase,s);sizes.push(piece.scale);rowCounts.push(g.rows.length);const svg=pagePhraseSVG(piece,s);assert.ok(svg.includes('>A♭maj7</tspan>'));}
+ assert.ok(sizes.every(n=>Math.abs(n-.72)<.00001));assert.ok(rowCounts.every((n,i)=>i===0||n>=rowCounts[i-1]));box.spacing=.3;
+ const g=pageGeometry(pageLayout(s)[0].pieces[0].phrase,s);assert.ok(g.rows[0].bars.length>=8);validateSong(s);
+});
+
+test('page drop geometry permits right-aligned placement and crossing pages at any zoom',async()=>{
+ const {practiceDropPosition}=await import('../dist/practice-layout.js');
+ const box={id:'small',type:'phrase',page:0,x:0,y:0,width:200,height:150};
+ for(const scale of [.25,.85,1.5]){const pages=[0,1].map(page=>({page,left:20,top:50+page*1000*scale,right:20+700*scale,bottom:50+page*1000*scale+850*scale}));
+  const at=practiceDropPosition(box,{x:20+480*scale,y:pages[1].top+160*scale},pages,scale);assert.equal(at.page,1);assert.ok(Math.abs(at.x-480)<.001);assert.ok(Math.abs(at.y-160)<.001);assert.equal(box.page,0);
+ }
 });

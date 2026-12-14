@@ -23,3 +23,10 @@ test('notation receives live box dimensions before release, leaving saved dimens
  h.send('pointermove',70,50);assert.equal(h.previews[1].width,460);assert.equal(h.item.width,320);
  h.send('pointerup');assert.equal(h.item.width,460);assert.equal(h.commits(),1);
 });
+
+test('a cross-page preview commits the target page and preserves free horizontal placement',()=>{
+ const handlers=new Map(),item={id:'phrase',type:'phrase',page:0,x:0,y:0,width:200,height:150},node={dataset:{layoutItem:'phrase'},style:{}},captures=new Set(),control={closest:()=>node,hasAttribute:()=>false,setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)},surface={addEventListener:(name,fn)=>handlers.set(name,fn)};
+ mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview(){throw Error('Use page geometry for a move.');},drop:(original,point)=>({...original,page:1,x:point.x/.5,y:(point.y-500)/.5}),commit:(id,next)=>Object.assign(item,next),cancel(){}});
+ const send=(type,x,y)=>handlers.get(type)({button:0,isPrimary:true,pointerId:1,clientX:x,clientY:y,target:{closest:selector=>selector.startsWith('[data-layout')?control:null},preventDefault(){},stopImmediatePropagation(){}});
+ send('pointerdown',0,0);send('pointermove',200,600);assert.equal(item.page,0);send('pointerup',200,600);assert.equal(item.page,1);assert.equal(item.x,400);assert.equal(item.y,200);
+});

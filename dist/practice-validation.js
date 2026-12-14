@@ -7,7 +7,7 @@ export function validatePracticeLayout(song,validateSong){
   if(item.type==='text'){
    if(typeof item.text!=='string'||item.text.length>4000||!number(item.fontSize,8,72)||typeof item.bold!=='boolean'||!['left','center','right'].includes(item.align))throw Error('Invalid practice text.');
   }else{
-   if(!number(item.musicSize,.3,1.8)||!number(item.spacing,.45,1.4)||!Number.isInteger(item.barsPerLine)||item.barsPerLine<0||item.barsPerLine>8)throw Error('Invalid phrase box settings.');
+   if(!number(item.musicSize,.3,1.8)||!number(item.spacing,.25,1.4)||!Number.isInteger(item.barsPerLine)||item.barsPerLine<0||item.barsPerLine>8)throw Error('Invalid phrase box settings.');
    if(item.source){const source=item.source;if(item.phraseId!=null||typeof source.title!=='string'||source.title.length>200)throw Error('Invalid copied phrase.');
     validateSong({format:'phrase-piano',version:1,title:source.title,composer:'',key:source.key,time:source.time,tempo:source.tempo,pages:30,phrases:[source.phrase]});
    }else if(!song.phrases.some(p=>p.id===item.phraseId))throw Error('A practice phrase is missing.');

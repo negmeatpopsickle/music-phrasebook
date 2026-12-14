@@ -887,3 +887,25 @@
  #layout-inspector .layout-size-control{gap:6px;font-size:12px}
  #layout-inspector #layout-size{width:100px}
 }
+
+/* One vertical music scroller keeps the controls reachable on touch devices. */
+@media screen{
+ body.arrange-view #arrangement{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:var(--practice-height,calc(100dvh - 120px));min-height:260px;overflow:visible;position:sticky;top:0;box-sizing:border-box}
+ #arrangement .practice-toolbar,#arrangement .layout-inspector{position:relative;top:auto;margin-bottom:0;border-radius:0}
+ #arrangement #papers{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 8px 20px;scroll-padding-top:12px;scrollbar-gutter:stable;touch-action:pan-x pan-y}
+ #arrangement .paper-wrap{flex:none}
+ #arrangement .practice-add-page{display:block;width:auto;margin:12px auto;min-height:40px;padding:8px 18px;font-size:14px}
+ #practice-first-page,#practice-site-top{width:34px;height:34px;min-height:34px;padding:7px;flex:none}
+ #practice-first-page svg,#practice-site-top svg{width:18px;height:18px}
+ .layout-drag-ghost{opacity:.85!important;outline:2px solid #326b61;box-shadow:0 10px 24px #243b3130;background:white;overflow:hidden}
+}
+@media screen and (max-width:700px){
+ body.arrange-view #arrangement{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+ #arrangement #papers{padding:10px 2px 18px}
+ #arrangement .practice-zoom-controls{gap:5px}
+ #arrangement #page-zoom{min-width:25px}
+ #arrangement .page-zoom{font-size:12px;gap:4px}
+ #arrangement #page-zoom-fit{padding:6px;min-height:36px;font-size:12px}
+ #arrangement #page-zoom-value{min-width:30px}
+}
+@media print{.practice-add-page,.layout-drag-ghost{display:none!important}#papers{overflow:visible!important;height:auto!important}}
