@@ -33,6 +33,7 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 - Lyrics are switched on or off separately for each phrase. Turning them off hides them in the editor and print, without deleting their text.
 - Drag phrase tabs to reorder them and double-tap a title to rename it.
 - Arrange and resize phrases and text on A4 for practice, print or PDF. Music fits its box live during resizing and music-size or spacing adjustments. Selected boxes have a clear outline. Text has a size slider. The layout can include phrases from different saved songs. A4 Undo/Redo changes only page formatting, preserving the music.
+- A4 formatting uses one permanent strip. Select a phrase or text box to adjust Size; irrelevant controls stay disabled and the page does not move when selection changes. On narrow screens the strip scrolls sideways.
 - On phones, A4 actions sit in one icon row and Zoom / Fit page stay together at the bottom. Compact / Expanded stays beside the app name in the top header.
 - Tap or click outside a popup to close it.
 - Keyboard shortcut help is shown on devices without a touchscreen. Touch controls remain available on phones and tablets.

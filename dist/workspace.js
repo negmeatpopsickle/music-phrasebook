@@ -11,6 +11,7 @@ export function organiseWorkspace(document,icon){
  for(const [id,name,label] of [['layout-add-phrase','music','Add phrase'],['layout-add-text','text','Add text'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting']]){
   const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
  }
+ for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
  const toolbar=q('.editor-toolbar');
  q('.main-transport').insertBefore(q('#play-all'),q('#loop-btn'));
 
