@@ -8,6 +8,9 @@ export function organiseWorkspace(document,icon){
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
  const files=q('#file-menu .menu');files.append(q('#song-order-btn'));
  q('.title-area').append(q('#save-state'));
+ for(const [id,name,label] of [['layout-add-phrase','music','Add phrase'],['layout-add-text','text','Add text'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting']]){
+  const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
+ }
  const toolbar=q('.editor-toolbar');
  q('.main-transport').insertBefore(q('#play-all'),q('#loop-btn'));
 

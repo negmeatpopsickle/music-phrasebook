@@ -587,12 +587,12 @@
  #signature-dialog .dialog-actions{margin-top:16px;justify-content:flex-end}
  #signature-dialog .dialog-actions button{min-height:40px}
 }
-/* Mobile uses a quiet header and separate rows rather than compressed controls. */
+/* One header row leaves more room for music on phones. */
 @media screen and (max-width:700px){
- body[data-controls] .app-header,body[data-controls]:not(.arrange-view) .app-header,body[data-controls].arrange-view .app-header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:36px 36px;gap:3px 8px;height:auto;min-height:0;padding:5px 8px}
- body[data-controls] .app-header>.brand,body[data-controls]:not(.arrange-view) .app-header>.brand,body[data-controls].arrange-view .app-header>.brand{grid-column:1;grid-row:1;font-size:20px}
- body[data-controls] .app-header>#controls-mode{grid-column:1;grid-row:2;justify-self:start;margin:0;min-height:32px;height:32px;font-size:13px;padding:3px 8px}
- .app-header nav{grid-column:2;grid-row:1/3;justify-self:end;align-self:start;gap:3px;margin:0}
+ body[data-controls] .app-header,body[data-controls]:not(.arrange-view) .app-header,body[data-controls].arrange-view .app-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:44px;gap:0 4px;height:auto;min-height:0;padding:2px 6px}
+ body[data-controls] .app-header>.brand,body[data-controls]:not(.arrange-view) .app-header>.brand,body[data-controls].arrange-view .app-header>.brand{grid-column:1;grid-row:1;font-size:clamp(15px,4.4vw,20px);min-width:0;overflow:hidden;text-overflow:ellipsis}
+ body[data-controls] .app-header>#controls-mode{grid-column:2;grid-row:1;justify-self:end;margin:0;min-height:40px;height:40px;font-size:11px;padding:3px 4px;gap:4px}
+ .app-header nav{grid-column:3;grid-row:1;justify-self:end;align-self:center;gap:0;margin:0}
  body[data-controls] .app-header nav>button.icon-button,body[data-controls] .app-header nav>details>summary.icon-button{width:36px;height:36px;min-height:36px;padding:8px}
  body[data-controls] .app-header nav .icon-button svg{width:20px;height:20px}
  .song-line{padding:3px 8px 7px;gap:4px 8px}
@@ -729,3 +729,26 @@
 }
 
 @media screen{.layout-inspector #layout-text-size{width:140px}.practice-phrase.active .layout-resize::after,.page-text-box.active .layout-resize::after{border-color:white}}
+
+@media screen{
+ .practice-zoom-controls{display:contents}
+ .practice-toolbar>button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+ .practice-toolbar>button>svg{width:20px;height:20px;flex:none}
+}
+@media screen and (max-width:700px){
+ .app-header #controls-mode .switch-track{width:24px;height:16px}
+ .app-header #controls-mode .switch-track::after{width:10px;height:10px}
+ .app-header #controls-mode[aria-checked=true] .switch-track::after{transform:translateX(8px)}
+ #arrangement .practice-toolbar{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));flex-direction:row;gap:6px;padding:5px;margin-bottom:8px}
+ #arrangement .practice-toolbar>button{width:100%;height:44px;min-height:44px;padding:10px}
+ #arrangement .practice-action-label{display:none}
+ #arrangement .layout-inspector{top:60px}
+ #arrangement .practice-zoom-controls{position:fixed;inset:auto 0 0;z-index:55;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#f8faf6;border-top:1px solid var(--line);box-shadow:0 -3px 12px #243b3110}
+ #arrangement .page-zoom{flex:1;min-width:0;display:flex;gap:6px;margin:0;font-size:13px}
+ #arrangement #page-zoom{flex:1;min-width:40px;width:auto;height:40px;min-height:40px}
+ #arrangement #page-zoom-value{min-width:36px;font-size:12px}
+ #arrangement #page-zoom-fit{flex:none;min-height:40px;padding:6px 10px;white-space:nowrap;font-size:13px}
+ body.arrange-view #notebook-main{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ body.arrange-view .corner-help{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media print{.practice-zoom-controls{display:none!important}}
