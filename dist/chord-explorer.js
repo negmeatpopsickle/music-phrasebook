@@ -133,6 +133,17 @@ export function autoPlaceExplorerDraft(draft,clef='grand',preferredStaff=0){
  routed.hands=[0,1].map(staff=>({staff,pitches:routed.notes.filter(n=>{const treble=ledger(n.step,30,38),bass=ledger(n.step,18,26);return (treble===bass?preferredStaff:treble<bass?0:1)===staff;})})).filter(g=>g.pitches.length);
  return routed;
 }
+// Automatic placement may use a free stave, but an edit must never collide
+// with an unselected accompaniment. Keep the voicing in its selected stave
+// when the other stave is already occupied during the edited note's duration.
+export function placeExplorerEdit(draft,phrase,targetId,preferredStaff=0){
+ const routed=autoPlaceExplorerDraft(draft,phrase.clef,preferredStaff),ids=new Set(Array.isArray(targetId)?targetId:[targetId]),targets=phrase.events.filter(e=>ids.has(e.id)),target=targets[0];
+ if(!target||!routed.hands)return routed;
+ const physicalStaff=e=>phrase.clef==='bass'?1:e.staff;
+ const occupied=routed.hands.some(group=>phrase.events.some(e=>!ids.has(e.id)&&physicalStaff(e)===group.staff&&e.bar===target.bar&&e.beat<target.beat+target.duration-1e-8&&e.beat+e.duration>target.beat+1e-8));
+ if(occupied)routed.hands=[{staff:physicalStaff(target),pitches:structuredClone(routed.notes)}];
+ return routed;
+}
 export function toggleExplorerColour(session,tone){
  const draft=explorerDraft(session),note=colourPitch(session.state,tone,session.key),present=draft.notes.some(n=>matchesColour(n,note));
  if(present){draft.notes=draft.notes.filter(n=>!matchesColour(n,note));if(draft.hands)for(const group of draft.hands)group.pitches=group.pitches.filter(n=>!matchesColour(n,note));}

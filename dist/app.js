@@ -23,7 +23,7 @@ import {watchEditorWidth,reflowLyricInputs} from './editor-viewport.js';
 import {barLyric,setBarLyric,lyricFit,lyricBoxes,phraseLyricsVisible} from './bar-lyrics.js';
 import {copyBarAfter,setRepeat,selectedBarRange} from './repeats.js';
 import {chordChoices,builderQuality,defaultBuilderState,builderRoot} from './chord-builder.js';
-import {colourChoices,explorerSettings,makeExplorer,explorerDraft,cycleExplorer,editExplorer,toggleExplorerColour,applyExploredChord,filterExplorer,colourPresent,autoPlaceExplorerDraft} from './chord-explorer.js';
+import {colourChoices,explorerSettings,makeExplorer,explorerDraft,cycleExplorer,editExplorer,toggleExplorerColour,applyExploredChord,filterExplorer,colourPresent,autoPlaceExplorerDraft,placeExplorerEdit} from './chord-explorer.js';
 import {snapInsertion,insertionPosition,insertionAtPoint,insertionLabel,adjacentInsertion,insertRest} from './insertion.js';
 import {chordPitchAt,selectionBox,notesInBox,deleteMusicEvents,copyMusic,pasteMusic,clipboardText,parseMusicClipboard} from './editing.js';
 import {rhythmGaps,validateRhythm,upgradeRhythm} from './score-model.js';
@@ -279,7 +279,7 @@ function cancelExplorer(render=true){
 }
 function commitExplorer(){
  if(!explorerSession||!pianoNotes.length)return;
- syncExplorerDraft();const session=explorerSession,draft=autoPlaceExplorerDraft(explorerDraft(session),phrase().clef,cursor.staff);builderOpen=false;
+ syncExplorerDraft();const session=explorerSession,targets=session.targets?.length?session.targets:session.target,draft=session.target?placeExplorerEdit(explorerDraft(session),phrase(),targets,cursor.staff):autoPlaceExplorerDraft(explorerDraft(session),phrase().clef,cursor.staff);builderOpen=false;
  const ok=session.target?mutate(()=>{const p=phrase(),ids=applyExploredChord(p,song,session.targets?.length?session.targets:session.target,draft),end=Math.max(...p.events.filter(e=>ids.includes(e.id)).map(e=>e.bar*beats(song)+e.beat+e.duration));clearPianoDraft();moveCursor(nextOpenBeat(p,song,end));}):insertNotes(structuredClone(pianoNotes),false,true);
  if(!ok){explorerSession=session;builderOpen=true;loadExplorerDraft(false);}
  else previewNotes(draft.notes,{replace:true}).catch(()=>{});
@@ -668,7 +668,7 @@ for(const [id,direction] of [['tempo-slower',-1],['tempo-faster',1]])$('#'+id).o
 $('#practice-tempo').onchange=e=>{const v=Number(e.target.value);if(!Number.isFinite(v)||v<20||v>300){e.target.value=song.tempo;toast('Choose 20 to 300 BPM.');return;}mutate(()=>song.tempo=v,{editor:false,details:true});};
 
 function rawPendingHands(){if(!entryDetails.hands)return undefined;return [0,1].map(staff=>({staff,pitches:pianoNotes.filter(n=>(entryDetails.hands.find(g=>g.pitches.some(p=>midi(p)===midi(n)))?.staff??cursor.staff)===staff)}));}
-function pendingHands(){if(explorerSession)return autoPlaceExplorerDraft({notes:pianoNotes},phrase().clef,cursor.staff).hands;return rawPendingHands();}
+function pendingHands(){if(explorerSession){const targets=explorerSession.targets?.length?explorerSession.targets:explorerSession.target;return (explorerSession.target?placeExplorerEdit({notes:pianoNotes},phrase(),targets,cursor.staff):autoPlaceExplorerDraft({notes:pianoNotes},phrase().clef,cursor.staff)).hands;}return rawPendingHands();}
 function pendingVoicing(){
  const notes=pendingHandNotes(pianoNotes,pendingHands(),phrase().clef,cursor.staff);
  return {id:uid(),name:entryDetails.chord||'Voicing',chord:entryDetails.chord||'',reminder:'',notes};
