@@ -37,3 +37,18 @@ test('audio and visual callbacks schedule both repeat passes and continue to the
   try{await playback(s,[p,next],()=>{},()=>{});const attacks=ctx.oscillators.slice(start).filter((_,i)=>i%7===0);assert.deepEqual(attacks.map(o=>Number(o.startTime.toFixed(2))),[.08,4.08,8.08,12.08,16.08]);assert.deepEqual(scheduled.map(t=>Math.round(t.ms)),[80,4080,8080,12080,16080,20080]);}
   finally{stop();globalThis.setTimeout=realTimeout;}
 });
+
+
+test('muted automatic previews do not sound or interrupt existing voices; explicit Hear still works',async()=>{
+  const ctx=AudioContext.current,before=ctx.oscillators.length;
+  await audition([spell(60)],{enabled:false});
+  assert.equal(ctx.oscillators.length,before);
+  await audition([spell(64)],{replace:true});
+  const sounding=ctx.oscillators.slice(before),stops=sounding.map(o=>o.stops.length);
+  for(const pitches of [[60],[60,64,67],[67]])await audition(pitches.map(n=>spell(n)),{enabled:false,replace:true});
+  assert.equal(ctx.oscillators.length,before+7);
+  assert.deepEqual(sounding.map(o=>o.stops.length),stops);
+  await audition([spell(67)],{enabled:true,replace:true});
+  assert.equal(ctx.oscillators.length,before+14);
+  assert.ok(sounding.every(o=>o.stops.includes(undefined)));stop();
+});

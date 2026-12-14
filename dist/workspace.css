@@ -784,3 +784,22 @@
 @media print{.beat-guides{display:none!important}}
 
 @media screen{.notation .chord-label-selected{fill:#174d46;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
+
+/* Direct stave controls and a simple speed control for Compact view. */
+@media screen{
+ .stave-quick-tools{display:flex;align-items:center;gap:3px;flex:none;margin-left:4px;order:1}
+ .stave-quick-tools>button[aria-pressed=true]{background:var(--soft);border:1px solid #b5caba;color:var(--green)}
+ #spacing-menu>.tool-panel{left:auto;right:0;width:270px;max-width:calc(100vw - 24px)}
+ .simple-tempo{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px;min-width:158px}
+ .tempo-caption{grid-column:1/-1;text-align:center;line-height:1.2;font-size:12px;color:var(--muted)}
+ .simple-tempo button{min-height:36px;padding:4px 8px;font-size:14px;white-space:nowrap;touch-action:manipulation}
+ body[data-controls=expanded] .simple-tempo{display:none}
+ body[data-controls=compact] .song-line .practice-play-tools .numeric-tempo{display:none}
+}
+@media screen and (max-width:700px){
+ .stave-quick-tools{margin-left:auto;gap:3px}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools .icon-button{width:36px;height:36px;min-height:36px;padding:7px}
+ .stave-quick-tools #spacing-menu>.tool-panel{right:-39px}
+ .simple-tempo{min-width:152px}
+ .simple-tempo button{padding-inline:6px}
+}

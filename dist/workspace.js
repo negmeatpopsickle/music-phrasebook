@@ -19,11 +19,13 @@ export function organiseWorkspace(document,icon){
  toolbar.prepend(q('.phrase-tabs'));
  q('.bar-tools').hidden=true;
  const more=document.createElement('details');more.id='stave-menu';more.className='tool-popover stave-menu';
- more.innerHTML=`<summary class="icon-button" aria-label="Stave options" title="Stave options">${icon('more')}</summary><div class="tool-panel"><strong>Stave options</strong><label class="lyrics-switch">Lyrics<input type="checkbox" id="lyrics-toggle" role="switch"></label><label class="lyrics-switch">Beat guides<input type="checkbox" id="beat-guides-toggle" role="switch"></label><div id="stave-score-options"></div><div id="phrase-options-content"></div></div>`;
- toolbar.append(more);
+ more.innerHTML=`<summary class="icon-button" aria-label="Stave options" title="Stave options">${icon('more')}</summary><div class="tool-panel"><strong>Stave options</strong><div id="stave-score-options"></div><div id="phrase-options-content"></div></div>`;
+ const quick=document.createElement('div');quick.className='stave-quick-tools';quick.setAttribute('role','group');quick.setAttribute('aria-label','Stave display');
+ quick.innerHTML=`<button type="button" id="lyrics-toggle" class="icon-button" data-icon="lyrics" aria-label="Lyrics" title="Lyrics" aria-pressed="false">${icon('lyrics')}</button><button type="button" id="beat-guides-toggle" class="icon-button" data-icon="beats" aria-label="Beat guides" title="Beat guides" aria-pressed="true">${icon('beats')}</button>`;
+ quick.append(q('#spacing-menu'),more);toolbar.append(quick);
  const settings=q('#settings-panel');settings.hidden=false;q('#stave-menu>.tool-panel').prepend(settings);
  const remove=document.createElement('button');remove.id='delete-phrase';remove.textContent='Delete phrase';q('#stave-menu>.tool-panel').append(remove);
- for(const id of ['staff-menu','spacing-menu','repeat-menu']){
+ for(const id of ['staff-menu','repeat-menu']){
   const source=q('#'+id),group=document.createElement('section');group.id=id;group.className='stave-control-group';
   if(source.hasAttribute('data-expanded'))group.setAttribute('data-expanded','');
   group.append(...source.querySelector('.tool-panel').children);source.remove();q('#stave-score-options').append(group);
@@ -32,7 +34,7 @@ export function organiseWorkspace(document,icon){
 }
 export function mountPlayback(document,arrange){
  const menu=document.querySelector('#stave-menu');
- document.querySelector('.editor-toolbar').append(menu);if(arrange)menu.open=false;
+ if(arrange){menu.open=false;document.querySelector('#spacing-menu').open=false;}
 }
 export function organisePiano(document){
  const q=s=>document.querySelector(s),section=q('.piano-section'),toolbar=q('.piano-entry-toolbar'),tools=q('.piano-main-tools'),metadata=q('.piano-metadata');

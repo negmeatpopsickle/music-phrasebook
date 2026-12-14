@@ -341,7 +341,6 @@ body[data-controls=compact] [data-expanded],body[data-controls=compact] #triplet
  body[data-controls=compact] .piano-duration{grid-column:1/-1;grid-row:2}
  body[data-controls=compact] .piano-entry-toolbar .piano-duration{justify-content:center}
  body[data-controls=compact] .editor-toolbar .bar-tools{margin-left:auto}
- body[data-controls=compact] .editor-toolbar #spacing-menu{display:none}
  body[data-controls=compact] .piano-section{padding:3px 7px}
  body[data-controls=compact] .piano-main-tools{justify-content:center}
  body[data-controls=compact] .piano-controls{margin-top:5px}
