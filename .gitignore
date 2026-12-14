@@ -1,0 +1,6 @@
+node_modules/
+*.zip
+*.tar.gz
+.DS_Store
+
+.netlify/

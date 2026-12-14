@@ -1,0 +1,15 @@
+import {restoreLearning,learningSong} from './learn-model.js';
+import {emptySong,demoSong,uid} from './music.js';
+export function freshSong(){const s=emptySong();s.title='';s.phrases[0].name='Phrase 1';s.phrases[0].clef='treble';return s;}
+export function hasContent(song){return Boolean(song.title.trim()||song.composer.trim()||song.phrases.some(p=>p.events.length||p.chords.length||p.lyrics.trim()||p.barLyrics?.some(t=>t?.trim()))||song.practiceLayout?.items.some(i=>i.type==='text'?i.text.trim():i.source?.phrase.events.length||i.source?.phrase.chords.length));}
+function signature(song){return JSON.stringify({...song,pages:undefined,phrases:song.phrases.map(p=>({...p,id:undefined,x:undefined,y:undefined,width:undefined,page:undefined,events:p.events.map(e=>({...e,id:undefined}))}))});}
+export function untouchedExample(song){return signature(song)===signature(demoSong());}
+export function prepareNotebook(db){if(db.uiVersion===2)return db;const next=structuredClone(db);for(const[id,entry]of Object.entries(next.songs)){if(untouchedExample(entry.song))delete next.songs[id];}next.active=null;next.draft=null;next.uiVersion=2;return next;}
+
+export function recoverLearningDrafts(db,raw){
+  if(db.unifiedVersion===1)return db;
+  const next=structuredClone(db),drafts=restoreLearning(raw);
+  const content=s=>JSON.stringify([s.title,s.phrases.flatMap(p=>p.events.map(e=>e.pitches))]);
+  for(const name of ['melody','challenge']){const d=drafts[name];if(!d.notes.length)continue;const s=learningSong(d.notes,d.title,d.spelling),saved=d.savedId&&next.songs[d.savedId]?.song;if(saved&&content(saved)===content(s))continue;if(saved)s.title+=' · draft';next.songs[uid()]={song:s,updated:Date.now()};}
+  next.unifiedVersion=1;return next;
+}

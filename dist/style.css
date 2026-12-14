@@ -1,0 +1,387 @@
+@font-face{font-family:Music;src:url(music.ttf)}@font-face{font-family:Display;src:url(display.ttf)}@font-face{font-family:UI;src:url(ui.ttf)}
+:root{--ink:#293b35;--muted:#758278;--green:#2d6555;--line:#e1e6e1;--bg:#f7f8f5;--soft:#edf2eb}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 UI,Arial,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{background:white;border:1px solid var(--line);border-radius:7px;min-height:39px;padding:8px 14px;cursor:pointer;line-height:1.3}button:hover{background:#edf3ed}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #6c9e8a;outline-offset:3px}button.active,button[aria-pressed=true]{background:#e5eee4;border-color:#bad0ba;color:#285d4a}.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#225342}.quiet{border-color:transparent;background:transparent}.app-header{max-width:1280px;margin:auto;padding:25px 40px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font:27px Display,Georgia,serif;text-decoration:none;color:#284d3d;white-space:nowrap;letter-spacing:-.7px}.brand span{color:#697e65}.app-header nav{display:flex;align-items:center;gap:9px}.app-header nav>button{font-size:14px}.file-menu{position:relative}.file-menu summary{cursor:pointer;list-style:none;padding:8px 12px;border-radius:6px;min-height:39px;letter-spacing:2px;color:#788473}.file-menu summary::-webkit-details-marker{display:none}.file-menu summary:hover{background:var(--soft)}.menu{position:absolute;z-index:40;right:0;top:48px;min-width:210px;padding:7px;background:white;border:1px solid var(--line);box-shadow:0 12px 35px #223a2914;border-radius:10px}.menu button{display:block;width:100%;text-align:left;border:0;font-size:14px}main{max-width:1050px;margin:58px auto 80px;padding:0 34px}.document-heading{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-bottom:27px}.title-area{min-width:0;flex:1}.title-area input{font:32px Display,Georgia,serif;letter-spacing:-.6px;border:0;outline-offset:6px;background:transparent;padding:0;min-width:0;width:100%;height:46px;color:#324537}.title-area input::placeholder{color:#6e7c68;opacity:1}.title-area #save-state{display:block;font-size:12px;color:#8a9484;min-height:18px;margin-top:8px}.view-switch{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:9px;background:#fff}.view-switch button{font-size:13px;border:0;background:transparent;min-height:32px;padding:7px 12px}.view-switch button[aria-pressed=true]{background:#eff3ea;color:#42613b}.document-controls{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}.phrase-tabs{display:flex;align-items:center;gap:4px;min-width:0}.phrase-tabs #phrase-list{display:flex;gap:4px;flex-wrap:wrap}.phrase-tabs #phrase-list:has(>.phrase-item:only-child){display:none}.phrase-item{font-size:13px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-color:transparent;background:transparent;min-height:34px;padding:6px 12px}.phrase-item.active{background:#e9eee4;border-color:transparent}.phrase-tabs #add-phrase{font-size:13px;color:#7c8971;min-height:34px;padding:6px 5px}.settings-toggle{font-size:13px;border:0;background:transparent;display:flex;align-items:center;gap:15px;color:#77846c;white-space:nowrap}.settings-label{color:#44663e;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c4cfbc}.settings-panel{padding:24px;background:#edf2e8;border:1px solid #dde5d7;border-radius:9px;margin-bottom:17px}.settings-grid{display:grid;grid-template-columns:1fr 1fr .8fr 1.5fr;gap:18px}.settings-grid .transpose-control{grid-column:1/-1;display:flex;align-items:center;gap:25px;font-size:14px}.transpose-control>div{display:flex;align-items:center;gap:14px}.transpose-control button{min-height:30px;padding:3px 11px}.transpose-control>div>span{font-size:13px;color:#809173}label{display:block;font-size:14px;color:#6b7b62}input,select,textarea{width:100%;padding:9px 10px;border:1px solid #dfe5da;border-radius:6px;background:#fff;margin-top:6px;font-size:14px;min-width:0}select{appearance:none;padding-right:27px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m2 2 4 4 4-4' fill='none' stroke='%23758378'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}input::placeholder,textarea::placeholder{color:#a1aa97}.editor-panel{background:white;border:1px solid #dfe5da;border-radius:12px;box-shadow:0 3px 14px #2b452b04;overflow:hidden}.editor-toolbar{min-height:71px;display:flex;align-items:center;gap:15px;padding:13px 22px;border-bottom:1px solid #e8ece4;flex-wrap:wrap}.mode-tools{display:flex;gap:3px}.mode-tools button{border:0;background:transparent;padding:7px 11px;font-size:13px;min-height:34px}.mode-tools button[aria-pressed=true]{background:#e8efe3}.tool-divider{height:22px;border-left:1px solid #e1e7db}.duration-tools{display:flex;gap:3px}.duration-tools button{font:28px/1 Music,serif;width:38px;min-height:40px;height:40px;padding:1px 5px 8px;border-color:transparent;background:transparent}.duration-tools button[aria-pressed=true]{background:#edf3e6;border-color:#cddbc1}.editor-toolbar>select{width:88px;margin:0;font-size:13px;border-color:transparent;background-color:transparent;min-height:34px;padding:6px 24px 6px 5px}.editor-toolbar #insert-rest{font-size:13px;padding:6px 8px;min-height:34px}.history{margin-left:auto;display:flex;gap:2px}.history button{font-size:23px;border:0;background:transparent;padding:0 6px;min-height:33px;color:#788a6a}.editor-stave-wrap{padding:28px 30px 0;overflow-x:auto;overflow-y:hidden;position:relative}.editor-stave{min-width:700px;touch-action:auto}.notation{display:block;width:100%;overflow:visible}.notation .note{outline:none}.notation .note:focus-visible .head{stroke:none;fill:#ad742d}.notation .note:focus-visible .note-hit{stroke:#ad742d;stroke-width:1;stroke-dasharray:3 3}.note-hit{cursor:crosshair}.editor-stave .selected .head.active-pitch{fill:#b68043;stroke:#b68043}.beat-cursor{pointer-events:none}.empty-prompt{text-align:center;font-size:14px;color:#9aa68d;margin:0 25px 36px}.cursor-row{padding:16px 25px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #eef0ea;background:#fcfdf9}.cursor-fields{display:flex;align-items:center;gap:12px}.cursor-fields label{font-size:12px;display:flex;align-items:center;gap:7px;white-space:nowrap}.cursor-fields input,.cursor-fields select{width:60px;margin:0;padding:5px 8px;font-size:13px;height:32px}.cursor-fields #cursor-staff{width:94px}.cursor-row #next-beat{font-size:13px;padding:6px 12px;min-height:32px}.note-context{padding:22px 26px;border-top:1px solid var(--line)}.note-context-top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:20px}.selected-notes{font-size:15px;color:#4f6c43}.note-controls{display:flex;gap:6px}.note-controls button{font-size:13px;min-height:32px;padding:6px 10px}.context-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px}.chord-field{display:flex;gap:7px;align-items:end}.chord-field button{font-size:13px;min-height:38px}.recognised{font-size:13px;color:#89967b;margin-top:9px}.recognised button{padding:2px 6px;min-height:24px;font-size:12px;background:transparent;border-color:transparent;color:#4d7041;text-decoration:underline;text-underline-offset:3px}.phrase-more{border-top:1px solid var(--line)}.phrase-more>summary{list-style:none;cursor:pointer;padding:15px 25px;font-size:13px;color:#859378}.phrase-more>summary::-webkit-details-marker{display:none}.phrase-more>summary::after{content:'+';float:right;color:#7f9570}.phrase-more[open]>summary::after{content:'−'}.phrase-more-body{padding:5px 25px 24px}.extra-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.extra-fields>.lyrics-field{grid-column:1/-1}.phrase-actions{display:flex;gap:10px;margin-top:20px}.phrase-actions button{font-size:13px}.danger{color:#a26758}.piano-section{padding:22px 25px 26px;border-top:1px solid var(--line);background:#fafcf7}.piano-header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:17px}.piano-note-list{color:#5d7a4c;font-size:14px;min-height:22px}.piano-octaves{display:flex;gap:5px;align-items:center;color:#8c9a7f;font-size:12px}.piano-octaves button{font-size:13px;min-height:29px;padding:4px 10px}.keyboard-scroll{overflow:auto;padding-bottom:7px}.keyboard{height:130px;min-width:480px;display:flex;position:relative;touch-action:auto;user-select:none;isolation:isolate}.piano-white{flex:1;height:125px;border:1px solid #c9d3c0;border-radius:0 0 5px 5px;margin-left:-1px;padding:90px 0 0;font-size:11px;color:#97a28c;background:linear-gradient(white,#f3f6ed);min-width:23px}.piano-black{position:absolute;z-index:1;height:78px;min-height:0;width:26px;background:linear-gradient(#344332,#1f2b1d);border:1px solid #152110;color:#d0d7c8;border-radius:0 0 4px 4px;padding:55px 0 0;font-size:8px}.piano-white.chosen{background:#d5e7c8}.piano-black.chosen{background:#60834f}.piano-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:17px}.piano-controls button{font-size:13px}.piano-controls .advance{font-size:13px;display:flex;gap:8px;align-items:center;margin-left:auto}.advance input{width:auto;margin:0;accent-color:var(--green)}.chord-builder{margin-top:20px}.chord-builder summary{font-size:13px;color:#859474;cursor:pointer;list-style:none}.builder-fields{display:flex;gap:9px;align-items:end;margin-top:13px;max-width:470px}.builder-fields label{flex:1;min-width:0}.builder-fields button{font-size:13px;white-space:nowrap}.workspace-footer{display:flex;align-items:center;justify-content:space-between;margin-top:21px;padding-inline:2px}.workspace-footer>button{font-size:14px;color:#628052;border:0;background:transparent;padding-left:0}.transport{display:flex;gap:8px;align-items:center}.transport button{font-size:14px}.transport #loop-btn{background:transparent;border-color:transparent;color:#8b9b7c}.transport #loop-btn[aria-pressed=true]{color:#376034;background:#e4eedb}.transport #play-all{min-width:89px}.canvas-area{background:#eef1e8;border:1px solid #dfe5d6;border-radius:12px;padding:20px;overflow:auto}.arrange-toolbar{display:flex;justify-content:space-between;gap:20px;margin-bottom:24px;font-size:13px;color:#819271}.arrange-toolbar button{font-size:13px;min-height:31px;padding:5px 10px}.paper-wrap{margin:0 auto 25px;position:relative}.paper{width:794px;height:1123px;position:relative;background:#fff;box-shadow:0 4px 20px #28402812;transform-origin:top left;overflow:hidden}.paper-heading{position:absolute;top:50px;left:47px;right:47px;border-bottom:1px solid #e3e8df;padding-bottom:22px;display:flex;justify-content:space-between;align-items:end}.paper-heading h2{font:31px Display,Georgia,serif;margin:0 0 10px}.paper-heading p{font-size:12px;color:#95a08f;margin:0}.paper-meta{font-size:10px;line-height:1.9;text-align:right;color:#7a8e7c}.phrase-layer{position:absolute;top:176px;left:47px;width:700px;height:860px}.phrase-card{position:absolute;background:#fff;border:1px solid #e4e9e1;border-radius:5px;user-select:none;touch-action:pan-y}.phrase-card.active{border-color:#9db99c;box-shadow:0 0 0 2px #e6eee0}.card-header{height:35px;background:#fafbf8;border-radius:5px 5px 0 0;display:flex;align-items:center;padding:0 10px;gap:9px;border-bottom:1px solid #eef0ea}.drag-handle{cursor:grab;touch-action:none;letter-spacing:-2px;color:#9da99c;border:0;background:transparent;padding:0 5px;min-height:30px;font-size:17px}.card-title{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-badge{font-size:8px;margin-left:auto;color:#8d9d89}.card-play{border:0;background:transparent;color:#77956e;padding:0 4px;min-height:28px;font-size:11px}.phrase-card .notation{pointer-events:none}.phrase-card .notation .note{pointer-events:none}.card-lyric{font:11px/1.5 UI,sans-serif;color:#94a18d;padding:0 18px 15px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:68px;overflow:hidden}.paper-footer{position:absolute;bottom:30px;left:47px;right:47px;display:flex;justify-content:space-between;font:9px UI,sans-serif;color:#abb3a5}.paper-footer .footer-mark{font:17px Display,serif}.add-page{display:block;margin:auto;color:#7b906d;font-size:14px}.arrange-view #piano-toggle{visibility:hidden}.empty-editor{padding:60px;text-align:center;color:#8a997a}.empty-editor button{display:block;margin:20px auto 0}#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#2b5746;color:#fff;padding:12px 20px;border-radius:8px;box-shadow:0 6px 30px #233c2914;z-index:100;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;font-size:14px}#toast.visible{opacity:1;transform:translate(-50%,0)}dialog{border:1px solid #dbe3d5;border-radius:12px;padding:32px;max-width:650px;width:calc(100% - 32px);max-height:85vh;color:var(--ink);box-shadow:0 20px 100px #102f2733}dialog::backdrop{background:#1b3c324d;backdrop-filter:blur(3px)}dialog h2{font:29px Display,serif;margin:0 0 22px}dialog p{font-size:15px;line-height:1.8;color:#738468}.dialog-close{position:absolute;right:16px;top:14px;border:0;background:transparent;font-size:24px;padding:0 8px}.dialog-actions{display:flex;gap:10px;justify-content:end;margin-top:25px}.saved-song{padding:20px 0;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center}.saved-song>div{flex:1;min-width:0}.saved-song strong{font-size:16px;font-weight:400}.saved-song small{display:block;color:#9aa58d;margin-top:6px;font-size:12px}.saved-song button{font-size:14px}.saved-song svg{width:140px;height:auto;max-height:55px;pointer-events:none;opacity:.65}.storage-note{font-size:12px!important;margin:24px 0 0}.saved-empty{padding:30px 0;font-size:15px;color:#859578;line-height:1.8}.dialog-heading{position:relative}.dialog-heading .dialog-close{right:-13px;top:-10px}
+@media(max-width:850px){.app-header{padding:22px 25px}main{margin-top:34px;padding-inline:25px}.editor-toolbar{gap:10px;padding:12px 14px}.tool-divider{display:none}.editor-toolbar .history{margin-left:auto}.settings-grid{grid-template-columns:1fr 1fr}.settings-grid .transpose-control{grid-column:1/-1}.editor-stave-wrap{padding-inline:15px}.extra-fields{grid-template-columns:1fr 1fr}}@media(max-width:600px){.app-header{padding:19px 16px;gap:6px}.brand{font-size:23px}.app-header nav{gap:2px}.app-header nav>button{font-size:12px;padding:7px 9px;min-height:35px}.file-menu summary{font-size:12px;padding:9px 6px}.menu button{font-size:14px}main{padding:0 13px;margin:25px auto 45px}.document-heading{gap:15px;align-items:start;margin-bottom:20px}.title-area input{font-size:28px;height:40px}.title-area #save-state{font-size:11px}.view-switch{padding:3px;gap:0;flex-shrink:0}.view-switch button{font-size:11px;padding:6px 8px;min-height:30px}.view-switch #arrange-view{max-width:70px}.document-controls{gap:8px;margin-bottom:12px;align-items:start}.settings-toggle{font-size:12px;gap:8px;padding:6px;min-height:30px}.phrase-tabs #add-phrase{font-size:12px}.phrase-tabs{flex-wrap:wrap}.phrase-tabs #phrase-list{max-width:180px}.phrase-item{font-size:12px;padding:5px 8px}.editor-toolbar{padding:10px;gap:6px}.mode-tools button{font-size:12px;padding:6px 8px}.duration-tools{margin-left:auto;gap:0}.duration-tools button{width:31px;height:36px;font-size:25px;min-height:36px}.editor-toolbar>select{width:82px;font-size:12px}.editor-toolbar #insert-rest{font-size:12px}.editor-toolbar .history{margin-left:auto}.editor-stave-wrap{padding:16px 7px 0}.editor-stave{min-width:650px}.empty-prompt{font-size:13px;margin-bottom:25px}.cursor-row{padding:12px;gap:8px;flex-wrap:wrap}.cursor-fields{gap:8px}.cursor-fields input{width:49px}.cursor-fields #cursor-staff{width:75px}.cursor-fields label{font-size:11px;gap:5px}.cursor-row #next-beat{font-size:12px;padding:5px 8px}.note-context{padding:18px 14px}.context-fields{grid-template-columns:1fr;gap:16px}.note-controls{gap:3px}.note-controls button{padding:5px 8px;font-size:12px}.phrase-more>summary{padding:14px}.phrase-more-body{padding-inline:14px}.piano-section{padding:18px 13px}.keyboard{min-width:480px}.piano-header{gap:12px;flex-wrap:wrap}.piano-controls .advance{width:100%;margin-left:0}.workspace-footer{padding:0 4px}.workspace-footer>button,.transport button{font-size:13px}.settings-panel{padding:18px}.settings-grid{gap:15px}.arrange-toolbar{flex-direction:column;gap:10px}.canvas-area{padding:12px}.saved-song svg{display:none}.settings-summary{max-width:120px}.extra-fields{grid-template-columns:1fr}.extra-fields>.lyrics-field{grid-column:auto}}@media print{body{background:#fff}.app-header,.document-heading,.document-controls,.settings-panel,.editor-panel,.workspace-footer,.arrange-toolbar,.add-page,#toast,dialog{display:none!important}main{display:block;max-width:none;padding:0;margin:0}.canvas-area[hidden],.canvas-area{display:block!important;padding:0;border:0;background:white;overflow:visible}#papers .paper-wrap{width:794px!important;height:1123px!important;margin:0;break-after:page;page-break-after:always}#papers .paper{transform:none!important;box-shadow:none}.phrase-card.active{box-shadow:none;border:1px solid #e4e9e1}.drag-handle,.card-play{visibility:hidden}@page{size:A4 portrait;margin:0}}
+
+@media(min-width:601px){main{margin-top:24px}.document-heading{margin-bottom:20px}.editor-stave-wrap{padding-top:12px}.editor-stave{max-width:860px;margin-inline:auto}.empty-prompt{margin-bottom:22px}}
+/* Compact score workspace: notation never stretches to fill an empty page. */
+@media(min-width:851px){.app-header{max-width:none;padding:20px 30px}main{max-width:none;margin:17px auto 50px;padding:0 30px}.document-heading{margin-bottom:18px}.title-area input{font-size:29px;height:40px}.title-area #save-state{margin-top:3px}.document-controls{margin-bottom:10px}}
+.document-heading-actions{display:flex;align-items:center;gap:22px;flex-shrink:0}.main-transport #play-all{min-width:100px;padding:10px 19px;font-size:15px}.main-transport #play-all span{font-size:13px;margin-right:8px}.main-transport #loop-btn{font-size:13px}.score-settings{display:flex;align-items:center;gap:16px;margin:0 0 15px;flex-wrap:wrap}.score-settings>label{display:flex;align-items:center;gap:8px;font-size:12px;color:#8a9680}.score-settings select{width:auto;min-width:75px;max-width:175px;margin:0;padding:7px 25px 7px 7px;border-color:transparent;background-color:transparent;color:#4e6643;font-size:14px;cursor:pointer}.score-settings #key{min-width:140px}.score-settings>button{font-size:13px;min-height:31px;padding:6px 11px;color:#6b8658}.bar-tools{display:flex;gap:12px;align-items:center;margin-left:auto;font-size:13px;color:#809272}.bar-tools button{border:1px solid #d5dfcb;background:#f8faf5;min-height:29px;width:30px;font-size:19px;padding:0;line-height:1}.bar-tools span{min-width:45px;text-align:center}.editor-toolbar{min-height:60px;padding:10px 17px;gap:11px}.editor-toolbar #piano-toggle{font-size:13px;min-height:33px;padding:7px 12px;color:#507644;background:#f0f5ea;border:1px solid #dbe5d2}.editor-toolbar #piano-toggle[aria-expanded=true]{background:#e2efd9}.editor-toolbar #chord-toggle{font-size:13px;min-height:33px;padding:7px 9px}.editor-stave-wrap{padding:15px 24px 12px;position:relative;overflow-x:auto;overflow-y:hidden;min-height:150px}.editor-stave{min-width:0!important;max-width:none!important;margin:0!important;position:relative;display:block;touch-action:auto}.notation{height:auto}.editor-stave .notation{max-width:none}.score-end-actions{display:inline-flex;margin:5px 0 0 70px}.score-end-actions button{border:1px dashed #c9d7bd;background:transparent;color:#7a9565;font-size:20px;min-height:28px;width:30px;padding:0;line-height:1}.empty-prompt{text-align:left;margin:0 24px 18px;font-size:13px}.cursor-row{padding:11px 20px;min-height:55px}.context-fields{max-width:780px}.note-context{padding:17px 22px}.piano-section{padding:18px 22px 22px;max-width:950px;border-right:1px solid var(--line)}.keyboard{max-width:850px}.settings-grid{grid-template-columns:130px minmax(200px,420px) auto;align-items:end}.settings-grid .transpose-control{grid-column:auto}.phrase-layer{top:148px}.phrase-card{border-color:transparent;box-shadow:none;background:transparent}.phrase-card.active{border:1px solid #d2dfc6;box-shadow:none}.card-header{background:transparent;border:0}.card-title{font-size:10px;color:#8a9b7c;font-weight:400}.card-badge{opacity:.6}.phrase-card .notation{height:auto}.paper-heading{padding-bottom:0;border:0;top:43px}.paper-heading h2{font-size:27px}.phrase-more>summary{padding:12px 22px}.settings-label{text-decoration:none}.settings-toggle{padding:5px 7px;min-height:31px}.settings-toggle[aria-expanded=true]{background:#edf3e6}
+@media(max-width:850px){.document-heading{align-items:center}.document-heading-actions{gap:12px;flex-wrap:wrap;justify-content:end}.document-heading-actions .view-switch{display:flex}.score-settings{gap:7px;margin-bottom:12px}.score-settings>label{font-size:11px;gap:3px}.score-settings select{font-size:13px;padding:6px 22px 6px 4px;max-width:150px}.score-settings #key{min-width:124px}.bar-tools{gap:7px}.editor-toolbar{gap:5px}.settings-grid{grid-template-columns:130px 1fr}.settings-grid .transpose-control{grid-column:1/-1}.piano-section{max-width:none;border-right:0}}
+@media(max-width:600px){main{padding:0 10px;margin-top:12px}.app-header{padding:16px 13px}.brand{font-size:21px}.app-header nav>button{font-size:11px;padding:7px}.document-heading{gap:10px}.document-heading{flex-wrap:wrap}.document-heading-actions{flex-shrink:0;justify-content:space-between;width:100%}.main-transport #play-all{min-width:82px;padding:9px 13px;font-size:14px}.main-transport #loop-btn{display:none}.title-area input{font-size:25px}.score-settings{gap:2px 6px}.score-settings>label{gap:2px}.score-settings select{font-size:12px;max-width:135px}.score-settings #key{min-width:111px}.score-settings>button{font-size:12px;padding:5px}.bar-tools{margin-left:auto;gap:5px}.bar-tools button{min-height:27px;width:27px}.editor-stave-wrap{padding:12px 14px;min-height:140px}.empty-prompt{margin-left:14px;font-size:12px}.editor-toolbar .history{margin-left:auto}.settings-panel{padding:14px}.settings-grid{grid-template-columns:100px 1fr}.editor-toolbar #chord-toggle,.editor-toolbar #piano-toggle{font-size:12px;padding:6px 8px}.duration-tools{margin-left:0}.piano-section{padding:15px}.document-controls .phrase-tabs{max-width:70%}.document-controls{gap:5px}.settings-toggle{font-size:12px}.cursor-row{padding:10px}.main-transport #stop-btn{font-size:12px;padding:7px}}
+@media print{.score-settings,.main-transport{display:none!important}.phrase-card.active{border:0}}
+/* One quiet workspace; labelled panels sit behind familiar icons. */
+.app-header{max-width:none;padding:17px 26px;gap:15px}.app-header nav{gap:7px}.brand{font-size:25px}main{max-width:none;padding:0 26px;margin:17px auto 50px}.document-heading{margin-bottom:13px;gap:18px}.title-area input{font-size:28px}.document-heading-actions{gap:14px}.document-controls{margin-bottom:12px;min-height:28px}.score-summary{font-size:13px;color:#7a8a74}.icon-button,button.icon-button,.mode-tools button.icon-button{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;min-height:40px;padding:8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#4f6b49;line-height:1;cursor:pointer;font-size:16px;letter-spacing:normal}.icon-button svg{width:21px;height:21px;display:block;flex-shrink:0;pointer-events:none}.icon-button:hover,button.icon-button:hover{background:#eaf1e4}.icon-button[aria-pressed=true],.icon-button[aria-expanded=true]{background:#e7efdf;border-color:#cfddc3;color:#315b32}.icon-button:focus-visible{outline:2px solid #6c9e8a;outline-offset:3px}.icon-button:disabled{opacity:.3}.main-transport{gap:5px}.main-transport #play-all{min-width:100px;padding:10px 18px;font-size:15px}.view-switch{padding:2px;gap:1px}.view-switch button.icon-button{width:36px;height:36px;min-height:36px;padding:7px}.file-menu summary.icon-button{padding:8px;letter-spacing:normal;list-style:none}.file-menu summary::-webkit-details-marker,.tool-popover summary::-webkit-details-marker{display:none}.phrase-tabs #add-phrase{padding:6px;min-height:32px;width:32px;height:32px}.editor-panel{overflow:visible;box-shadow:none}.editor-toolbar{min-height:58px;padding:8px 13px;gap:7px;flex-wrap:wrap;position:relative;z-index:5}.mode-tools{gap:1px}.mode-tools button.icon-button{width:36px;height:36px;min-height:36px;padding:7px}.editor-toolbar #piano-toggle,.editor-toolbar #chord-toggle{min-height:40px;padding:8px;background:transparent;border-color:transparent}.editor-toolbar #piano-toggle[aria-expanded=true],.editor-toolbar #chord-toggle[aria-pressed=true]{background:#e7efdf;border-color:#cfddc3}.history{margin-left:0;gap:0}.history button.icon-button{width:36px;height:36px;min-height:36px;font-size:16px;padding:7px}.bar-tools{margin-left:auto;gap:5px;border-left:1px solid #e1e7db;padding-left:13px;min-height:36px}.bar-tools span{min-width:45px;font-size:13px}.bar-tools button.icon-button{width:31px;height:31px;min-height:31px;border:1px solid #d5dfcb;background:#f8faf5;padding:6px}.bar-tools button svg{width:17px;height:17px}.tool-popover{position:relative;flex-shrink:0}.tool-popover>summary{list-style:none;user-select:none}.tool-popover[open]>summary{background:#e7efdf;border-color:#cfddc3}.tool-panel{position:absolute;z-index:60;top:calc(100% + 8px);left:0;width:280px;padding:18px;background:white;border:1px solid #dce5d5;border-radius:10px;box-shadow:0 12px 35px #223a2920;display:grid;gap:15px;max-height:70vh;overflow:auto;line-height:1.5}.tool-panel strong{font-size:15px;font-weight:500;color:#3f603a}.tool-panel label{font-size:14px;color:#617557}.tool-panel input,.tool-panel select,.tool-panel textarea{font-size:15px}.tool-panel>button{font-size:14px}.rhythm-summary{font:30px/1 Music,serif;padding-bottom:10px}.duration-tools{gap:3px}.duration-tools button{width:41px;height:42px;font-size:29px}.settings-panel{padding:20px;margin-bottom:15px;background:#f0f4eb}.settings-panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.settings-panel-heading strong{font-size:16px;font-weight:500}.settings-grid{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:16px;align-items:end}.settings-grid label{font-size:14px}.settings-grid input,.settings-grid select{font-size:15px}.settings-grid .transpose-control{grid-column:1/-1;gap:20px}.transpose-control>div{gap:8px}.editor-stave-wrap{padding:17px 24px 4px;min-height:125px}.empty-prompt{margin:0 24px 9px;font-size:13px}.score-foot{display:flex;align-items:center;justify-content:space-between;padding:2px 17px 8px 24px;min-height:40px;color:#859278;font-size:12px;gap:15px}.score-foot-actions{display:flex;align-items:center;gap:4px}.score-foot .icon-button{width:32px;height:32px;min-height:32px;padding:6px}.score-foot .phrase-more{margin:0;border:0;display:block}.score-foot .phrase-more>summary{padding:6px;border:0;display:flex}.score-foot .phrase-more>summary::after{content:none}.score-foot .phrase-more-body{left:auto;right:0;width:330px;padding:18px;display:grid;gap:15px}.phrase-more-body .extra-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.phrase-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0}.phrase-actions button{font-size:13px;padding:7px 10px}.cursor-row{padding:12px 24px;background:#f4f7ef}.cursor-fields{flex-wrap:wrap}.cursor-fields label{font-size:13px}.cursor-fields #cursor-staff{width:110px}.note-context{padding:12px 24px;border-top:1px solid #e8ede2;background:#fbfcf8}.note-context-top{margin:0;gap:14px;min-height:35px}.note-context .selected-notes{font-size:14px}.note-controls{gap:3px}.note-controls button.icon-button{padding:6px;min-height:33px;width:33px;height:33px}.context-fields{margin-top:12px;max-width:760px;grid-template-columns:1fr 1fr;gap:18px}.context-fields label{font-size:14px}.context-fields input{font-size:15px}.piano-section{padding:16px 24px 15px;max-width:none;border:0;border-top:1px solid #e4eadd;background:#fafcf7;border-radius:0 0 12px 12px}.piano-header{max-width:860px;margin-bottom:12px;gap:15px}.piano-note-list{font-size:14px;line-height:1.5;color:#6b805c}.piano-octaves{gap:8px;align-items:center}.piano-octaves span{font-size:12px;color:#869577;min-width:55px;text-align:center}.piano-octaves button.icon-button{height:30px;width:30px;min-height:30px;padding:6px}.keyboard-scroll{max-width:860px;padding-bottom:7px;overflow-x:auto;overscroll-behavior-x:contain}.keyboard{display:flex;position:relative;height:132px;width:100%;min-width:660px;max-width:none;gap:0}.piano-white{flex:1;min-width:0;height:132px;min-height:132px;border-radius:0 0 5px 5px;padding:0 1px 12px;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:3px;font-size:12px;color:#527046;background:linear-gradient(white,#f7f9f2)}.piano-white small{display:block;font-size:9px;white-space:nowrap}.piano-white.chosen{background:#deedcf;box-shadow:inset 0 -3px 0 #83a66a}.piano-black{height:78px;min-height:78px;width:26px;border-radius:0 0 4px 4px;padding:0 0 8px;font-size:9px;display:flex;align-items:end;justify-content:center;background:linear-gradient(90deg,#26362b,#445445 75%,#243329);color:white;touch-action:manipulation}.piano-black.chosen{background:#527b3e;color:white;border:2px solid #bddaa6}.piano-controls{max-width:860px;display:flex;align-items:center;gap:8px;margin-top:8px}.piano-controls .chord-builder{border:0;margin:0 0 0 auto;padding:0}.piano-controls .chord-builder>summary{display:flex;min-height:40px;padding:8px;color:#4f6b49}.piano-controls .chord-builder>summary::after{content:none}.piano-controls .tool-panel{left:auto;right:0;top:auto;bottom:calc(100% + 9px);width:280px}.piano-controls .advance{margin:0;display:flex;gap:8px;font-size:13px;width:auto}.advance input{width:16px;height:16px;margin:0;accent-color:#326753}.editor-stave [data-event="piano-preview"]{opacity:.6;pointer-events:none}.arrange-toolbar .transport{display:flex;gap:5px}.add-page{margin:15px auto;display:flex}.saved-song{gap:15px}
+@media(max-width:850px){.app-header{padding:15px 20px}.app-header nav{width:auto}.document-heading-actions{gap:8px}.settings-grid{grid-template-columns:1fr 1fr}.settings-grid .transpose-control{grid-column:1/-1}.document-heading-actions .view-switch{display:flex}.bar-tools{padding-left:8px}.editor-toolbar{gap:5px}.piano-section{padding-inline:18px}.document-controls{gap:10px}}
+@media(max-width:600px){.app-header{padding:14px 12px;gap:8px}.brand{font-size:22px}.app-header nav{gap:2px}.app-header button.icon-button,.file-menu summary.icon-button{width:35px;min-height:35px;height:35px;padding:7px}main{padding:0 10px;margin-top:8px}.document-heading{gap:10px;flex-wrap:nowrap;align-items:center}.title-area input{font-size:24px}.title-area #save-state{font-size:11px}.document-heading-actions{width:auto;justify-content:end;flex-shrink:0;gap:5px}.document-heading-actions .view-switch{display:none}.document-heading-actions #settings-btn{width:34px}.main-transport #loop-btn{display:none}.main-transport #play-all{min-width:70px;padding:9px 11px;font-size:14px}.document-controls{margin-bottom:8px}.score-summary{font-size:11px}.editor-toolbar{padding:7px 8px;gap:4px}.editor-toolbar>.tool-divider{display:none}.editor-toolbar .icon-button{width:35px;min-height:35px;height:35px;padding:7px}.editor-toolbar .mode-tools button.icon-button{width:32px;min-height:34px;height:34px;padding:6px}.bar-tools{order:10;margin-left:0;padding:5px 0 0;border-left:0;flex:1}.history{order:11;margin-left:auto}.bar-tools button.icon-button{width:29px;height:29px;min-height:29px;padding:5px}.bar-tools span{font-size:12px}.tool-panel{width:250px;left:auto;right:0;position:absolute}.editor-toolbar #rhythm-menu .tool-panel{left:-90px;right:auto}.editor-toolbar #staff-menu .tool-panel{left:-110px;right:auto}.editor-stave-wrap{padding:14px 14px 3px}.empty-prompt{margin-inline:14px;font-size:12px}.score-foot{padding-inline:14px}.score-foot .phrase-more-body{width:min(310px,calc(100vw - 42px))}.note-context{padding:10px 14px}.context-fields{grid-template-columns:1fr;gap:14px}.note-context-top{flex-wrap:wrap;gap:5px}.piano-section{padding:12px 14px}.piano-header{flex-wrap:nowrap;gap:8px}.piano-note-list{font-size:12px}.piano-octaves{gap:2px}.settings-panel{padding:15px}.settings-grid{gap:13px}.settings-grid label{font-size:13px}.cursor-row{padding:12px 14px}.cursor-fields{gap:10px}.keyboard-scroll{margin-inline:-3px}}
+@media print{.score-foot,.icon-button,.editor-toolbar,.document-controls{display:none!important}}
+@media(max-width:600px){.document-heading-actions .view-switch{display:flex}.view-switch button.icon-button{width:29px;height:32px;min-height:32px;padding:5px}.document-heading-actions{gap:4px}}
+
+.entry-tools{display:flex;gap:2px;background:#f3f5ef;border:1px solid var(--line);border-radius:8px;padding:2px}.entry-tools button{font-size:14px;padding:7px 10px;min-height:34px;border:0;background:transparent;border-radius:6px}.entry-tools button[aria-pressed="true"]{background:var(--green);color:white}.piano-white{font-size:14px!important}.piano-black{font-size:12px!important}.piano-white small{font-size:10px}
+
+/* The piano is the entry area; the stave selects and positions existing music. */
+.score-playback{display:flex;justify-content:flex-start;margin:0 0 10px}.score-playback .main-transport #loop-btn{display:inline-flex}.score-playback .main-transport #play-all{min-width:100px}.editor-toolbar{min-height:48px;padding-block:4px}.editor-stave .notation{cursor:default}.score-foot{min-height:31px;padding-bottom:3px}.piano-entry-toolbar{display:flex;align-items:center;gap:22px;max-width:860px;flex-wrap:wrap;margin-bottom:8px}.piano-duration{display:flex;align-items:center;gap:12px}.piano-duration>span{font-size:14px;color:#6b805c}.piano-duration .duration-tools{display:flex;gap:3px;margin:0}.piano-duration .duration-tools button{width:42px;height:42px;min-height:42px;font-family:Music,serif;font-size:29px;padding:3px;border-radius:7px}.piano-duration .duration-tools button[aria-pressed=true]{background:#e2efd9;border:1px solid #b9cfa6;color:#315b32}.rest-button{font:29px Music,serif;min-height:42px;width:42px;padding:3px;border:1px solid #d5dfcb;border-radius:7px}.piano-destination{display:flex;align-items:center;justify-content:space-between;max-width:860px;margin:0 0 8px;gap:10px;font-size:13px;color:#76876b}.piano-destination>div{display:flex;gap:3px}.piano-destination .icon-button{width:32px;height:32px;min-height:32px;padding:6px}.piano-section>.cursor-row{padding:10px 0 15px;max-width:860px;background:transparent}.piano-section .note-context{max-width:860px;padding:12px 0 0;margin-top:12px;background:transparent}.piano-controls .add-piano{display:flex;align-items:center;gap:7px;padding:9px 14px;font-size:14px;min-height:40px}.add-piano svg{width:19px;height:19px}.piano-controls{flex-wrap:wrap}.piano-header{margin-bottom:10px}.empty-prompt{margin-bottom:0}
+@media(max-width:600px){.score-playback{margin-bottom:8px}.score-playback .main-transport #loop-btn{display:inline-flex}.piano-entry-toolbar{gap:9px 14px}.piano-duration{gap:6px}.piano-duration>span{font-size:12px}.piano-duration .duration-tools{gap:1px}.piano-duration .duration-tools button{width:33px;min-height:38px;height:38px;font-size:27px}.rest-button{width:33px;height:38px;min-height:38px;font-size:27px}.piano-entry-toolbar .entry-tools button{font-size:13px;padding:7px 10px}.editor-toolbar{gap:4px}.editor-toolbar .bar-tools{order:0;flex:0 0 auto;margin-left:auto;padding-top:0}.editor-toolbar .history{order:0;flex:0 0 auto;margin-left:0}.piano-destination{font-size:12px}}
+@media print{.score-playback{display:none!important}}
+
+.rest-button{height:42px;line-height:1;display:inline-flex;align-items:center;justify-content:center}@media(max-width:600px){.rest-button{height:38px}}
+
+.piano-duration{flex-wrap:wrap;gap:8px 12px}.piano-duration .duration-tools #dot-toggle{font:700 29px/1 Inter,sans-serif;border:1px solid #d5dfcb;margin-left:5px;width:34px}.duration-value{font-size:13px;color:#76876b;white-space:nowrap;min-width:55px}.piano-entry-toolbar{gap:14px}.piano-duration .duration-tools #dot-toggle[aria-pressed=true]{background:var(--green);color:white}@media(max-width:600px){.duration-value{font-size:12px}.piano-duration .duration-tools #dot-toggle{width:30px;margin-left:3px}.piano-entry-toolbar{gap:9px 14px}}
+
+/* Shared engraved symbols, and editing controls immediately above the keys. */
+.piano-duration .duration-tools button[data-duration]{display:inline-flex;align-items:center;justify-content:center;padding:0 3px;color:#191919}
+.duration-tools .note-symbol{display:block;width:30px;height:38px;pointer-events:none}
+.piano-duration .duration-tools button[data-duration][aria-pressed=true]{color:#285d4a}
+.selection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:860px;margin:6px 0 10px;padding:8px 0;border-top:1px solid #e1e6de;border-bottom:1px solid #e1e6de;flex-wrap:wrap}
+.selection-toolbar .selected-notes{font-size:14px;color:#4f6b49}
+.selection-toolbar .note-controls{display:flex;gap:4px;flex-wrap:wrap}
+.selection-toolbar .icon-button{width:36px;height:36px;min-height:36px;padding:7px}
+.selection-hint{max-width:860px;font-size:13px;color:#617557;margin:2px 0 10px}
+.piano-duration .duration-tools #triplet-toggle{display:inline-flex;align-items:center;justify-content:center;padding:7px}
+.piano-duration .duration-tools #triplet-toggle svg{width:23px;height:23px}
+.editor-stave .selected .head.active-pitch{fill:#ad742d;stroke:none}
+@media(max-width:600px){.duration-tools .note-symbol{width:27px;height:36px}.selection-toolbar{gap:4px;padding-block:6px}.selection-toolbar .note-controls{gap:2px}.selection-toolbar .icon-button{width:33px;height:33px;min-height:33px;padding:6px}.selection-hint{font-size:12px}}
+
+.bar-rhythm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted,#66745f);padding:5px 0 12px}.bar-rhythm button{font-size:13px;padding:5px 9px;border:1px solid #c5d5be;background:#f0f5eb;border-radius:6px;color:#315d4b}
+
+.selection-marquee{fill:#4c9e8a22;stroke:#398b76;stroke-width:1;stroke-dasharray:4 3;pointer-events:none}.editor-stave .notation{user-select:none;touch-action:auto}.spacing-caption{display:flex;justify-content:space-between;font-size:13px;color:#758278;margin-top:5px}#note-spacing{width:100%;accent-color:#2d6555}#spacing-menu .tool-panel{width:270px}@media(max-width:600px){#spacing-menu .tool-panel{left:0;right:auto}}
+
+/* Selection preview remains a visible, independent preference above the keys. */
+button.selection-sound{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;border:0;border-radius:7px;background:transparent;color:#527046;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}button.selection-sound:hover{background:#eaf1e4}button.selection-sound:focus-visible{outline:2px solid #6c9e8a;outline-offset:2px}.switch-track{display:block;position:relative;width:32px;height:19px;border-radius:12px;background:#a5aea1;flex-shrink:0}.switch-track::after{content:'';position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .15s}.selection-sound[aria-checked=true] .switch-track{background:#326753}.selection-sound[aria-checked=true] .switch-track::after{transform:translateX(13px)}@media(max-width:600px){.piano-destination{flex-wrap:wrap}.piano-destination>div{margin-left:auto}button.selection-sound{font-size:14px;padding-inline:4px}}@media(prefers-reduced-motion:reduce){.switch-track::after{transition:none}}
+
+/* A4 uses independent sizing and a clipped viewport per complete system slice. */
+.page-layout-tools{display:flex;align-items:center;gap:8px;min-width:0}.page-phrase-label{display:flex;align-items:center;gap:8px;font-size:14px}.page-phrase-label select{margin:0;max-width:180px;width:auto;min-width:100px}.arrange-toolbar{align-items:center;flex-wrap:wrap}.page-size-hint{font-size:14px;line-height:1.45;color:#758278;margin:0 0 15px}#page-size-menu .tool-panel{width:285px}#page-size-menu input{accent-color:#2d6555}#page-size-menu label{margin-bottom:14px}#page-size-menu button{display:block;width:100%;margin-top:7px}.phrase-layer{height:850px;overflow:hidden}.phrase-card,.phrase-card.active{border:0}.phrase-card.active{outline:1px solid #d2dfc6;outline-offset:1px}.phrase-card .card-header{overflow:hidden;padding:0 8px;gap:5px}.phrase-card .card-size.icon-button{margin-left:auto;width:27px;height:29px;min-height:29px;padding:5px}.card-size svg{width:17px;height:17px}.phrase-card .card-badge{margin-left:0}.page-notation{overflow:hidden;width:100%;position:relative}.page-notation>.notation{width:100%;height:auto;overflow:hidden!important}.paper-heading{max-height:85px;overflow:hidden}.paper-heading h2{overflow-wrap:anywhere;line-height:1.15;max-width:510px}.paper-meta{flex-shrink:0;margin-left:12px}.page-layout-tools .tool-panel{z-index:45}
+@media(max-width:600px){.arrange-toolbar{gap:10px}.page-phrase-label select{max-width:130px}#page-size-menu .tool-panel{left:-160px;right:auto;max-width:calc(100vw - 45px)}}
+@media print{.phrase-card,.phrase-card.active{border:0!important;outline:0!important;box-shadow:none}.card-size{visibility:hidden}.phrase-card .card-header{background:transparent}#papers .paper-wrap:last-child{break-after:auto;page-break-after:auto}.paper{overflow:hidden}.phrase-layer{height:850px;overflow:hidden}.page-notation,.page-notation>.notation{overflow:hidden!important}}
+/* Stable chord/lyric fields directly above the piano. */
+.piano-metadata{display:grid;grid-template-columns:160px minmax(140px,1fr) minmax(160px,230px);gap:16px;align-items:start;max-width:860px;margin:12px 0 14px;padding-block:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:110px}.piano-metadata label,.field-label{font-size:14px;color:#60735c}.piano-metadata .inactive{color:#929a91}.piano-metadata input:disabled{background:#f0f2ed;border-color:#e4e7e1;color:#959d93;opacity:1}.piano-metadata input:disabled::placeholder{color:#a1a79e}.piano-names{display:flex;flex-direction:column;min-width:0}.piano-names .piano-note-list{display:block;color:#426b53;font-size:15px;line-height:1.6;margin-top:12px;min-height:24px;overflow-wrap:anywhere}.piano-names.inactive .piano-note-list{color:#9aa198}.piano-metadata .recognised{min-height:24px;margin-top:2px}.piano-metadata .recognised>span{font-size:12px;color:#a1a79e}.piano-metadata .recognised button{padding:1px 0;font-size:12px;min-height:24px}.piano-header{align-items:center;gap:12px;max-width:860px;margin-bottom:12px}.piano-hint{font-size:14px;color:#728269;flex:1;min-width:130px}.piano-main-tools{display:flex;align-items:center;gap:14px}.chord-builder-main{margin:0}.chord-builder-main>.builder-trigger{list-style:none;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#2d6555;background:#e7efe4;border:1px solid #cbd9c4;padding:8px 11px;border-radius:7px;min-height:40px;white-space:nowrap;cursor:pointer}.builder-trigger::-webkit-details-marker{display:none}.builder-trigger svg{width:20px;height:20px;pointer-events:none}.chord-builder-main[open]>.builder-trigger{background:#dcead5}.chord-builder-main .builder-panel{left:auto;right:0;top:calc(100% + 9px);bottom:auto;width:330px;max-width:calc(100vw - 42px);z-index:45}.builder-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:13px}.builder-inversion{grid-column:1/-1}.builder-grid label{margin:0}.builder-preview{font-size:14px;color:#3d6c54;line-height:1.5;margin:14px 0;overflow-wrap:anywhere}.builder-actions{display:flex;gap:8px;align-items:center}.builder-actions button{font-size:14px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.builder-actions button svg{width:16px;height:16px}.builder-actions .primary{flex:1}.piano-controls .piano-options{margin-left:auto}.piano-controls .piano-options>summary{list-style:none}.piano-controls .piano-options>summary::-webkit-details-marker{display:none}.piano-controls .piano-options .tool-panel{left:auto;right:0;top:auto;bottom:calc(100% + 9px);width:280px}.piano-destination{justify-content:space-between}.piano-destination>.selection-sound{margin-left:auto}
+@media(max-width:700px){.piano-metadata{grid-template-columns:minmax(110px,1fr) minmax(110px,1.3fr);gap:12px}.piano-metadata .lyric-field{grid-column:1/-1}.piano-header{flex-wrap:wrap}.piano-main-tools{width:100%;justify-content:space-between}.chord-builder-main .builder-panel{left:0;right:auto}.piano-metadata .piano-note-list{font-size:14px}}@media print{.chord-builder-main,.piano-metadata{display:none!important}}
+/* Editing tools stay in place; unavailable operations keep their space. */
+.piano-entry-toolbar{max-width:100%;gap:10px;align-items:center;margin-bottom:12px}.edit-end-tools{margin-left:auto;display:flex;gap:3px}.edit-end-tools .icon-button{width:36px;height:40px;min-height:40px;padding:7px}.piano-entry-toolbar button:disabled{opacity:.32;cursor:default}.piano-duration .duration-tools #tie-toggle{display:inline-flex;align-items:center;justify-content:center;padding:8px}.duration-detail{font-size:13px;color:#7a8775}.piano-metadata{grid-template-columns:160px minmax(140px,1fr);min-height:110px}.piano-destination{min-height:36px}.piano-entry-toolbar [data-touch-select]{display:none}
+/* Lyrics are edited directly in a fixed, bar-wide region of the score. */
+.editor-stave{position:relative}.stave-lyrics{position:absolute;inset:0;pointer-events:none}.bar-lyric-input{position:absolute;box-sizing:border-box;pointer-events:auto;background:transparent;border:1px solid transparent;border-radius:4px;padding:3px 4px;margin:0;text-align:center;color:#384b40;line-height:24px;min-width:0;box-shadow:none;font-family:Arial,sans-serif;touch-action:manipulation}.bar-lyric-input::placeholder{font-size:13px;letter-spacing:0;color:#9da79b}.bar-lyric-input:hover{border-color:#dbe4d6;background:#fbfcf9}.bar-lyric-input:focus{border-color:#91ad86;outline:2px solid #dfead7;background:white}.editor-stave .bar-lyric{visibility:hidden}.editor-stave .notation,.editor-stave,.editor-stave-wrap{touch-action:auto}.editor-stave .note{cursor:default}
+/* The builder opens upward and scrolls inside short viewports. */
+.chord-builder-main .builder-panel{top:auto;bottom:calc(100% + 9px);max-height:min(480px,65vh);overflow-y:auto;box-shadow:0 12px 34px #2337292b;border:1px solid #bdcdb4}.piano-header,.piano-section{overflow:visible}.repeat-range{display:flex;gap:12px}.repeat-range label{flex:1}.repeat-hint{font-size:14px;color:#788471;line-height:1.4;margin:8px 0 14px}#repeat-menu .tool-panel{width:285px}#repeat-menu button{display:block;width:100%;margin-top:7px}
+@media(any-pointer:coarse){.piano-entry-toolbar [data-touch-select]{display:inline-flex}.editor-stave .note{cursor:pointer}}
+@media(max-width:700px){.piano-metadata{grid-template-columns:130px minmax(100px,1fr)}.piano-entry-toolbar{gap:8px}.piano-duration .duration-tools{flex-wrap:wrap}.piano-duration{max-width:100%}.edit-end-tools{margin-left:auto}.piano-destination{align-items:flex-start}.piano-destination>span{line-height:1.6}.duration-detail{font-size:12px}.chord-builder-main .builder-panel{max-height:60vh}#repeat-menu .tool-panel{left:0;right:auto;max-width:calc(100vw - 42px)}}
+@media print{.stave-lyrics{display:none!important}.editor-stave .bar-lyric{visibility:visible}}
+/* One editing workspace: the piano stays below a natively scrollable score. */
+@media screen{
+ body:not(.arrange-view){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ body:not(.arrange-view) .app-header{width:100%;max-width:none;padding:7px 18px;flex:0 0 auto;min-height:44px}
+ body:not(.arrange-view) .brand{font-size:23px}
+ body:not(.arrange-view) main{width:100%;max-width:none;margin:0;padding:0 16px 8px;display:flex;flex-direction:column;flex:1;min-height:0}
+ body:not(.arrange-view) .document-heading{margin:0 0 3px;gap:12px;flex-shrink:0}
+ body:not(.arrange-view) .title-area input{font-size:25px;height:34px}
+ body:not(.arrange-view) .title-area #save-state{margin:0;font-size:11px;min-height:14px;line-height:14px}
+ body:not(.arrange-view) .document-controls{margin:0 0 3px;min-height:28px;flex-shrink:0}
+ body:not(.arrange-view) .phrase-tabs .phrase-item{padding:3px 9px;min-height:26px}
+ body:not(.arrange-view) .score-playback{margin:0 0 5px;flex-shrink:0}
+ body:not(.arrange-view) .score-playback .main-transport #play-all{min-width:80px;min-height:32px;padding:5px 12px}
+ body:not(.arrange-view) .score-playback .icon-button{width:32px;height:32px;min-height:32px;padding:6px}
+ body:not(.arrange-view) .settings-panel{position:absolute;z-index:65;left:16px;right:16px;top:88px;max-height:65dvh;overflow:auto;box-shadow:0 10px 35px #2337292b}
+ #editor{display:flex;flex-direction:column;flex:1;min-height:0;overflow:visible}
+ .editor-toolbar{flex:0 0 auto;min-height:36px;padding:2px 12px;gap:8px;position:relative;z-index:50}
+ .editor-toolbar .icon-button{width:32px;height:32px;min-height:32px;padding:6px}
+ #editor-body{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
+ .editor-stave-wrap{flex:1;min-height:80px;padding:8px;overflow:auto;touch-action:auto;scrollbar-gutter:stable;outline-offset:-2px;border-radius:10px 10px 0 0}
+ .score-canvas{position:relative;flex:none}
+ .editor-stave{position:absolute;left:0;top:0}
+ .empty-prompt{display:none}
+ .score-foot{position:absolute;top:4px;right:5px;z-index:25;padding:0;min-height:0}
+ .score-foot summary.icon-button{width:29px;height:29px;min-height:29px;padding:6px;background:#ffffffdd}
+ .score-foot .phrase-more-body{top:32px;bottom:auto;max-height:60dvh;overflow:auto}
+ .piano-section{flex:0 0 auto;padding:7px 14px 6px;position:relative;z-index:30;border-radius:0 0 12px 12px}
+ .piano-entry-toolbar{gap:7px;margin:0 0 3px;max-width:none}
+ .piano-duration>span{display:none}
+ .piano-duration .duration-tools button{width:34px;height:34px;min-height:34px}
+ .duration-tools .note-symbol{width:26px;height:32px}
+ .piano-duration .duration-tools #dot-toggle{width:29px;height:34px;min-height:34px;margin-left:2px}
+ .piano-duration .duration-tools #tie-toggle,.piano-duration .duration-tools #triplet-toggle{padding:6px}
+ .rest-button{width:34px;height:34px;min-height:34px}
+ .entry-tools button{min-height:30px;padding:5px 9px}
+ .edit-end-tools .icon-button{width:32px;height:34px;min-height:34px;padding:6px}
+ .piano-destination{min-height:25px;margin:0;max-width:none;font-size:12px;align-items:center;flex-wrap:nowrap}
+ button.selection-sound{min-height:25px;font-size:12px;padding:1px 3px}
+ .piano-metadata{grid-template-columns:minmax(160px,230px) minmax(140px,1fr);align-items:center;min-height:40px;max-width:none;margin:3px 0;padding:4px 0;gap:12px}
+ .piano-metadata .chord-name-field{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+ .piano-metadata input{margin:0;height:32px;padding:5px 8px}
+ .piano-names{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;align-items:center;gap:8px}
+ .piano-names .piano-note-list{margin:0;min-height:20px;line-height:1.3;font-size:14px}
+ .piano-metadata .recognised{margin:0;min-height:20px;max-width:180px}
+ .piano-metadata .recognised:has(>span){display:none}
+ .piano-metadata .recognised>span{display:none}
+ .piano-metadata .recognised button{min-height:24px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .piano-header{margin:3px 0 5px;max-width:none;min-height:30px}
+ .piano-hint{display:none}
+ .piano-main-tools{width:100%;justify-content:space-between}
+ .chord-builder-main>.builder-trigger{font-size:13px;min-height:30px;padding:4px 9px}
+ .piano-octaves button.icon-button{height:28px;min-height:28px}
+ .keyboard-scroll{max-width:none;padding:0}
+ .keyboard,.piano-white{height:clamp(72px,13dvh,108px);min-height:0}
+ .piano-white{padding-bottom:7px}
+ .piano-black{height:clamp(46px,8dvh,66px);min-height:0;padding-bottom:5px}
+ .piano-controls{max-width:none;margin-top:4px;gap:6px}
+ .piano-controls .add-piano{min-height:32px;height:32px;padding:4px 11px}
+ .piano-controls>.icon-button,.piano-options>summary.icon-button{width:31px;height:32px;min-height:32px;padding:6px}
+ .selection-hint,.bar-rhythm{margin:0;padding:2px 0;font-size:12px}
+ .tool-panel{z-index:70}
+}
+@media screen and (max-width:700px){
+ body:not(.arrange-view) .app-header{padding:4px 10px;min-height:38px}
+ body:not(.arrange-view) .brand{font-size:21px}
+ body:not(.arrange-view) main{padding:0 6px 5px}
+ body:not(.arrange-view) .document-heading{gap:6px}
+ body:not(.arrange-view) .title-area input{font-size:21px;height:29px}
+ body:not(.arrange-view) .title-area #save-state{font-size:10px;line-height:12px;min-height:12px}
+ body:not(.arrange-view) .document-controls{min-height:23px;margin-bottom:1px}
+ body:not(.arrange-view) .view-switch{padding:1px}
+ body:not(.arrange-view) .view-switch .icon-button,body:not(.arrange-view) .document-heading>.icon-button{width:29px;height:29px;min-height:29px;padding:5px}
+ body:not(.arrange-view) .phrase-tabs #add-phrase{min-height:25px;height:25px;padding:3px 5px}
+ .editor-toolbar .bar-tools button{min-height:29px;height:29px;width:29px;padding:4px}
+ .piano-names .recognised{min-height:20px;line-height:20px}
+ body:not(.arrange-view) .document-controls .score-summary{font-size:11px}
+ body:not(.arrange-view) .score-playback{margin-bottom:3px}
+ .editor-toolbar{padding:2px 6px;gap:4px;flex-wrap:nowrap}
+ .editor-toolbar .icon-button{width:29px;height:30px;min-height:30px;padding:5px}
+ .editor-toolbar .bar-tools{margin-left:auto;padding:0;order:0;flex:0 0 auto}
+ .editor-toolbar .history{order:0;margin-left:0}
+ .editor-toolbar .bar-tools span{font-size:11px}
+ .piano-section{padding:5px 8px}
+ .piano-entry-toolbar{display:grid;grid-template-columns:auto auto 1fr auto;gap:3px 5px;align-items:center}
+ .piano-entry-toolbar .entry-tools{grid-column:1;grid-row:1}
+ .piano-entry-toolbar>.rest-button{grid-column:2;grid-row:1}
+ .piano-entry-toolbar>[data-touch-select]{grid-column:3;grid-row:1;justify-self:start;width:30px;height:32px;min-height:32px;padding:5px}
+ .piano-entry-toolbar .edit-end-tools{grid-column:4;grid-row:1;margin-left:0}
+ .piano-duration{grid-column:1/-1;grid-row:2;justify-content:center;flex-wrap:nowrap}
+ .piano-duration .duration-tools{gap:2px;flex-wrap:nowrap}
+ .piano-duration .duration-tools button{width:32px;height:33px;min-height:33px}
+ .piano-destination{gap:4px;font-size:11px;min-height:27px}
+ .duration-detail{font-size:11px}
+ button.selection-sound>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .piano-metadata{grid-template-columns:120px minmax(100px,1fr);gap:10px;min-height:50px}
+ .piano-metadata .chord-name-field{display:block;font-size:12px;line-height:16px}
+ .piano-metadata input{display:block;width:100%;margin-top:1px;height:29px;font-size:16px}
+ .piano-names{grid-template-columns:1fr auto;gap:0 6px}
+ .piano-names .field-label{font-size:12px;line-height:16px;grid-column:1/-1}
+ .piano-names .piano-note-list{font-size:13px;min-height:29px;display:flex;align-items:center;max-height:29px;overflow:hidden}
+ .piano-metadata .recognised,.piano-metadata .recognised button{max-width:85px;font-size:11px}
+ .keyboard{min-width:540px}
+ .keyboard,.piano-white{height:clamp(64px,12dvh,90px)}
+ .piano-black{height:clamp(42px,8dvh,58px)}
+ .piano-header{min-height:29px;margin:2px 0 4px}
+ .piano-white{font-size:12px!important;padding-bottom:5px}.piano-black{font-size:10px!important}
+ .piano-white small{font-size:9px}
+ .piano-controls{margin-top:3px}
+ .chord-builder-main .builder-panel{max-height:65dvh}
+}
+@media screen and (max-height:540px) and (min-width:701px){
+ body:not(.arrange-view) .app-header{display:none}
+ body:not(.arrange-view) .title-area #save-state{display:none}
+ body:not(.arrange-view) .document-heading{margin:0;min-height:28px}
+ body:not(.arrange-view) .document-controls{display:none}
+ body:not(.arrange-view) main{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);gap:2px 10px;padding-top:3px}
+ body:not(.arrange-view) .document-heading{grid-column:1;grid-row:1}
+ body:not(.arrange-view) .score-playback{grid-column:2;grid-row:1;margin:0}
+ body:not(.arrange-view) #editor{grid-column:1/-1;grid-row:2}
+ .piano-section{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:4px 8px}
+ .piano-entry-toolbar{grid-column:1/-1;display:flex;flex-wrap:nowrap;margin:0;gap:4px}
+ .piano-entry-toolbar .edit-end-tools{margin-left:auto}
+ .piano-duration{flex:none}.piano-duration .duration-tools button{width:27px;height:28px;min-height:28px}
+ .piano-duration .duration-tools #dot-toggle{height:28px;min-height:28px;width:25px}
+ .duration-tools .note-symbol{height:27px;width:23px}
+ .piano-entry-toolbar .entry-tools button{min-height:26px;font-size:12px;padding:4px 7px}
+ .piano-entry-toolbar>.rest-button,.edit-end-tools .icon-button{height:28px;min-height:28px;width:28px}
+ .piano-destination{grid-column:1/-1;min-height:20px}
+ .piano-metadata{grid-column:1;grid-row:3;min-height:32px;margin:0;padding:0;border:0;grid-template-columns:150px 1fr}
+ .piano-metadata .chord-name-field{display:flex;line-height:1.2;font-size:12px}
+ .piano-metadata input{height:27px;margin:0}
+ .piano-names .field-label,.piano-metadata .recognised{display:none}
+ .piano-names{display:block}.piano-names .piano-note-list{min-height:24px;max-height:24px}
+ .piano-header{grid-column:2;grid-row:3;margin:0;min-height:28px}
+ .piano-main-tools{gap:5px}.piano-octaves{gap:1px}
+ .chord-builder-main>.builder-trigger{font-size:12px;padding:4px 6px;min-height:27px}
+ .keyboard-scroll{grid-column:1;grid-row:4}
+ .keyboard,.piano-white{height:64px}.piano-black{height:42px}
+ .piano-controls{grid-column:2;grid-row:4;width:150px;align-content:center;justify-content:center;margin:0}
+ .piano-controls .piano-options{margin-left:0}
+}
+
+@media screen and (max-width:700px) and (max-height:650px){
+ body:not(.arrange-view) .app-header{min-height:30px;padding:0 8px}
+ body:not(.arrange-view) .brand{font-size:18px}
+ body:not(.arrange-view) .app-header .icon-button,body:not(.arrange-view) .file-menu summary{width:29px;height:29px;min-height:29px;padding:5px}
+ body:not(.arrange-view) .title-area #save-state{display:none}
+ body:not(.arrange-view) .document-heading{margin:0}
+ .piano-section{padding:3px 6px}
+ .piano-destination{min-height:22px}
+ .piano-metadata{min-height:45px;padding:1px 0;margin:1px 0}
+ .piano-header{margin:0 0 2px;min-height:27px}
+ .keyboard,.piano-white{height:64px}.piano-black{height:42px}
+}
+/* Desktop keys keep a natural width; the surrounding space holds piano tools. */
+@media screen and (min-width:701px){
+ .keyboard-scroll{width:100%;max-width:660px;margin-inline:auto}
+}
+@media screen and (min-width:1050px){
+ .piano-section{display:grid;grid-template-columns:minmax(140px,180px) minmax(0,660px) minmax(140px,180px);justify-content:center;gap:4px 18px;padding:8px 18px 10px}
+ .piano-entry-toolbar{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:nowrap;gap:10px;margin:0}
+ .piano-entry-toolbar .entry-tools{min-width:180px}
+ .piano-entry-toolbar .piano-duration{margin-left:auto}
+ .piano-entry-toolbar .edit-end-tools{min-width:180px;justify-content:flex-end;margin-left:auto}
+ .piano-destination{grid-column:1/-1;grid-row:2;min-height:25px}
+ .piano-metadata{grid-column:2;grid-row:3;grid-template-columns:minmax(150px,210px) minmax(140px,1fr);margin:0;padding:4px 0;min-height:40px}
+ .piano-metadata .chord-name-field{font-size:13px}
+ .piano-metadata input{width:100%;font-size:14px}
+ .piano-names{grid-template-columns:auto minmax(50px,1fr);gap:0 8px}
+ .piano-names .recognised{grid-column:2;font-size:12px;min-height:0;line-height:20px}
+ .piano-names .piano-note-list{max-height:36px;overflow:auto}
+ .piano-header{grid-column:1;grid-row:3/5;align-self:center;justify-self:start;margin:0;min-width:0}
+ .piano-main-tools{flex-direction:column;align-items:flex-start;gap:12px}
+ .piano-octaves{justify-content:flex-start}
+ .keyboard-scroll{grid-column:2;grid-row:4;min-width:0;padding:0;margin:0;overflow:hidden}
+ .keyboard{min-width:0;width:100%}
+ .piano-controls{grid-column:3;grid-row:3/5;align-self:center;align-content:center;justify-content:flex-start;max-width:180px;width:auto;margin:0;gap:8px}
+ .piano-controls .add-piano{width:100%;min-height:36px;height:auto}
+ .piano-controls .piano-options{margin-left:0}
+ .piano-section>.selection-hint,.piano-section>.bar-rhythm{grid-column:1/-1;grid-row:auto}
+}
+/* Notebook additions stay around the existing editor and A4 surface. */
+.song-order-trigger{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 8px;font-size:13px;border:0;background:transparent;white-space:nowrap}
+.song-order-trigger svg{width:17px;height:17px}.song-order-trigger>[data-icon]{display:inline-flex}
+.document-controls{gap:10px}.phrase-tabs{flex:1;min-width:0}.phrase-tabs #phrase-list{flex-wrap:nowrap;overflow-x:auto;min-width:0}.phrase-item{flex-shrink:0}
+.practice-play-tools{display:flex;gap:12px;align-items:center;margin-left:auto}.score-playback{gap:12px}
+.practice-play-tools label{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}.practice-play-tools input{margin:0;width:64px;height:31px;padding:4px 6px;font-size:14px}.practice-play-tools select{margin:0;width:145px;min-height:31px;height:31px;padding:3px 23px 3px 6px;font-size:13px}
+.piano-names{position:relative;padding-right:61px}
+.piano-main-tools>#voicings-btn{width:30px;height:30px;min-height:30px;padding:5px}
+.builder-tone-option{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px}.builder-tone-option input{width:auto;margin:0}.builder-preview{font-size:14px}.builder-grid{gap:10px}
+.dialog-note{font-size:14px;line-height:1.55;color:#6b7b62;margin:8px 0 16px}
+#structure-dialog{max-width:760px}.structure-row{display:grid;grid-template-columns:20px minmax(100px,1fr) 60px auto;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}.order-number{font-size:13px;color:var(--muted);padding-bottom:10px}.structure-row label{font-size:12px}.structure-row input{margin-top:3px;font-size:14px;padding:6px}.section-actions{display:flex;gap:1px}.section-actions .icon-button{width:30px;height:34px;min-height:34px;padding:6px}.structure-add{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:18px}.structure-add label{flex:1;min-width:160px}.structure-add button{font-size:13px}
+.voicing-search{margin-top:18px}.saved-voicing{padding:15px 0;border-bottom:1px solid var(--line)}.saved-voicing strong{font-size:16px}.saved-voicing small{display:block;color:var(--muted);font-size:13px;margin-top:5px}.saved-voicing p{font-size:14px;margin:6px 0;line-height:1.5}.voicing-actions{display:flex;gap:6px;margin-top:10px}.voicing-actions button{min-height:32px;padding:5px 12px;font-size:13px}#voicing-form{padding:14px 0;border-bottom:1px solid var(--line)}#voicing-form label+label{margin-top:10px}#voicing-form p{font-size:13px}#capture-voicing{font-size:14px}
+@media screen and (min-width:1050px){.piano-main-tools>#voicings-btn{position:absolute;left:134px;top:0}.piano-main-tools{position:relative}.piano-header{min-width:174px}}
+@media(max-width:700px){
+ .order-label{display:none}.song-order-trigger{width:28px;padding:5px}.document-controls .score-summary{font-size:10px}.practice-play-tools{gap:6px}.practice-play-tools label{font-size:11px;gap:3px}.practice-play-tools select{width:107px;font-size:11px}.practice-play-tools input{width:48px;font-size:13px}.score-playback{gap:5px}.practice-play-tools label:first-child{font-size:0}
+ .piano-names{padding-right:49px}.piano-main-tools{gap:4px}.piano-main-tools>#voicings-btn{width:27px;height:27px;min-height:27px;padding:5px}.structure-row{grid-template-columns:16px minmax(100px,1fr) 52px}.section-actions{grid-column:2/-1;justify-content:flex-end}.structure-row input{font-size:16px}.practice-play-tools select{padding-right:18px}
+}
+@media screen and (max-height:540px) and (min-width:701px){.practice-play-tools{gap:5px}.practice-play-tools label{font-size:11px}.practice-play-tools select{width:105px;font-size:11px}.practice-play-tools input{width:50px;height:28px}.score-playback{flex-wrap:nowrap}}
+@media print{.practice-play-tools,.song-order-trigger{display:none!important}.card-size,.card-play,.drag-handle{display:none!important}}
+@media screen{body.arrange-view .score-playback{position:sticky;top:0;z-index:60;background:var(--bg);padding-block:6px;border-bottom:1px solid var(--line)}}
+/* Keep navigation on one compact line when a song gains more phrases. */
+.phrase-tabs{flex-wrap:nowrap}.phrase-tabs #phrase-list{flex:1;min-width:0}
+.song-order-trigger>[data-icon]{width:17px;height:17px;min-height:0;padding:0;border:0}
+@media(max-width:360px){.practice-play-tools label:last-child{font-size:0}.practice-play-tools{gap:4px}.practice-play-tools select{width:100px}}
+
+/* The mode changes controls only. Saved notation and print geometry are shared. */
+.controls-mode{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap;min-height:36px;padding:5px 9px;background:var(--soft)}
+.controls-mode .switch-track{display:block;position:relative;width:30px;height:18px;border-radius:20px;background:#a5b2a7;flex:none}
+.controls-mode .switch-track::after{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;background:white;border-radius:50%;transition:transform .15s}
+.controls-mode[aria-checked=true] .switch-track{background:var(--green)}
+.controls-mode[aria-checked=true] .switch-track::after{transform:translateX(12px)}
+body[data-controls=compact] [data-expanded],body[data-controls=compact] #triplet-toggle,body[data-controls=compact] #tie-toggle,body[data-controls=compact] #clear-selection,body[data-controls=compact] [data-touch-select]{display:none!important}
+#shortcut-list table{width:100%;border-collapse:collapse;font-size:14px}
+#shortcut-list th,#shortcut-list td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-weight:400}
+#shortcut-list th{width:43%}kbd{font:13px UI,Arial,sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:3px 6px;white-space:normal}
+#shortcuts-dialog{max-width:620px;width:calc(100% - 24px);max-height:88dvh;overflow:auto}
+.piano-resize{flex:0 0 16px;min-height:16px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;background:linear-gradient(white,#f3f6f0);position:relative;z-index:31;border-top:1px solid var(--line)}
+.piano-resize span{display:block;width:52px;height:4px;border-radius:5px;background:#a3b6a4}
+.piano-resize:hover span,.piano-resize:focus-visible span{background:var(--green);height:5px}
+.piano-resize:focus-visible{outline:2px solid #6c9e8a;outline-offset:-2px}
+.resizing-piano{cursor:ns-resize;user-select:none}
+@media screen{
+ #editor-body .keyboard,#editor-body .piano-white{height:var(--piano-key-height,96px)}
+ #editor-body .piano-black{height:calc(var(--piano-key-height,96px)*.62)}
+ .app-header nav{gap:5px}.app-header{gap:10px}
+ body[data-controls=compact] .piano-metadata{display:none}
+ body[data-controls=compact] .piano-entry-toolbar{gap:8px}
+ body[data-controls=compact] .piano-duration .duration-tools{gap:3px}
+ body:is([data-controls=compact],[data-controls=expanded]) .piano-duration .duration-tools button,body:is([data-controls=compact],[data-controls=expanded]) .piano-duration .duration-tools #dot-toggle{width:44px;height:44px;min-height:44px;margin:0;padding:3px}
+ body:is([data-controls=compact],[data-controls=expanded]) .duration-tools .note-symbol{width:30px;height:38px}
+ body:is([data-controls=compact],[data-controls=expanded]) .entry-tools button{min-height:44px;padding:7px 13px;font-size:15px}
+ body:is([data-controls=compact],[data-controls=expanded]) .icon-button,body:is([data-controls=compact],[data-controls=expanded]) .editor-toolbar .bar-tools button,body:is([data-controls=compact],[data-controls=expanded]) .rest-button,body:is([data-controls=compact],[data-controls=expanded]) .piano-controls>.icon-button,body:is([data-controls=compact],[data-controls=expanded]) .piano-controls .add-piano,body:is([data-controls=compact],[data-controls=expanded]) .piano-octaves button.icon-button{width:44px;height:44px;min-height:44px;padding:9px;flex-shrink:0}
+ body:is([data-controls=compact],[data-controls=expanded]) .icon-button svg{width:25px;height:25px}
+ body:is([data-controls=compact],[data-controls=expanded]) .rest-button{font-size:30px;padding:2px}
+ body:is([data-controls=compact],[data-controls=expanded]) .piano-controls .add-piano{width:auto;min-width:132px;font-size:15px}
+ body:is([data-controls=compact],[data-controls=expanded]) .controls-mode{min-height:44px}
+ body:is([data-controls=compact],[data-controls=expanded]) .editor-toolbar{min-height:48px;gap:6px;padding:2px 8px}
+ body:is([data-controls=compact],[data-controls=expanded]) .bar-tools{gap:4px}
+ body:is([data-controls=compact],[data-controls=expanded]) .phrase-tabs .phrase-item{min-height:44px;font-size:14px;padding:6px 12px}
+ body:is([data-controls=compact],[data-controls=expanded]) .score-playback .main-transport #play-all{min-height:44px;font-size:16px;padding:8px 18px}
+ body:is([data-controls=compact],[data-controls=expanded]) .practice-play-tools input{height:40px;font-size:16px}
+ body:is([data-controls=compact],[data-controls=expanded]) .piano-header{min-height:44px;margin:1px 0}
+ body[data-controls=compact] .piano-main-tools{justify-content:center}
+ body[data-controls=compact] .piano-destination{min-height:28px;font-size:12px}
+ body[data-controls=compact] .selection-sound{min-height:40px;padding:6px}
+ body[data-controls=compact] .piano-controls{justify-content:center;gap:8px}
+ body[data-controls=compact] .duration-detail{display:none}
+ body[data-controls=compact] .piano-section{padding:5px 10px}
+ body[data-controls=compact] .piano-duration>span{display:none}
+ body[data-controls=compact] .score-foot{display:none}
+ body[data-controls=compact] .piano-names{padding:0}
+}
+@media screen and (min-width:1050px){
+ body[data-controls=compact] .piano-header{grid-column:1;grid-row:3;align-self:center}
+ body[data-controls=compact] .piano-main-tools{flex-direction:row}
+ body[data-controls=compact] .piano-main-tools .piano-octaves{margin:0}
+ body[data-controls=compact] .keyboard-scroll{grid-column:2;grid-row:3}
+ body[data-controls=compact] .piano-controls{grid-column:3;grid-row:3;align-self:center}
+}
+@media screen and (max-width:1049px) and (min-width:701px){
+ body[data-controls=compact] .piano-entry-toolbar{justify-content:center;flex-wrap:wrap}
+ body[data-controls=compact] .edit-end-tools{margin-left:0}
+}
+@media screen and (max-width:700px){
+ .app-header nav{gap:1px}.controls-mode{gap:5px;font-size:12px;padding:5px 7px}.controls-mode .switch-track{width:26px;height:16px}.controls-mode .switch-track::after{height:10px;width:10px}.controls-mode[aria-checked=true] .switch-track::after{transform:translateX(10px)}
+ body:not(.arrange-view) .app-header{flex-wrap:wrap;gap:0;justify-content:space-between;padding:2px 8px}
+ .app-header .brand{font-size:20px}
+ .app-header #notebook-tab,.app-header #new-btn{display:none}
+ /* Saved songs and New song remain available in the Files menu on small screens. */
+ body[data-controls=compact] .piano-entry-toolbar{grid-template-columns:1fr auto auto;gap:3px 5px}
+ body[data-controls=compact] .piano-entry-toolbar .entry-tools{grid-column:1;grid-row:1;justify-self:start}
+ body[data-controls=compact] .piano-entry-toolbar>.rest-button{grid-column:2;grid-row:1}
+ body[data-controls=compact] .piano-entry-toolbar .edit-end-tools{grid-column:3;grid-row:1;margin:0;gap:2px;min-width:0}
+ body[data-controls=compact] .piano-duration{grid-column:1/-1;grid-row:2}
+ body[data-controls=compact] .piano-entry-toolbar .piano-duration{justify-content:center}
+ body[data-controls=compact] .editor-toolbar .bar-tools{margin-left:auto}
+ body[data-controls=compact] .editor-toolbar #spacing-menu{display:none}
+ body[data-controls=compact] .piano-section{padding:3px 7px}
+ body[data-controls=compact] .piano-main-tools{justify-content:center}
+ body[data-controls=compact] .piano-controls{margin-top:5px}
+ body[data-controls=compact] .piano-white{font-size:14px!important}
+ body[data-controls=compact] .piano-black{font-size:12px!important}
+ body[data-controls=compact] .app-header .brand{font-size:20px}
+ body[data-controls=compact] .document-heading .view-switch .icon-button{width:44px;height:44px;min-height:44px}
+ body[data-controls=compact] .score-playback{gap:6px}
+ body[data-controls=compact] .practice-play-tools{margin-left:auto}
+ #shortcuts-dialog .dialog-note{font-size:14px}
+ #shortcut-list th,#shortcut-list td{padding:8px 4px;font-size:13px}
+}
+@media screen and (max-height:540px) and (min-width:701px){
+ body:not(.arrange-view) .app-header{display:flex;min-height:34px;padding:0 10px}
+ body:not(.arrange-view) .app-header .brand{font-size:18px}
+ body:not(.arrange-view) .app-header .controls-mode{min-height:32px}
+ body[data-controls=compact] .piano-section{display:grid;grid-template-columns:1fr 150px}
+ body[data-controls=compact] .piano-header{grid-column:2;grid-row:2;margin:0}
+ body[data-controls=compact] .piano-destination{grid-column:1;grid-row:2}
+ body[data-controls=compact] .keyboard-scroll{grid-column:1;grid-row:3}
+ body[data-controls=compact] .piano-controls{grid-column:2;grid-row:3}
+}
+@media print{.controls-mode,#shortcuts-btn,.piano-resize,#shortcuts-dialog{display:none!important}}
+
+@media screen and (min-width:701px){.menu .mobile-file-action{display:none}}
+@media screen and (max-width:700px){
+ body[data-controls=compact] .piano-section{display:grid;grid-template-columns:1fr auto;gap:2px 6px}
+ body[data-controls=compact] .piano-entry-toolbar{grid-column:1/-1;grid-row:1}
+ body[data-controls=compact] .piano-destination{grid-column:1;grid-row:2;min-height:44px}
+ body[data-controls=compact] .selection-sound{display:none}
+ body[data-controls=compact] .piano-header{grid-column:2;grid-row:2;margin:0}
+ body[data-controls=compact] .piano-octaves{gap:0}
+ body[data-controls=compact] .keyboard-scroll{grid-column:1/-1;grid-row:3;min-width:0}
+ body[data-controls=compact] .piano-controls{grid-column:1/-1;grid-row:4}
+ body[data-controls=compact] .selection-hint,body[data-controls=compact] .bar-rhythm{grid-column:1/-1}
+}
+@media screen{
+ .settings-grid{grid-template-columns:1fr 1fr 1.5fr}
+ body[data-controls=compact] .settings-grid{grid-template-columns:1fr 1fr}
+ body[data-controls=compact] .settings-panel input,body[data-controls=compact] .settings-panel select,body[data-controls=compact] .menu button,body[data-controls=compact] .dialog-close{min-height:44px;font-size:16px}
+ body[data-controls=compact] .dialog-close{min-width:44px}
+}
+@media screen and (max-width:700px){.settings-grid{grid-template-columns:1fr 1fr}.settings-grid label[data-expanded]{grid-column:1/-1}}

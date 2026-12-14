@@ -1,0 +1,64 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {freshSong,hasContent} from '../dist/notebook.js';
+import {makePhrase,validateSong,spell,geometry} from '../dist/music.js';
+import {insertEvent,cursorAt} from '../dist/rhythm.js';
+import {ensurePracticeLayout,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
+import {pageLayout,pagePhraseSVG} from '../dist/page-layout.js';
+import {playbackPlan,playbackFrame} from '../dist/playback-state.js';
+const add=(p,s,at,length=1,n=60)=>insertEvent(p,s,cursorAt(at,s),[spell(n,s.key)],length).id;
+
+test('legacy phrases become independent boxes, and moving or resizing one never changes musical notes or neighbours',()=>{
+ const s=freshSong(),p=s.phrases[0];add(p,s,0);const second=makePhrase();second.y=300;s.phrases.push(second);
+ const music=structuredClone(s.phrases),layout=ensurePracticeLayout(s),before=structuredClone(layout.items[1]),a=layout.items[0];
+ resizePracticeItem(a,390,180);movePracticeItem(a,220,150);assert.deepEqual(s.phrases,music);assert.deepEqual(layout.items[1],before);
+ validateSong(JSON.parse(JSON.stringify(s)));assert.equal(pageLayout(s)[0].pieces.find(q=>q.box.id===a.id).x,220);
+});
+
+test('resized phrase boxes fit all music within their boundaries with independent bar counts and spacing',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=8;for(let i=0;i<32;i++)add(p,s,i,1,60+i%5);
+ const box=ensurePracticeLayout(s).items[0];Object.assign(box,{x:0,y:0,width:300,height:180,barsPerLine:4,spacing:.7,musicSize:1.4});
+ const piece=pageLayout(s)[0].pieces[0],source=practiceSource(box,s),g=geometry({...source.phrase,noteSpacing:box.spacing},source.score,{maxWidth:box.width/box.musicSize,barsPerLine:4,guitar:true});
+ assert.deepEqual(g.rows.map(r=>r.bars.length),[4,4]);assert.ok(piece.notationWidth<=box.width+.001);assert.ok(piece.notationHeight*piece.scale+35<=box.height+.001);
+ assert.equal(piece.rowEnd,g.rows.length);assert.match(pagePhraseSVG(piece,s),/data-phrase=/);validateSong(s);
+});
+
+test('removing a box keeps its original phrase and does not silently re-add it, while deliberate copies remain independent',()=>{
+ const s=freshSong(),p=s.phrases[0];add(p,s,0);const layout=ensurePracticeLayout(s),id=layout.items[0].id;
+ removePracticeItem(s,id);assert.equal(s.phrases.length,1);assert.equal(ensurePracticeLayout(s).items.length,0);
+ const a=addPracticePhrase(s,s,p),b=addPracticePhrase(s,s,p);assert.notEqual(a.id,b.id);a.spacing=.45;assert.equal(b.spacing,1);assert.equal(layout.omitted.length,0);validateSong(s);
+});
+
+test('new phrases appear once in the layout and deleting source music removes only its references',()=>{
+ const s=freshSong();ensurePracticeLayout(s);const p=makePhrase();s.phrases.push(p);ensurePracticeLayout(s);assert.equal(s.practiceLayout.items.length,2);
+ const text=addPracticeText(s);s.phrases=s.phrases.filter(q=>q.id!==p.id);ensurePracticeLayout(s);assert.equal(s.practiceLayout.items.length,2);assert.ok(s.practiceLayout.items.some(i=>i.id===text.id));validateSong(s);
+});
+
+test('phrases copied from another song retain music, key and meter independently through save/reopen',()=>{
+ const s=freshSong(),other=freshSong();other.title='A waltz';other.key='Db';other.time=[3,4];const p=other.phrases[0];p.bars=2;add(p,other,0,1,61);add(p,other,3,1,65);
+ const original=structuredClone(other),item=addPracticePhrase(s,other,p),copy=validateSong(JSON.parse(JSON.stringify(s))),source=practiceSource(copy.practiceLayout.items.find(i=>i.id===item.id),copy);
+ assert.equal(source.score.key,'Db');assert.deepEqual(source.score.time,[3,4]);assert.equal(source.phrase.events[1].bar,1);assert.deepEqual(other,original);
+ item.source.phrase.events[0].pitches[0]=spell(70);assert.deepEqual(other,original);
+ assert.match(pagePhraseSVG(pageLayout(copy)[0].pieces.find(q=>q.box.id===item.id),copy),/notation/);
+});
+
+test('practice playback follows page position and counts bars using each copied phrase’s own meter',()=>{
+ const s=freshSong(),a=s.phrases[0];a.bars=1;add(a,s,0);const own=ensurePracticeLayout(s).items[0];own.y=300;
+ const other=freshSong();other.time=[3,4];other.phrases[0].bars=2;add(other.phrases[0],other,3,1,65);
+ const imported=addPracticePhrase(s,other,other.phrases[0]);imported.y=0;
+ const sequence=practiceSequence(s),plan=playbackPlan(s,sequence);assert.deepEqual(sequence.map(p=>p.id),[imported.id,own.id]);assert.equal(plan.length,10);
+ assert.equal(playbackFrame(plan,3.2).bar,1);assert.equal(playbackFrame(plan,6.2).phrase,own.id);assert.equal(plan.events.find(e=>e.phrase===imported.id).start,3);
+});
+
+test('text boxes overlay music, wrap text without losing line breaks or spacing and survive editing/undo snapshots',()=>{
+ const s=freshSong();ensurePracticeLayout(s);const before=JSON.stringify(s),text=addPracticeText(s);text.text='  Chorus  twice\nKeep it light';text.bold=true;text.align='center';
+ assert.equal(hasContent(s),true);
+ assert.equal(pageLayout(s)[0].texts[0].text,text.text);assert.deepEqual(wrapPracticeText(text.text,100,v=>v.length),['  Chorus  twice','Keep it light']);
+ assert.ok(wrapPracticeText('averylongword',4,v=>v.length).every(line=>line.length<=4));validateSong(JSON.parse(JSON.stringify(s)));assert.equal(JSON.parse(before).practiceLayout.items.length,1);
+});
+
+test('bounds and imported practice data are checked without rejecting valid legacy songs',()=>{
+ const s=freshSong();validateSong(s);const item=ensurePracticeLayout(s).items[0];movePracticeItem(item,9999,9999);assert.ok(item.x+item.width<=700);assert.ok(item.y+item.height<=850);resizePracticeItem(item,9999,9999);validateSong(s);
+ const good=structuredClone(s);for(const [field,value] of [['width',0],['height',9999],['barsPerLine',99],['musicSize',0]]){const bad=structuredClone(good);bad.practiceLayout.items[0][field]=value;assert.throws(()=>validateSong(bad),/practice|phrase box/);}
+ const t=addPracticeText(s);t.text='<b>plain text</b>';validateSong(s);t.fontSize=900;assert.throws(()=>validateSong(s),/practice text/);
+});

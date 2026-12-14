@@ -1,0 +1,43 @@
+import {esc} from './music.js';
+const paths={
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 0 1 6 1c0 2-3 2-3 4M12 17h.01"/>',
+ muted:'<path d="M4 9h4l5-4v14l-5-4H4zM3 3l18 18"/>',
+ sound:'<path d="M4 9h4l5-4v14l-5-4H4zM16 8q5 4 0 8"/>',
+ tempo:'<path d="M9 3h6l6 18H3zM12 17l5-12M10 17h4"/>',
+ keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/>',
+ spacing:'<path d="M3 5h18M3 12h18M3 19h18M7 3v18M17 3v18"/><circle cx="12" cy="12" r="2"/>',
+ multi:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m14 17 3 3 5-7"/>',
+ tie:'<ellipse cx="5" cy="9" rx="3" ry="2"/><ellipse cx="19" cy="9" rx="3" ry="2"/><path d="M5 13Q12 23 19 13"/>',
+ triplet:'<path d="M3 16v-4h5M16 12h5v4"/><text x="12" y="17" text-anchor="middle" fill="currentColor" stroke="none" font-size="17" font-family="sans-serif">3</text>',
+ duplicate:'<rect x="8" y="8" width="13" height="13" rx="1"/><path d="M16 8V3H3v13h5M11 14h7M14.5 10.5v7"/>',
+ paste:'<path d="M8 5H5v16h15V5h-3M9 3h7v5H9zM8 12h9M8 16h6"/>',
+ folder:'<path d="M3 7h6l2 2h10v10H3z"/><path d="M3 9V5h6l2 2h8v2"/>',
+ new:'<path d="M13 3H5v18h14V9zM13 3v6h6M8 14h8M12 10v8"/>',
+ save:'<path d="M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-8h8v8"/>',
+ more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+ play:'<path d="m8 5 11 7-11 7z"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>',
+ repeat:'<path d="M4 10V6h15l-3-3M20 14v4H5l3 3M20 6v4M4 18v-4"/>',
+ pen:'<path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/>',
+ section:'<path d="M3 8V4h5M16 4h5v4M3 16v4h5M16 20h5v-4M9 7l7 5-7 5z"/>',
+ select:'<path d="m5 3 14 10-7 1-3 7z"/>',erase:'<path d="m3 13 10-10 8 8-10 10H7zM7 9l8 8M11 21h10"/>',
+ undo:'<path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/>',redo:'<path d="m16 4 5 5-5 5M21 9H10a6 6 0 0 0 0 12"/>',
+ piano:'<rect x="2" y="5" width="20" height="14" rx="1"/><path d="M7 5v14M12 5v14M17 5v14M5 5v7h4V5M15 5v7h4V5"/>',
+ text:'<path d="M4 6h16M8 10h12M4 14h16M8 18h8"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ staff:'<path d="M3 5h18M3 9h18M3 13h18M3 17h18M7 3v18"/><circle cx="15" cy="13" r="2"/>',
+ settings:'<path d="M5 3v18M12 3v18M19 3v18M2 8h6M9 16h6M16 7h6"/>',
+ page:'<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>',
+ music:'<path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
+ position:'<circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+ next:'<path d="m5 5 10 7-10 7zM19 5v14"/>',
+ up:'<path d="m6 14 6-6 6 6"/>',down:'<path d="m6 10 6 6 6-6"/>',
+ trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
+ copy:'<rect x="8" y="8" width="12" height="13" rx="1"/><path d="M16 8V3H3v13h5"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+ tidy:'<path d="M4 4h16v4H4zM4 11h16v4H4zM4 18h16v3H4z"/>'
+};
+export function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.more}</svg>`;}
+export function iconButton(id,name,label,attrs=''){return `<button ${id?`id="${id}"`:''} class="icon-button" data-icon="${name}" aria-label="${esc(label)}" title="${esc(label)}" ${attrs}>${icon(name)}</button>`;}
+export function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);el.classList.add('icon-button');});}

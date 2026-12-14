@@ -1,0 +1,59 @@
+// Interface preferences never change a song's notes or printed layout.
+export function controlMode(value){return value==='expanded'?'expanded':'compact';}
+export function pianoKeyHeight(request,{bodyHeight=900,pianoChrome=180,minimumScore=120}={}){
+ const ceiling=Math.max(64,Math.min(180,bodyHeight-pianoChrome-minimumScore-16));
+ return Math.round(Math.max(64,Math.min(ceiling,Number.isFinite(request)?request:96)));
+}
+// Two octaves keep their proportions as key height grows. A small screen
+// scrolls the larger keys horizontally; larger screens use spare side space.
+export function pianoKeyWidth(height,availableWidth){
+ const narrow=availableWidth<700,base=narrow?540:660,start=narrow?80:96;
+ const desired=base+Math.max(0,height-start)*(narrow?2.5:3.2);
+ return Math.round(narrow?Math.min(790,desired):Math.min(980,availableWidth,desired));
+}
+export const SHORTCUTS=[
+ ['Enter','Add chosen note / chord, or finish editing'],
+ ['Space','Play / stop'],
+ ['1 / 2 / 3 / 4 / 5','Whole / half / quarter / eighth / sixteenth note'],
+ ['.','Toggle dotted length'],['R','Insert a rest'],
+ ['D','Duplicate selection'],['Delete / Backspace','Delete selection'],
+ ['Ctrl / ⌘ C · V','Copy · paste music'],['Ctrl / ⌘ Z','Undo'],
+ ['Ctrl / ⌘ Shift Z · Ctrl Y','Redo'],['Ctrl / ⌘ S','Save song in this browser'],
+ ['← / →','Move to previous / next insertion point'],
+ ['↑ / ↓','Raise / lower selected pitch; Shift for an octave'],
+ ['T','Triplet',true],['L','Tie selected matching notes',true],
+ ['Escape','Stop; clear selection and chosen notes'],['?','Show keyboard shortcuts']
+];
+// Text fields, dialogs, IME composition and native button activation keep their
+// own keys. Music shortcuts only apply in the editor unless explicitly global.
+export function keyboardAction(e,{editing=false,dialog=false,nativeControl=false,inEditor=true,mode='expanded'}={}){
+ if(e.defaultPrevented||e.isComposing||editing||dialog||e.altKey)return null;
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod){if(k==='s')return 'save';if(k==='z')return e.shiftKey?'redo':'undo';if(k==='y')return 'redo';return null;}
+ if(k==='?')return 'shortcuts';
+ if(k==='escape')return 'escape';
+ if(nativeControl)return null;
+ if(k===' ')return 'play';
+ if(!inEditor)return null;
+ if(k==='enter')return e.repeat?null:'add';
+
+ if(/^[1-5]$/.test(k))return 'duration:'+([4,2,1,.5,.25][Number(k)-1]);
+ if(k==='.')return 'dot';if(k==='r')return e.repeat?null:'rest';
+ if(k==='d')return e.repeat?null:'duplicate';
+ if(k==='delete'||k==='backspace')return 'delete';
+ if(k==='arrowleft'||k==='arrowright')return k==='arrowleft'?'previous':'next';
+ if(k==='arrowup'||k==='arrowdown')return 'pitch:'+((k==='arrowup'?1:-1)*(e.shiftKey?12:1));
+ if(mode==='expanded'&&k==='t')return 'triplet';
+ if(mode==='expanded'&&k==='l')return 'tie';
+ return null;
+}
+
+// The divider shares usable editor height between the score and piano. In a
+// very short window, preserve key targets and let the existing pane scroll.
+export function pianoPanelSplit(request,{bodyHeight,pianoChrome=100,divider=18}={}){
+ const available=Math.max(0,bodyHeight-divider);
+ const minimumShare=Math.min(.6,Math.max(.4,(pianoChrome+64)/Math.max(1,available)));
+ const share=Math.max(minimumShare,Math.min(.6,Number.isFinite(request)?request:.4));
+ const panelHeight=Math.max(pianoChrome+64,Math.round(available*share));
+ return {share,panelHeight,keyHeight:Math.max(64,panelHeight-pianoChrome),scoreHeight:Math.max(0,available-panelHeight)};
+}
