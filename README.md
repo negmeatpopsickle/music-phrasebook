@@ -53,3 +53,10 @@ npm test
 ```
 
 The app bundles VexFlow and local fonts. Their notices are in `dist/licenses/` and `dist/vendor/README.md`.
+
+
+### Publishing updates
+
+Run `npm run build` before every publication (also runs automatically before `npm test`). This stamps the HTML and `dist/release.json` with the same fingerprint of the deployed files. Netlify runs this build automatically. Include the build command in Sites packaging when it has not already run after the latest source changes. Do not edit release fingerprints by hand.
+
+Open tabs check for a new release every minute and on returning to the page or reconnecting. Refresh is voluntary and saves the active notebook first. Playback, unfinished note entry, open dialogs, and save failures prevent the requested refresh. Later dismisses that release for the current tab. Versions published before this checker was added need one manual reload to acquire it.

@@ -833,3 +833,13 @@
  body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools{gap:1px;margin:0;order:2}
  .stave-quick-tools #spacing-menu>.tool-panel{right:-29px}
 }
+
+/* An update waits for the player; it never replaces the page automatically. */
+@media screen{
+ .update-notice{position:fixed;z-index:250;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #9db8a8;border-radius:8px;background:#f4faf5;color:#244d43;box-shadow:0 6px 24px #213c3026;font:14px/1.4 UI,system-ui,sans-serif}
+ .update-notice[hidden]{display:none}
+ .update-actions{display:flex;flex:none;gap:6px}
+ .update-actions button{min-height:40px;padding:7px 12px;font-size:14px;white-space:nowrap;touch-action:manipulation}
+}
+@media screen and (max-width:500px){.update-notice{width:calc(100vw - 24px);gap:8px;flex-wrap:wrap;justify-content:space-between}.update-notice>span{flex:1 1 155px}.update-actions{margin-left:auto}}
+@media print{.update-notice{display:none!important}}

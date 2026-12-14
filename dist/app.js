@@ -1,3 +1,4 @@
+import {mountUpdateNotice} from './update-notice.js';
 import {stepTempo} from './tempo.js';
 import {withBeatGuides} from './beat-guides.js';
 import {mountOutsideDismiss} from './dialogs.js';
@@ -666,3 +667,13 @@ $('#phrase-list').addEventListener('keydown',e=>{if(e.key==='F2'){const button=e
 
 $('#editor-body').addEventListener('pointerdown',e=>{const key=e.target.closest('#piano [data-key]');if(!key)return;pressedPianoKeys.set(e.pointerId,Number(key.dataset.key));updateOverviewKeys();},true);
 for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>{if(pressedPianoKeys.delete(e.pointerId))updateOverviewKeys();});
+
+
+mountUpdateNotice({document,window,beforeReload:()=>{
+ if(isPlaying)return 'Stop playback before refreshing.';
+ if(explorerSession||pianoNotes.length)return 'Add or clear your chosen notes before refreshing.';
+ if(document.querySelector('dialog[open]'))return 'Finish or close the open window before refreshing.';
+ if(gesture?.kind==='card'||document.body.classList.contains('layout-dragging'))return 'Finish moving the phrase before refreshing.';
+ clearTimeout(saveTimer);
+ return save()===true?true:'Your song could not be saved. Use Save a copy before refreshing.';
+}});

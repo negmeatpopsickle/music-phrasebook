@@ -1,9 +1,11 @@
 {
   "name": "music-phrasebook",
-  "version": "1.53.0",
+  "version": "1.54.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/prepare-release.mjs",
+    "pretest": "npm run build",
     "test": "node --test tests/*.test.js"
   }
 }
