@@ -18,6 +18,6 @@ export function beatGuides(g,p,s){
 }
 export function withBeatGuides(svg,g,p,s,visible=true){
  if(!visible)return svg;
- const lines=beatGuides(g,p,s).map(b=>`<line class="beat-guide" data-guide-bar="${b.bar}" data-guide-beat="${b.beat}" data-guide-staff="${b.staff}" x1="${b.x}" x2="${b.x}" y1="${b.y1}" y2="${b.y2}"/>`).join('');
- return svg.replace('</style>',`</style><g class="beat-guides" aria-hidden="true" pointer-events="none" fill="none" stroke="#638c80" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2 4">${lines}</g>`);
+ const lines=beatGuides(g,p,s).map(b=>`<line class="beat-guide" vector-effect="non-scaling-stroke" data-guide-bar="${b.bar}" data-guide-beat="${b.beat}" data-guide-staff="${b.staff}" x1="${b.x}" x2="${b.x}" y1="${b.y1}" y2="${b.y2}"/>`).join('');
+ return svg.replace('</style>',`</style><g class="beat-guides" aria-hidden="true" pointer-events="none" fill="none" stroke="#527e70" stroke-opacity=".55" stroke-width="1.25" stroke-dasharray="3 3">${lines}</g>`);
 }
