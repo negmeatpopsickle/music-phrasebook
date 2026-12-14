@@ -1,5 +1,6 @@
 import {esc} from './music.js';
 const paths={
+ restart:'<path d="M5 5v14M19 5 9 12l10 7z"/>',
  lyrics:'<path d="m3 18 5-12 5 12M5 14h6M16 6v12M16 12c6-4 6 8 0 4"/>',
  beats:'<path d="M3 8h18M3 16h18"/><path d="M6 3v18M12 3v18M18 3v18" stroke-dasharray="2 3"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 0 1 6 1c0 2-3 2-3 4M12 17h.01"/>',

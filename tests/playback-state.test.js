@@ -50,7 +50,23 @@ test('an individual chord tone plays alone and an isolated tied continuation sta
  first.pitches=[spell(60),spell(64),spell(67)];const continuation=p.events.find(e=>e.tieFrom);continuation.pitches=structuredClone(first.pitches);
  const range=selectedPlayback(p,s,selectedItems(p,s,[continuation.id],{written:true}),1),plan=playbackPlan(s,[p],range);
  assert.equal(plan.events.length,1);assert.deepEqual(plan.events[0].pitches,[spell(64)]);
- assert.equal(plan.events[0].tieFrom,false);assert.equal(plan.events[0].tieTo,false);assert.equal(plan.length,1);
+ assert.equal(Boolean(plan.events[0].tieFrom),false);assert.equal(plan.events[0].tieTo,false);assert.equal(plan.length,1);
  const joined=playbackPlan(s,[p],selectedPlayback(p,s,selectedItems(p,s,[first.id,continuation.id],{written:true})));
  assert.equal(joined.events[0].tieTo,true);assert.equal(joined.events[1].tieFrom,true);assert.equal(joined.length,2);
+});
+
+test('cursor playback starts both staves at the cursor and clips earlier sustains',async()=>{
+ const {cursorPlayback}=await import('../dist/playback-state.js');
+ const [s,p]=setup();add(p,s,0,4,0);const bass=add(p,s,2,1,1,48);add(p,s,4,1,0,67);
+ const range=cursorPlayback(p,s,{bar:0,beat:2}),plan=playbackPlan(s,[p],range);
+ assert.equal(plan.length,6);assert.equal(plan.events[0].start,0);assert.equal(plan.events[0].end,2);assert.equal(Boolean(plan.events[0].tieFrom),false);
+ assert.ok(plan.events.some(e=>e.id===bass&&e.start===0));assert.equal(playbackFrame(plan,.5).beat,2.5);
+ assert.equal(cursorPlayback(p,s,{bar:0,beat:0}),null);assert.equal(cursorPlayback(p,s,{bar:2,beat:0}).from,8);
+});
+test('cursor playback follows later repeat signs while explicit selections keep their own range',async()=>{
+ const {cursorPlayback}=await import('../dist/playback-state.js');
+ const [s,p]=setup();p.repeat={start:0,end:1};for(let bar=0;bar<2;bar++)add(p,s,bar*4,1,0);
+ const plan=playbackPlan(s,[p],cursorPlayback(p,s,{bar:1,beat:0}));assert.equal(plan.length,12);
+ assert.deepEqual([.2,4.2,8.2].map(t=>playbackFrame(plan,t).bar),[1,0,1]);
+ const selected=selectedPlayback(p,s,selectedItems(p,s,[p.events[0].id],{written:true}));assert.equal(playbackPlan(s,[p],selected).length,1);
 });

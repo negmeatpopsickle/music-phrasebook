@@ -843,3 +843,16 @@
 }
 @media screen and (max-width:500px){.update-notice{width:calc(100vw - 24px);gap:8px;flex-wrap:wrap;justify-content:space-between}.update-notice>span{flex:1 1 155px}.update-actions{margin-left:auto}}
 @media print{.update-notice{display:none!important}}
+
+@media screen{
+ .song-line #return-start{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:40px;min-height:40px;padding:8px;color:var(--green)}
+ .song-line #return-start svg{width:20px;height:20px}
+ .editor-stave .note:not(.pending-note),.editor-stave .chord-label{cursor:grab;touch-action:pan-y}
+ .editor-stave .dragging-chord{cursor:grabbing;opacity:.65;pointer-events:none}
+ .editor-stave .chord-drop-guide{stroke:#326b61;stroke-width:2;stroke-dasharray:4 3;pointer-events:none}
+}
+@media screen and (max-width:700px){
+ body[data-controls] .song-line .main-transport{gap:3px}
+ body[data-controls] .song-line .main-transport #play-all,body[data-controls] .song-line .main-transport #loop-btn{min-width:64px;padding-inline:6px}
+ body[data-controls] .song-line #return-start{width:30px;height:36px;min-height:36px;padding:6px}
+}

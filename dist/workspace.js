@@ -13,7 +13,7 @@ export function organiseWorkspace(document,icon){
  }
  for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
  const toolbar=q('.editor-toolbar');
- q('.main-transport').insertBefore(q('#play-all'),q('#loop-btn'));
+ q('.main-transport').insertBefore(q('#play-all'),q('#return-start'));
 
 
  toolbar.prepend(q('.phrase-tabs'));
