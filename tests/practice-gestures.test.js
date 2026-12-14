@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {mountPracticeGestures} from '../dist/practice-gestures.js';
 import {movePracticeItem,resizePracticeItem} from '../dist/practice-layout.js';
 function setup(resize=false){
- const handlers=new Map(),item={id:'box',type:'phrase',x:20,y:20,width:320,height:160},node={dataset:{layoutItem:'box'},style:{}},captures=new Set(),control={closest:()=>node,hasAttribute:()=>resize,setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)},surface={addEventListener:(name,fn)=>handlers.set(name,fn)};let cancelled=0,commits=0;
- mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview:(original,dx,dy,isResize)=>isResize?resizePracticeItem(original,original.width+dx,original.height+dy):movePracticeItem(original,original.x+dx,original.y+dy),commit:(id,next)=>{Object.assign(item,next);commits++;},cancel:()=>cancelled++});
+ const handlers=new Map(),item={id:'box',type:'phrase',x:20,y:20,width:320,height:160},node={dataset:{layoutItem:'box'},style:{}},captures=new Set(),control={closest:()=>node,hasAttribute:()=>resize,setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)},surface={addEventListener:(name,fn)=>handlers.set(name,fn)};let cancelled=0,commits=0,previews=[];
+ mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview:(original,dx,dy,isResize)=>isResize?resizePracticeItem(original,original.width+dx,original.height+dy):movePracticeItem(original,original.x+dx,original.y+dy),commit:(id,next)=>{Object.assign(item,next);commits++;},onPreview:(next)=>previews.push(structuredClone(next)),cancel:()=>cancelled++});
  const send=(type,x=0,y=0)=>handlers.get(type)?.({button:0,isPrimary:true,pointerId:1,clientX:x,clientY:y,target:{closest:selector=>selector.startsWith('[data-layout')?control:null},preventDefault(){},stopImmediatePropagation(){}});
- return {item,send,cancelled:()=>cancelled,commits:()=>commits};
+ return {item,send,previews,cancelled:()=>cancelled,commits:()=>commits};
 }
 test('moving and resizing at half-page zoom uses page coordinates and commits only at release',()=>{
  for(const resize of [false,true]){const h=setup(resize);h.send('pointerdown');h.send('pointermove',50,30);assert.equal(h.commits(),0);h.send('pointerup',50,30);assert.equal(h.commits(),1);
@@ -15,4 +15,11 @@ test('moving and resizing at half-page zoom uses page coordinates and commits on
 });
 test('cancelled gestures restore the layout and leave the saved box untouched',()=>{
  const h=setup(),before=structuredClone(h.item);h.send('pointerdown');h.send('pointermove',50,30);h.send('pointercancel');assert.deepEqual(h.item,before);assert.equal(h.cancelled(),1);assert.equal(h.commits(),0);
+});
+
+test('notation receives live box dimensions before release, leaving saved dimensions untouched',()=>{
+ const h=setup(true);h.send('pointerdown');h.send('pointermove',50,30);
+ assert.equal(h.previews[0].width,420);assert.equal(h.previews[0].height,220);assert.equal(h.item.width,320);
+ h.send('pointermove',70,50);assert.equal(h.previews[1].width,460);assert.equal(h.item.width,320);
+ h.send('pointerup');assert.equal(h.item.width,460);assert.equal(h.commits(),1);
 });

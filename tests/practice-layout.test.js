@@ -62,3 +62,16 @@ test('bounds and imported practice data are checked without rejecting valid lega
  const good=structuredClone(s);for(const [field,value] of [['width',0],['height',9999],['barsPerLine',99],['musicSize',0]]){const bad=structuredClone(good);bad.practiceLayout.items[0][field]=value;assert.throws(()=>validateSong(bad),/practice|phrase box/);}
  const t=addPracticeText(s);t.text='<b>plain text</b>';validateSong(s);t.fontSize=900;assert.throws(()=>validateSong(s),/practice text/);
 });
+
+test('live previews use the same fitting as the final page without changing saved notes or box size',async()=>{
+ const {practicePiece}=await import('../dist/page-layout.js');
+ const s=freshSong();s.phrases[0].bars=8;for(let i=0;i<32;i++)add(s.phrases[0],s,i);
+ const box=ensurePracticeLayout(s).items[0],saved=structuredClone(s);
+ for(const changes of [{width:240,height:150},{width:500,height:400,musicSize:.5},{width:360,height:200,spacing:.5}]){
+  const preview={...box,...changes},piece=practicePiece(preview,s);
+  assert.ok(piece.notationWidth<=preview.width+.001);assert.ok(piece.notationHeight*piece.scale<=preview.height-35+.001);
+  const copy=structuredClone(s);Object.assign(copy.practiceLayout.items[0],changes);
+  const final=pageLayout(copy)[0].pieces[0];assert.equal(piece.scale,final.scale);assert.equal(piece.rowEnd,final.rowEnd);
+ }
+ assert.deepEqual(s,saved);
+});

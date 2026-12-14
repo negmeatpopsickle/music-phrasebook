@@ -15,7 +15,7 @@ test('long phrases paginate on system boundaries without clipping or duplicated 
 test('onsets are even within normalized bars with space for labels and a bar-line margin',()=>{const s=freshSong(),p=s.phrases[0];p.bars=2;for(const [bar,beat,duration] of [[0,0,.5],[0,.5,.5],[0,1,1],[0,2,2],[1,0,1]])p.events.push({id:uid(),bar,beat,duration,staff:0,pitches:[spell(60),spell(64),spell(67)],lyric:''});p.chords=[{bar:0,beat:0,text:'Cmaj9'},{bar:0,beat:.5,text:'F♯m7♭5'},{bar:0,beat:1,text:'G13'}];const g=geometry(p,s,{maxWidth:1200});const xs=p.events.map(e=>positionAt(g,p,s,e.bar,e.beat).x);const gap=xs[1]-xs[0];for(let i=2;i<4;i++)assert.ok(Math.abs(xs[i]-xs[i-1]-gap)<.001);assert.ok(xs[4]-xs[3]>gap);assert.ok(gap>textWidth('F♯m7♭5',14));});
 
 test('clicks just before a bar line snap to the next bar rather than a 1/24-beat sliver',()=>{
-  const s=freshSong(),p=s.phrases[0];p.clef='grand';const g=geometry(p,s);
+  const s=freshSong(),p=s.phrases[0];p.bars=2;p.clef='grand';const g=geometry(p,s);
   for(const unit of [.5,1/3,2/3,.25])for(const bar of [0,1]){
     const pos=positionAt(g,p,s,bar,4,1),hit=pointToNote(g,p,s,pos.x-.1,pos.y+20,unit);
     assert.equal(hit.bar,bar+1);assert.equal(hit.beat,0);assert.equal(hit.staff,1);

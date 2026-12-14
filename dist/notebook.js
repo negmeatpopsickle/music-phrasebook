@@ -1,6 +1,6 @@
 import {restoreLearning,learningSong} from './learn-model.js';
 import {emptySong,demoSong,uid} from './music.js';
-export function freshSong(){const s=emptySong();s.title='';s.phrases[0].name='Phrase 1';s.phrases[0].clef='treble';return s;}
+export function freshSong(){const s=emptySong();s.title='';s.phrases[0].name='Phrase 1';s.phrases[0].clef='treble';s.phrases[0].bars=1;return s;}
 export function hasContent(song){return Boolean(song.title.trim()||song.composer.trim()||song.phrases.some(p=>p.events.length||p.chords.length||p.lyrics.trim()||p.barLyrics?.some(t=>t?.trim()))||song.practiceLayout?.items.some(i=>i.type==='text'?i.text.trim():i.source?.phrase.events.length||i.source?.phrase.chords.length));}
 function signature(song){return JSON.stringify({...song,pages:undefined,phrases:song.phrases.map(p=>({...p,id:undefined,x:undefined,y:undefined,width:undefined,page:undefined,events:p.events.map(e=>({...e,id:undefined}))}))});}
 export function untouchedExample(song){return signature(song)===signature(demoSong());}

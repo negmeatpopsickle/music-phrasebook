@@ -710,3 +710,22 @@
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle{grid-column:2;grid-row:1}
  body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{grid-column:3;grid-row:1}
 }
+
+/* Song status shares the title baseline in every workspace. */
+@media screen{
+ body .song-line .title-area{align-items:baseline}
+ body .song-line #song-title{line-height:1.2;padding-block:0;align-self:baseline}
+ body .song-line #save-state{align-self:baseline;line-height:1.2;min-height:0;margin:0}
+ body #stave-menu #settings-panel{position:static;margin:0;padding:0 0 16px;border:0;border-bottom:1px solid var(--line);box-shadow:none;background:transparent;max-height:none;overflow:visible}
+ #stave-menu .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #stave-menu .settings-grid label{min-width:0}
+ #stave-menu .settings-grid input,#stave-menu .settings-grid select{width:100%;min-width:0}
+ #stave-menu .settings-panel-heading{margin-bottom:10px}
+ #stave-menu .settings-panel-heading strong{font:500 15px/1.5 UI,sans-serif}
+ #stave-menu #settings-btn,#stave-menu #close-settings{display:none}
+ .practice-phrase.active,.page-text-box.active{outline:3px solid #326b61;outline-offset:2px;box-shadow:0 0 0 6px #326b6124;z-index:5}
+ .practice-phrase.active .card-header,.page-text-box.active .text-box-handle{background:#d6e8df;color:#244d43}
+ .practice-phrase.active .layout-resize,.page-text-box.active .layout-resize{background:#326b61;border-color:#fff;opacity:1}
+}
+
+@media screen{.layout-inspector #layout-text-size{width:140px}.practice-phrase.active .layout-resize::after,.page-text-box.active .layout-resize::after{border-color:white}}

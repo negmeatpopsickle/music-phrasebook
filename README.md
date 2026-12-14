@@ -25,14 +25,15 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 ## Use the notebook
 
 - The single-line piano toolbar puts chord controls on the left, note lengths in the middle and playback/editing on the right. It scrolls sideways on narrow screens.
-- Choose a note length, tap piano keys and press Add. Select a chord to edit it, or double-tap a notehead to edit one note.
+- New songs start with one treble-clef bar. Choose a note length, tap piano keys and press Add. Select a chord to edit it, or double-tap a notehead to edit one note.
 - Build a chord offers root, chord type, voicing, inversions and optional colour tones. Previous and Next compare suggestions; the keyboard stays in place. Notes use the clef needing fewer ledger lines, with no prescribed fingering.
 - Drag the rectangle on the 88-key overview to move along the keyboard. Blue-green marks Middle C. There is one keyboard navigator.
-- Tap the key or time signature on the stave to edit the song’s settings. Changing time safely rebars existing music; changing key changes the notation without transposing the pitches. Song settings in the stave menu includes transposition.
+- Tap the key or time signature on the stave to edit the song’s settings. Changing time safely rebars existing music; changing key changes the notation without transposing the pitches. Song settings are shown directly at the top of the stave menu, including transposition. The same menu can delete a phrase.
 - Play uses selected music when present. Play becomes Stop during playback. Loop and tempo are beside the song title.
 - Lyrics are switched on or off separately for each phrase. Turning them off hides them in the editor and print, without deleting their text.
 - Drag phrase tabs to reorder them and double-tap a title to rename it.
-- Arrange and resize phrases and text on A4 for practice, print or PDF. The layout can include phrases from different saved songs.
+- Arrange and resize phrases and text on A4 for practice, print or PDF. Music fits its box live during resizing and music-size or spacing adjustments. Selected boxes have a clear outline. Text has a size slider. The layout can include phrases from different saved songs. A4 Undo/Redo changes only page formatting, preserving the music.
+- Tap or click outside a popup to close it.
 - Keyboard shortcut help is shown on devices without a touchscreen. Touch controls remain available on phones and tablets.
 
 ## Saved songs and moving to another address

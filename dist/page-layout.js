@@ -15,12 +15,16 @@ export function pagePhraseSVG(piece,s){
   const spec=pageNotation(piece.phrase);
   return phraseSVG(spec.phrase,piece.score||s,null,null,{...spec.options,rowStart:piece.rowStart,rowEnd:piece.rowEnd});
 }
+export function practicePiece(box,song){
+ const source=practiceSource(box,song);if(!source)return null;
+ const {phrase:p,score}=source,spec=pageNotation(p),g=geometry(spec.phrase,score,spec.options),scale=Math.min(box.musicSize,box.width/g.width,(box.height-CARD_HEADER_HEIGHT)/g.height);
+ return {phrase:p,score,box,practice:true,rowStart:0,rowEnd:g.rows.length,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight:g.height,scale,continuation:false};
+}
 // Every piece contains complete systems. Overflow continues on another A4 sheet.
 export function pageLayout(song){
   if(song.practiceLayout){
     return Array.from({length:song.practiceLayout.pages},(_,logical)=>({logical,texts:song.practiceLayout.items.filter(i=>i.type==='text'&&i.page===logical),pieces:song.practiceLayout.items.filter(i=>i.type==='phrase'&&i.page===logical).flatMap(box=>{
-      const source=practiceSource(box,song);if(!source)return [];const {phrase:p,score}=source,spec=pageNotation(p),g=geometry(spec.phrase,score,spec.options),scale=Math.min(box.musicSize,box.width/g.width,(box.height-CARD_HEADER_HEIGHT)/g.height);
-      return [{phrase:p,score,box,practice:true,rowStart:0,rowEnd:g.rows.length,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight:g.height,scale,continuation:false}];
+      const piece=practicePiece(box,song);return piece?[piece]:[];
     })}));
   }
   const pages=[];

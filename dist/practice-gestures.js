@@ -1,4 +1,4 @@
-export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,cancel}){
+export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,cancel,onPreview}){
  let drag=null,suppress=false;
  surface.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
@@ -11,7 +11,7 @@ export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,c
  surface.addEventListener('pointermove',e=>{
   if(!drag||drag.pointer!==e.pointerId)return;const dx=(e.clientX-drag.x)/zoom(),dy=(e.clientY-drag.y)/zoom();
   if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<3)return;drag.moved=true;e.preventDefault();
-  drag.next=preview(drag.origin,dx,dy,drag.resize);Object.assign(drag.node.style,{left:drag.next.x+'px',top:drag.next.y+'px',width:drag.next.width+'px',height:drag.next.height+'px'});
+  drag.next=preview(structuredClone(drag.origin),dx,dy,drag.resize);Object.assign(drag.node.style,{left:drag.next.x+'px',top:drag.next.y+'px',width:drag.next.width+'px',height:drag.next.height+'px'});onPreview?.(drag.next,drag.node);
  });
  function finish(e,aborted=false){
   if(!drag||drag.pointer!==e.pointerId)return;const state=drag;drag=null;
