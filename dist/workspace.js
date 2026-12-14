@@ -31,17 +31,21 @@ export function mountPlayback(document,arrange){
  document.querySelector('.editor-toolbar').append(menu);if(arrange)menu.open=false;
 }
 export function organisePiano(document){
- const q=s=>document.querySelector(s),tools=q('.piano-main-tools'),metadata=q('.piano-metadata');
- if(!tools||!metadata)return;
- const column=document.createElement('div');column.className='piano-chord-column';
- column.append(metadata.querySelector('.chord-name-field'));q('.piano-header').prepend(column);tools.classList.add('chord-toolbar-tools');q('#insert-rest').after(tools);
- const notes=metadata.querySelector('.piano-names');notes.classList.add('piano-inline-notes');q('.piano-header').append(notes);metadata.remove();
- placeSelectionSound(document);
- if(document.defaultView?.innerWidth<=700)q('.piano-entry-toolbar').append(q('.piano-controls'));
- q('.piano-destination').remove();
+ const q=s=>document.querySelector(s),section=q('.piano-section'),toolbar=q('.piano-entry-toolbar'),tools=q('.piano-main-tools'),metadata=q('.piano-metadata');
+ if(!toolbar||!tools||!metadata)return;
+ const scroll=document.createElement('div');scroll.className='piano-toolbar-scroll';scroll.setAttribute('aria-label','Piano controls');toolbar.before(scroll);scroll.append(toolbar);
+ const left=document.createElement('div');left.className='piano-chord-column piano-toolbar-left';
+ const field=metadata.querySelector('.chord-name-field'),notes=metadata.querySelector('.piano-names');notes.classList.add('piano-inline-notes');left.append(field,tools,notes);tools.classList.add('chord-toolbar-tools');
+ const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.append(q('.piano-duration'),q('#insert-rest'),q('#multi-select'));
+ const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.append(q('#insert-piano'),q('#hear-piano'),q('#clear-piano'),q('#copy-notes'),q('#paste-notes'),q('#delete-note'),q('#selection-sound'),q('#duplicate-note'));
+ const parked=q('.edit-end-tools');parked.className='piano-hidden-controls';parked.hidden=true;
+ toolbar.replaceChildren(left,middle,actions,parked);metadata.remove();
+ const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
+ q('.piano-destination').remove();q('.piano-header').hidden=true;
  const gap=q('.bar-rhythm');if(gap)q('#phrase-options-content').append(gap);
 }
 export function placeSelectionSound(document){
- const sound=document.querySelector('#selection-sound');if(!sound)return;
- const parent=document.querySelector('.piano-controls');if(sound.parentElement!==parent)parent.prepend(sound);
+ const sound=document.querySelector('#selection-sound'),parent=document.querySelector('.piano-controls');if(!sound||!parent)return;
+ if(parent.classList.contains('piano-toolbar-actions')){const last=parent.querySelector('#duplicate-note');if(sound.nextElementSibling!==last)parent.insertBefore(sound,last);}
+ else if(sound.parentElement!==parent)parent.prepend(sound);
 }

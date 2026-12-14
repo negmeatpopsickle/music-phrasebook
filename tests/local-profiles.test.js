@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareProfiles,activeProfile,addProfile,renameProfile,selectProfile,mergeOtherProfiles} from '../dist/profiles.js';
+import {prepareProfiles,activeProfile,addProfile,renameProfile,selectProfile,mergeOtherProfiles,removeProfile} from '../dist/profiles.js';
 import {freshSong,prepareNotebook,recoverLearningDrafts} from '../dist/notebook.js';
 import {validateSong,spell,phraseSVG,rebar,transposed,geometry} from '../dist/music.js';
 import {phraseLyricsVisible,setBarLyric,barLyric} from '../dist/bar-lyrics.js';
@@ -68,4 +68,35 @@ test('bar spacing at every setting retains every bar and the full stave width al
 test('malformed stored user data is rejected instead of replacing existing music with an empty collection',()=>{
  assert.throws(()=>prepareProfiles({songs:null}),/Invalid saved notebook/);
  const state=prepareProfiles(null);activeProfile(state).notebook.songs=null;assert.throws(()=>prepareProfiles(state),/Invalid local user collection/);
+});
+
+
+test('removing an inactive user leaves the current user, songs and draft unchanged',()=>{
+ const state=prepareProfiles(null),first=state.activeProfile,second=addProfile(state,'Other player');activeProfile(state).notebook.songs.keep={song:freshSong()};activeProfile(state).notebook.draft={title:'Keep my draft'};state.profiles[second].notebook.songs.remove={song:freshSong()};
+ let saved;removeProfile(state,second,text=>saved=text);assert.equal(state.activeProfile,first);assert.ok(activeProfile(state).notebook.songs.keep);assert.equal(activeProfile(state).notebook.draft.title,'Keep my draft');assert.equal(state.profiles[second],undefined);assert.equal(prepareProfiles(JSON.parse(saved)).profiles[second],undefined);
+});
+
+test('removing the active user selects a remaining notebook without copying the removed user music into it',()=>{
+ const state=prepareProfiles(null),first=state.activeProfile,second=addProfile(state,'Remaining player');activeProfile(state).notebook.songs.deleted={song:freshSong()};state.profiles[second].notebook.songs.keep={song:freshSong()};
+ removeProfile(state,first,()=>{});assert.equal(state.activeProfile,second);assert.ok(activeProfile(state).notebook.songs.keep);assert.equal(activeProfile(state).notebook.songs.deleted,undefined);assert.deepEqual(state.removedProfiles,[first]);
+});
+
+test('removing the last user starts a fresh notebook and does not restore migrated or learning songs',()=>{
+ const state=prepareProfiles({songs:{old:{song:freshSong()}},active:'old'}),old=state.activeProfile;
+ removeProfile(state,old,()=>{});assert.notEqual(state.activeProfile,old);assert.equal(Object.keys(state.profiles).length,1);assert.equal(activeProfile(state).name,'My notebook');assert.deepEqual(activeProfile(state).notebook.songs,{});assert.equal(activeProfile(state).notebook.unifiedVersion,1);assert.equal(activeProfile(state).notebook.active,null);
+});
+
+test('a failed removal leaves every user and song untouched',()=>{
+ const state=prepareProfiles(null),second=addProfile(state,'Another player');activeProfile(state).notebook.draft={title:'Keep me'};const before=structuredClone(state);
+ assert.throws(()=>removeProfile(state,second,()=>{throw Error('Storage unavailable');}),/Storage unavailable/);assert.deepEqual(state,before);
+});
+
+test('a stale tab cannot restore a removed user when merging its next save',()=>{
+ const state=prepareProfiles(null),second=addProfile(state,'Remove this player'),stale=structuredClone(state);removeProfile(state,second,()=>{});
+ mergeOtherProfiles(state,stale);assert.equal(state.profiles[second],undefined);mergeOtherProfiles(stale,state);assert.equal(stale.profiles[second],undefined);assert.ok(stale.removedProfiles.includes(second));
+});
+
+test('a tab editing a removed user refuses to save that user again',()=>{
+ const state=prepareProfiles(null),second=addProfile(state,'Another player'),stale=structuredClone(state);selectProfile(stale,second,()=>{});removeProfile(state,second,()=>{});
+ assert.throws(()=>mergeOtherProfiles(stale,state),/removed in another tab/);assert.equal(state.profiles[second],undefined);
 });

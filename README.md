@@ -24,6 +24,7 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 
 ## Use the notebook
 
+- The single-line piano toolbar puts chord controls on the left, note lengths in the middle and playback/editing on the right. It scrolls sideways on narrow screens.
 - Choose a note length, tap piano keys and press Add. Select a chord to edit it, or double-tap a notehead to edit one note.
 - Build a chord offers root, chord type, voicing, inversions and optional colour tones. Previous and Next compare suggestions; the keyboard stays in place. Notes use the clef needing fewer ledger lines, with no prescribed fingering.
 - Drag the rectangle on the 88-key overview to move along the keyboard. Blue-green marks Middle C. There is one keyboard navigator.
@@ -36,7 +37,7 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 
 ## Saved songs and moving to another address
 
-Users keep separate songs, drafts and voicings in this browser, separately for each website address. Users can be created, switched and renamed in the top-right menu. These local profiles do not use passwords; anyone with this browser can switch between them. Earlier saved songs are preserved in the first profile, My notebook. They are not uploaded to this repository or synced to an account. Before switching from another hosted copy, use **Save a copy** there; then **Open a saved song** on the new site. Use the same export/import process between devices. Private browsing and clearing browser data can remove locally saved songs.
+Users keep separate songs, drafts and voicings in this browser, separately for each website address. Users can be created, switched, renamed and removed with confirmation in the top-right menu. These local profiles do not use passwords; anyone with this browser can switch between them. Earlier saved songs are preserved in the first profile, My notebook. They are not uploaded to this repository or synced to an account. Before switching from another hosted copy, use **Save a copy** there; then **Open a saved song** on the new site. Use the same export/import process between devices. Private browsing and clearing browser data can remove locally saved songs.
 
 ## Checks
 

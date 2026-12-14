@@ -5,8 +5,11 @@ export function prepareProfiles(saved){
  if(saved?.format===FORMAT){
   if(saved.version!==1||!saved.profiles||typeof saved.profiles!=='object'||Array.isArray(saved.profiles))throw Error('Invalid local user collection.');
   const state=structuredClone(saved),users=Object.values(state.profiles);
+  if(state.removedProfiles!=null&&(!Array.isArray(state.removedProfiles)||state.removedProfiles.some(id=>typeof id!=='string')))throw Error('Invalid removed user list.');
   if(!users.length||users.length>50||users.some(p=>!p||typeof p.id!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(p.id)||state.profiles[p.id]!==p||typeof p.name!=='string'||!p.name.trim()||p.name.length>60||!p.notebook||!p.notebook.songs||typeof p.notebook.songs!=='object'||Array.isArray(p.notebook.songs)))throw Error('Invalid local user collection.');
-  if(!state.profiles[state.activeProfile])state.activeProfile=users[0].id;return state;
+  for(const id of state.removedProfiles||[])delete state.profiles[id];
+  if(!Object.keys(state.profiles).length){const id=uid();state.profiles[id]={id,name:'My notebook',notebook:emptyNotebook()};}
+  if(!state.profiles[state.activeProfile])state.activeProfile=Object.keys(state.profiles)[0];return state;
  }
  if(saved!=null&&(!saved.songs||typeof saved.songs!=='object'||Array.isArray(saved.songs)))throw Error('Invalid saved notebook.');
  const id=uid(),notebook=saved&&typeof saved.songs==='object'&&!Array.isArray(saved.songs)?structuredClone(saved):{songs:{},active:null,voicings:[]};
@@ -30,6 +33,15 @@ export function selectProfile(state,id,persist){
 
 // A second tab using another profile must not overwrite that profile's recent saves.
 export function mergeOtherProfiles(state,latest){
- if(latest?.format!==FORMAT)return state;const incoming=prepareProfiles(latest);
- for(const [id,p]of Object.entries(incoming.profiles))if(id!==state.activeProfile)state.profiles[id]=structuredClone(p);return state;
+ if(latest?.format!==FORMAT)return state;const incoming=prepareProfiles(latest),removed=[...new Set([...(state.removedProfiles||[]),...(incoming.removedProfiles||[])])];
+ if(removed.includes(state.activeProfile))throw Error('This user was removed in another tab.');
+ state.removedProfiles=removed;for(const id of removed)delete state.profiles[id];
+ for(const [id,p]of Object.entries(incoming.profiles))if(id!==state.activeProfile&&!removed.includes(id))state.profiles[id]=structuredClone(p);return state;
+}
+export function removeProfile(state,id,persist){
+ if(!state.profiles[id])throw Error('Choose a user.');
+ const next=structuredClone(state);delete next.profiles[id];next.removedProfiles=[...new Set([...(next.removedProfiles||[]),id])];
+ if(!Object.keys(next.profiles).length){const fresh=uid();next.profiles[fresh]={id:fresh,name:'My notebook',notebook:emptyNotebook()};}
+ if(next.activeProfile===id)next.activeProfile=Object.keys(next.profiles)[0];
+ persist(JSON.stringify(next));Object.assign(state,next);return state.profiles[state.activeProfile].notebook;
 }
