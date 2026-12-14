@@ -58,3 +58,16 @@ export function chordPitchAt(heads,point){
   for(const h of heads){if(!Number.isInteger(h.pitch)||h.pitch<0)continue;const d=(h.x-point.x)**2+(h.y-point.y)**2;if(d<distance){nearest=h.pitch;distance=d;}}
   return nearest;
 }
+
+// A deleted treble chord owns the name above it, even when bass notes remain.
+// Deleting only bass accompaniment keeps the name of a surviving treble chord.
+export function deleteMusicEvents(p,ids){
+ const chosen=new Set(ids),removed=p.events.filter(e=>chosen.has(e.id));p.events=p.events.filter(e=>!chosen.has(e.id));
+ const same=(a,b)=>a.bar===b.bar&&ticks(a.beat)===ticks(b.beat);
+ p.chords=p.chords.filter(label=>{
+  const at=removed.filter(e=>e.pitches.length&&same(e,label));if(!at.length)return true;
+  const remaining=p.events.filter(e=>e.pitches.length&&same(e,label));
+  return remaining.length>0&&(!at.some(e=>e.staff===0)||remaining.some(e=>e.staff===0));
+ });
+ return removed;
+}

@@ -46,8 +46,8 @@ export function visibleEvents(p){return p.events.filter(e=>p.clef==='grand'||e.s
 function barTimes(p,s,bar){
   return [...new Set([0,beats(s),...visibleEvents(p).filter(e=>e.bar===bar&&!e.id.startsWith('piano-preview')).map(e=>e.beat),...p.chords.filter(c=>c.bar===bar).map(c=>c.beat)])].sort((a,b)=>a-b);
 }
-function phraseSpacing(p,s,maxWidth,left){
-  const slots=Math.max(...Array.from({length:p.bars},(_,bar)=>barTimes(p,s,bar).length-1));
+function phraseSpacing(p,s,maxWidth,left,options={}){
+  const slots=options.proportional?Math.max(...Array.from({length:p.bars},(_,bar)=>{const times=barTimes(p,s,bar);return beats(s)/Math.min(...times.slice(1).map((t,i)=>t-times[i]));})):Math.max(...Array.from({length:p.bars},(_,bar)=>barTimes(p,s,bar).length-1));
   // At 100%, equal meters have the same baseline bar width. More attacks
   // subdivide that space evenly, expanding only for readable glyphs or labels.
   let minimum=28;
@@ -57,18 +57,18 @@ function phraseSpacing(p,s,maxWidth,left){
   const width=Math.max(Math.min(Math.max(100,beats(s)*60)*scale,available),31+slots*spacing);
   return {width,labelWidth:Math.max(24,(width-31)/slots-18)};
 }
-function barMetrics(p,s,bar,width){
+function barMetrics(p,s,bar,width,options={}){
   const times=barTimes(p,s,bar),spacing=(width-31)/(times.length-1);
-  const points=times.map((beat,i)=>({beat,x:i===times.length-1?width-12:19+i*spacing}));
+  const points=times.map((beat,i)=>({beat,x:options.proportional?19+(width-31)*beat/beats(s):i===times.length-1?width-12:19+i*spacing}));
   return {bar,width,points};
 }
 function interpolate(points,beat){for(let i=1;i<points.length;i++){if(beat<=points[i].beat){const a=points[i-1],b=points[i];return a.x+(b.x-a.x)*(beat-a.beat)/(b.beat-a.beat);}}return points.at(-1).x;}
 export function geometry(p,s,options={}){
   try{p=withVisibleGaps(p,s);}catch{}
   const maxWidth=Math.max(280,options.maxWidth||p.width||700),left=Math.max(71+Math.abs(KEYS[s.key]||0)*8,...(p.clef==='grand'?['treble','bass']:[p.clef]).map(c=>notationLead(c,s.key,s.time)));
-  const {width:barWidth,labelWidth}=phraseSpacing(p,s,maxWidth,left);
+  const {width:barWidth,labelWidth}=phraseSpacing(p,s,maxWidth,left,options);
   const staves=p.clef==='grand'?2:1,rows=[];let row={index:0,bars:[],width:left+12};
-  for(let b=0;b<p.bars;b++){let metric=barMetrics(p,s,b,barWidth);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
+  for(let b=0;b<p.bars;b++){let metric=barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
   if(row.bars.length)rows.push(row);
   let y=0;
   for(const r of rows){
@@ -154,7 +154,7 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
       }
     }
     if(staves.length===2)new VF.StaveConnector(staves[0],staves[1]).setType(VF.StaveConnector.type.BRACE).setContext(ctx).draw();
-    for(const c of p.chords.filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt(g,p,s,c.bar,c.beat).x,lines=textLines(c.text,g.labelWidth,14),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
+    for(const c of p.chords.filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt(g,p,s,c.bar,c.beat).x,lines=textLines(c.text,g.labelWidth,14),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label${selected?.chord?.bar===c.bar&&near(selected.chord.beat,c.beat)?' chord-label-selected':''}" role="button" tabindex="0" aria-label="Edit chord name ${esc(c.text)}" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
     row.reminderLines.forEach((text,i)=>ctx.out.push(`<text x="18" y="${row.reminderY+i*16}" class="practice-reminder" font-family="Arial" font-size="12" fill="#56645b">${esc(text)}</text>`));
     for(const bar of row.bars){const text=phraseLyricsVisible(p)?barLyric(p,bar.bar):'';if(text){const width=bar.width-22,fit=lyricFit(text,width);ctx.out.push(`<text x="${bar.x+bar.width/2}" y="${row.lyricY}" text-anchor="middle" class="lyric bar-lyric" data-lyric-bar="${bar.bar}" style="font-size:${fit.fontSize}px;letter-spacing:${fit.spacing}px" ${fit.length>=width-1?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(text)}</text>`);}}
 

@@ -782,3 +782,5 @@
  .beat-guides,.beat-guides *{pointer-events:none}
 }
 @media print{.beat-guides{display:none!important}}
+
+@media screen{.notation .chord-label-selected{fill:#174d46;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}

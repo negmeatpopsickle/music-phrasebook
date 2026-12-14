@@ -19,16 +19,11 @@ export function visualInsertion(p,s,cursor){
   return cursor.bar>=p.bars?{bar:p.bars-1,beat:measureTicks(s)/TICKS,staff:cursor.staff}:{...cursor};
 }
 export function insertionPosition(g,p,s,cursor){
-  const at=visualInsertion(p,s,cursor),pos=positionAt(g,p,s,at.bar,at.beat,at.staff),beat=ticks(at.beat);
-  const lane=withVisibleGaps(p,s).events.filter(e=>e.staff===at.staff&&e.bar===at.bar&&!e.id.startsWith('piano-preview')).sort((a,b)=>a.beat-b.beat);
-  const boundaryX=t=>{
-    const previous=lane.findLast(e=>ticks(e.beat)<t),next=lane.find(e=>ticks(e.beat)>=t);
-    const left=previous?positionAt(g,p,s,at.bar,previous.beat,at.staff).x:pos.bar.x;
-    const right=next?positionAt(g,p,s,at.bar,next.beat,at.staff).x:pos.bar.x+pos.bar.width-5;
-    return t===0?pos.bar.x+7:t===measureTicks(s)?pos.bar.x+pos.bar.width-8:Math.max(pos.bar.x+7,Math.min(pos.bar.x+pos.bar.width-8,(left+right)/2));
-  };
-  const gap=lane.find(e=>e.implicitGap&&ticks(e.beat)<beat&&ticks(e.beat)+eventTicks(e)>beat);
-  const x=gap?boundaryX(ticks(gap.beat))+(boundaryX(ticks(gap.beat)+eventTicks(gap))-boundaryX(ticks(gap.beat)))*(beat-ticks(gap.beat))/eventTicks(gap):boundaryX(beat);
+  const at=visualInsertion(p,s,cursor),pos=positionAt(g,p,s,at.bar,at.beat,at.staff);
+  // Shared meter grid: changing notes in either clef cannot move the caret.
+  // The caret sits just before the notehead at this onset, with an explicit
+  // end-of-bar boundary kept inside the final barline.
+  const end=measureTicks(s)/TICKS,x=at.beat>=end?pos.bar.x+pos.bar.width-8:pos.bar.x+7+(pos.bar.width-31)*at.beat/end;
   return {...pos,x,barIndex:at.bar,beat:at.beat};
 }
 export function insertionAtPoint(g,p,s,x,y){
