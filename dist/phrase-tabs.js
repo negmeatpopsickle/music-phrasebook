@@ -1,5 +1,5 @@
 // Pointer gestures support mouse, pen and touch without adding drag handles.
-export function mountPhraseReordering(list,{move,onStart=()=>{}}){
+export function mountPhraseReordering(list,{move,onStart=()=>{},now=()=>performance.now()}){
  let drag=null,frame=null,suppressClick=false,clickTimer;
  const tabs=()=>[...list.querySelectorAll('.phrase-tab')];
  function position(){
@@ -24,21 +24,23 @@ export function mountPhraseReordering(list,{move,onStart=()=>{}}){
   state.tab.style.transform='';state.tab.classList.remove('dragging');list.classList.remove('reordering');
   for(const tab of tabs())tab.classList.remove('drop-before','drop-after');
   if(list.hasPointerCapture(state.pointer))list.releasePointerCapture(state.pointer);
-  if(!state.active)return;
+  if(!state.active&&!state.scrolling)return;
   suppressClick=true;clearTimeout(clickTimer);clickTimer=setTimeout(()=>suppressClick=false,500);
-  if(!cancel)move(state.id,state.index);
+  if(state.active&&!cancel)move(state.id,state.index);
  }
  list.addEventListener('pointerdown',e=>{
   const button=e.target.closest('[data-select]');
   if(!button||e.button!==0||!e.isPrimary||tabs().length<2)return;
-  drag={id:button.dataset.select,tab:button.closest('.phrase-tab'),pointer:e.pointerId,startX:e.clientX,startY:e.clientY,x:e.clientX,scroll:list.scrollLeft,active:false};
+  drag={id:button.dataset.select,tab:button.closest('.phrase-tab'),pointer:e.pointerId,startX:e.clientX,startY:e.clientY,x:e.clientX,scroll:list.scrollLeft,touch:e.pointerType==='touch',downAt:now(),scrolling:false,active:false};
  });
  list.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.pointer)return;
   const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+  if(drag.scrolling){e.preventDefault();list.scrollLeft=drag.scroll-dx;return;}
   if(!drag.active){
    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}
    if(Math.abs(dx)<(e.pointerType==='touch'?10:5))return;
+   if(drag.touch&&now()-drag.downAt<350){drag.scrolling=true;list.setPointerCapture(e.pointerId);e.preventDefault();list.scrollLeft=drag.scroll-dx;return;}
    drag.active=true;onStart();list.setPointerCapture(e.pointerId);
    drag.tab.classList.add('dragging');list.classList.add('reordering');frame=requestAnimationFrame(scroll);
   }

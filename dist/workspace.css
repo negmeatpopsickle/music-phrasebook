@@ -785,21 +785,51 @@
 
 @media screen{.notation .chord-label-selected{fill:#174d46;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
 
-/* Direct stave controls and a simple speed control for Compact view. */
+/* Direct stave controls. */
 @media screen{
  .stave-quick-tools{display:flex;align-items:center;gap:3px;flex:none;margin-left:4px;order:1}
  .stave-quick-tools>button[aria-pressed=true]{background:var(--soft);border:1px solid #b5caba;color:var(--green)}
  #spacing-menu>.tool-panel{left:auto;right:0;width:270px;max-width:calc(100vw - 24px)}
- .simple-tempo{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px;min-width:158px}
- .tempo-caption{grid-column:1/-1;text-align:center;line-height:1.2;font-size:12px;color:var(--muted)}
- .simple-tempo button{min-height:36px;padding:4px 8px;font-size:14px;white-space:nowrap;touch-action:manipulation}
- body[data-controls=expanded] .simple-tempo{display:none}
- body[data-controls=compact] .song-line .practice-play-tools .numeric-tempo{display:none}
 }
 @media screen and (max-width:700px){
  .stave-quick-tools{margin-left:auto;gap:3px}
  body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools .icon-button{width:36px;height:36px;min-height:36px;padding:7px}
  .stave-quick-tools #spacing-menu>.tool-panel{right:-39px}
- .simple-tempo{min-width:152px}
- .simple-tempo button{padding-inline:6px}
+}
+
+/* Tempo stays editable, with generous single-tap adjustments on either side. */
+@media screen{
+ .tempo-control,.tempo-stepper{display:flex;align-items:center;gap:4px}
+ .tempo-control{gap:7px}
+ .song-line .tempo-control>label{margin:0;font-size:13px}
+ body[data-controls] .tempo-stepper>.icon-button{width:32px;height:38px;min-height:38px;padding:7px;border:1px solid var(--line);border-radius:5px;touch-action:manipulation}
+ .song-line .tempo-stepper #practice-tempo{width:62px;text-align:center;appearance:textfield;-moz-appearance:textfield}
+ .tempo-stepper #practice-tempo::-webkit-inner-spin-button,.tempo-stepper #practice-tempo::-webkit-outer-spin-button{appearance:none;margin:0}
+ body #stave-menu>.tool-panel{display:flex;flex-direction:column;gap:16px;padding:16px}
+ body #stave-menu #settings-panel{padding:0;margin:0;border:0}
+ #stave-menu #stave-score-options{display:flex;flex-direction:column;gap:16px}
+ #stave-menu .stave-control-group{margin:0;padding:16px 0 0;border-top:1px solid var(--line);gap:10px}
+ #stave-menu #phrase-options-content{margin:0;padding:0;border:0}
+ #stave-menu #phrase-options-content:empty{display:none}
+ #stave-menu #phrase-options-content:not(:empty){border-top:1px solid var(--line);padding-top:16px}
+ #stave-menu .bar-rhythm{margin:0}
+ #stave-menu #delete-phrase{margin:0;min-height:40px}
+}
+@media screen and (max-width:700px){
+ .tempo-control{flex-direction:column;gap:1px}
+ .song-line .tempo-control>label{font-size:11px;line-height:1.2}
+ .tempo-stepper{gap:2px}
+ body[data-controls] .tempo-stepper>.icon-button{width:30px;height:36px;min-height:36px;padding:6px}
+ .song-line .tempo-stepper #practice-tempo{width:52px;height:36px;min-height:36px;padding:4px 2px}
+ body[data-controls]:not(.arrange-view) #editor>.editor-toolbar{flex-wrap:nowrap;gap:3px;height:42px;min-height:42px;padding:3px 4px}
+ body[data-controls]:not(.arrange-view) #editor .phrase-tabs{flex:1 1 0%;min-width:0;order:0;padding-right:5px;border-right:1px solid #cbd6cc;gap:0;align-items:center}
+ body[data-controls]:not(.arrange-view) #editor .phrase-tabs #phrase-list{flex:1 1 0%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ #editor .phrase-tabs #phrase-list::-webkit-scrollbar{display:none}
+ body[data-controls]:not(.arrange-view) #editor .phrase-tabs .phrase-item{height:36px;min-height:36px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button,body[data-controls]:not(.arrange-view) #editor .phrase-tabs #add-phrase,body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools .icon-button{width:28px;height:36px;min-height:36px;padding:5px;flex-shrink:0}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button svg{width:18px;height:18px}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history{display:flex;flex:none;gap:0;margin:0;order:1}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history #redo-btn{display:inline-flex}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools{gap:1px;margin:0;order:2}
+ .stave-quick-tools #spacing-menu>.tool-panel{right:-29px}
 }

@@ -1,4 +1,4 @@
-import {stepTempo,tempoDescription} from './tempo.js';
+import {stepTempo} from './tempo.js';
 import {withBeatGuides} from './beat-guides.js';
 import {mountOutsideDismiss} from './dialogs.js';
 import {musicSnapshot,restoreMusic,layoutSnapshot,restoreLayout} from './edit-history.js';
@@ -114,10 +114,10 @@ function mutateLayout(fn,options={editor:false}){const before=structuredClone(so
 function layoutHistory(dir){const from=dir==='undo'?layoutUndo:layoutRedo,to=dir==='undo'?layoutRedo:layoutUndo;if(!from.length)return;stopPlayback();to.push(layoutSnapshot(song));restoreLayout(song,from.pop());textLayoutEdit=null;layoutControlEdit=null;changed({editor:false});}
 function syncScoreActions(){for(const b of $$('[data-toolbar-action]'))b.disabled=$('#'+b.dataset.toolbarAction).disabled;}
 function renderHistory(){$('#undo-btn').disabled=!undo.length;$('#redo-btn').disabled=!redo.length;$('#layout-undo').disabled=!layoutUndo.length;$('#layout-redo').disabled=!layoutRedo.length;syncScoreActions();}
-function renderTempo(){const value=song.tempo;$('#practice-tempo').value=value;$('#tempo-description').textContent=tempoDescription(value);$('#tempo-slower').disabled=value<=20;$('#tempo-faster').disabled=value>=300;}
+function renderTempo(){const value=song.tempo;$('#practice-tempo').value=value;$('#tempo-slower').disabled=value<=20;$('#tempo-faster').disabled=value>=300;}
 function previewNotes(pitches,options={}){return audition(pitches,{...options,enabled:selectionSound});}
 function renderDetails(){$('#song-title').value=song.title;$('#composer').value=song.composer;$('#key').value=song.key;$('#time').value=song.time.join('/');renderTempo();$('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');sizeSongTitle();}
-function renderList(){const list=$('#phrase-list'),scroll=list.scrollLeft;list.innerHTML=song.phrases.map(p=>`<div class="phrase-tab"><button class="phrase-item ${p.id===selected.phrase?'active':''}" data-select="${p.id}" aria-pressed="${p.id===selected.phrase}" title="Drag to reorder · double-tap to rename">${esc(p.name||'Phrase')}</button></div>`).join('');list.scrollLeft=scroll;}
+function renderList(){const list=$('#phrase-list'),scroll=list.scrollLeft;list.innerHTML=song.phrases.map(p=>`<div class="phrase-tab"><button class="phrase-item ${p.id===selected.phrase?'active':''}" data-select="${p.id}" aria-pressed="${p.id===selected.phrase}" title="Hold and drag to reorder · double-tap to rename">${esc(p.name||'Phrase')}</button></div>`).join('');list.scrollLeft=scroll;}
 let lastPhraseTap=null;
 function renamePhrase(id){renamePhraseId=id;$('#rename-title').value=song.phrases.find(p=>p.id===id)?.name||'';$('#rename-dialog').showModal();$('#rename-title').focus();$('#rename-title').select();}
 

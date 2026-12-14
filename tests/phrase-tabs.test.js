@@ -9,9 +9,9 @@ function setup(){
  const classes=()=>{const values=new Set();return {add:(...names)=>names.forEach(n=>values.add(n)),remove:(...names)=>names.forEach(n=>values.delete(n)),contains:n=>values.has(n)};};
  const tabs=song.phrases.map((p,i)=>{const tab={style:{},classList:classes(),getBoundingClientRect:()=>({left:i*100,width:100})};tab.button={dataset:{select:p.id},closest:()=>tab};return tab;});
  const list={scrollLeft:0,classList:classes(),querySelectorAll:()=>tabs,getBoundingClientRect:()=>({left:0,right:300,width:300}),hasPointerCapture:id=>captures.has(id),setPointerCapture:id=>captures.add(id),releasePointerCapture:id=>captures.delete(id),addEventListener:(name,fn)=>handlers.set(name,fn)};
- let started=0;mountPhraseReordering(list,{move:(id,index)=>{moves.push([id,index]);movePhrase(song,id,index);},onStart:()=>started++});
+ let started=0,clock=0;mountPhraseReordering(list,{now:()=>clock,move:(id,index)=>{moves.push([id,index]);movePhrase(song,id,index);},onStart:()=>started++});
  function send(type,{index=0,x=50,y=20,pointerType='mouse',...extra}={}){const target={closest:()=>tabs[index].button},e={target,pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y,pointerType,preventDefault(){this.prevented=true;},stopImmediatePropagation(){this.stopped=true;},...extra};handlers.get(type)?.(e);return e;}
- return {song,list,moves,send,started:()=>started};
+ return {song,list,moves,send,advance:ms=>clock+=ms,started:()=>started};
 }
 globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
 
@@ -28,8 +28,18 @@ test('ordinary taps, cancelled drags and vertical touch scrolling leave phrase o
  h.send('pointerdown',{pointerType:'touch'});h.send('pointermove',{x:290,pointerType:'touch'});h.send('pointercancel',{pointerType:'touch'});
  assert.deepEqual(h.moves,[]);assert.deepEqual(h.song.phrases.map(p=>p.id),['a','b','c']);
 });
-test('horizontal touch dragging and keyboard alternatives both update musical order',()=>{
- const h=setup();h.send('pointerdown',{index:2,x:250,pointerType:'touch'});h.send('pointermove',{index:2,x:10,pointerType:'touch'});h.send('pointerup',{index:2,x:10,pointerType:'touch'});
+test('holding before touch dragging and keyboard alternatives both update musical order',()=>{
+ const h=setup();h.send('pointerdown',{index:2,x:250,pointerType:'touch'});h.advance(400);h.send('pointermove',{index:2,x:10,pointerType:'touch'});h.send('pointerup',{index:2,x:10,pointerType:'touch'});
  assert.deepEqual(h.song.phrases.map(p=>p.id),['c','a','b']);
  const keyboard=setup();keyboard.send('keydown',{index:1,altKey:true,key:'ArrowLeft'});assert.deepEqual(keyboard.song.phrases.map(p=>p.id),['b','a','c']);
+});
+
+test('ordinary horizontal swipes scroll in both directions without reordering or selecting a phrase',()=>{
+ const h=setup();h.send('pointerdown',{x:250,pointerType:'touch'});
+ h.send('pointermove',{x:100,pointerType:'touch'});assert.equal(h.list.scrollLeft,150);
+ h.advance(500);h.send('pointermove',{x:80,pointerType:'touch'});assert.equal(h.list.scrollLeft,170);
+ h.send('pointerup',{x:80,pointerType:'touch'});assert.equal(h.send('click').stopped,true);
+ h.send('pointerdown',{x:80,pointerType:'touch'});h.send('pointermove',{x:180,pointerType:'touch'});
+ assert.equal(h.list.scrollLeft,70);h.send('pointerup',{x:180,pointerType:'touch'});
+ assert.deepEqual(h.moves,[]);assert.equal(h.started(),0);assert.deepEqual(h.song.phrases.map(p=>p.id),['a','b','c']);
 });
