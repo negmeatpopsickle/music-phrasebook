@@ -51,3 +51,12 @@ export function rotateChord(pitches,direction){
  if(midi(note)<21||midi(note)>108)throw Error('That inversion is outside the 88-key piano range.');
  notes.push(note);return notes.filter((n,i,a)=>a.findIndex(p=>midi(p)===midi(n))===i).sort((a,b)=>midi(a)-midi(b));
 }
+
+// Prepare every voicing before applying any change, including tied continuations.
+export function chordInversions(phrase,items,direction){
+ return items.filter(i=>i.event.pitches.length>1).map(item=>{
+  const pitches=rotateChord(item.event.pitches,direction),ids=new Set(item.ids);
+  if(item.event.tieGroup)for(const e of phrase.events)if(e.tieGroup===item.event.tieGroup)ids.add(e.id);
+  return {ids:[...ids],pitches};
+ });
+}
