@@ -16,9 +16,9 @@ test('inserting on a wrapped line reveals that line and preserves a visible line
  assert.ok((fit.row.y+fit.row.height)*fit.scale<=scroll+330);
  assert.equal(editorScrollTarget(fit,330,scroll),scroll);
 });
-test('very short displays keep the chosen hand in view without making notation unreadably small',()=>{
+test('very short displays keep the chosen stave in view and never exceed the screen width',()=>{
  const fit=editorScoreFit(geometry,320,100,2);
- assert.equal(fit.scale,.55);
+ assert.ok(fit.width<=304);assert.equal(fit.scale,304/geometry.width);
  const top=editorScrollTarget(fit,100,0,0),bass=editorScrollTarget(fit,100,0,1);
  assert.ok(bass>top);
  for(const [scroll,line] of [[top,380],[bass,530]])assert.ok((line+20)*fit.scale>scroll&&(line+20)*fit.scale<scroll+100);

@@ -638,3 +638,29 @@
 }
 
 @media screen and (max-width:700px){body[data-touch=true]:not(.arrange-view) #notebook-main{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
+
+@media screen{
+ .song-line .title-area{display:flex;align-items:center;gap:10px;min-width:0}
+ .song-line .title-area #song-title{flex:1;min-width:0;width:0}
+ .song-line #save-state{display:inline;position:static;flex:none;margin:0;padding:0;white-space:nowrap;font:13px/20px UI,system-ui,sans-serif;color:var(--muted);max-width:90px}
+ .song-line #save-state:empty{display:none}
+ #stave-score-options #settings-btn{display:block;width:100%;text-align:left;min-height:40px;font-size:15px}
+ #phrase-options-content:empty{display:none}
+ #editor .editor-stave-wrap{overflow-x:hidden}
+ #users-dialog{width:min(460px,calc(100vw - 24px))}
+ #local-users{display:grid;gap:8px;margin:16px 0;max-height:40dvh;overflow:auto}
+ .local-user{display:flex;align-items:center;gap:8px}
+ .local-user>[data-local-user]{flex:1;display:flex;align-items:flex-start;flex-direction:column;gap:4px;text-align:left;min-height:52px;padding:8px 12px;min-width:0}
+ .local-user strong{font-size:16px;overflow-wrap:anywhere}
+ .local-user small{font-size:13px;color:var(--muted)}
+ .local-user>[aria-pressed=true]{background:#e2eee5;border-color:#86a28d;color:var(--green)}
+ .local-user>[data-rename-user]{font-size:14px;min-height:40px;padding:6px 9px}
+ #user-form{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+ #user-form h3{margin:0;font-size:16px}
+ #user-form label{display:flex;flex-direction:column;gap:5px;font-size:14px}
+ #user-form input{font-size:16px;min-height:42px;width:100%}
+ #about-dialog{width:min(520px,calc(100vw - 24px))}
+ #about-dialog p{font-size:16px;line-height:1.55}
+}
+
+@media screen{#users-btn{white-space:normal;overflow-wrap:anywhere}}

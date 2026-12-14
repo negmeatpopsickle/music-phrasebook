@@ -1,3 +1,7 @@
+export function phraseLyricsVisible(p){
+ if(typeof p?.showLyrics==='boolean')return p.showLyrics;
+ return Boolean(p&&(p.lyrics?.trim()||p.barLyrics?.some(t=>t?.trim())||p.events?.some(e=>e.lyric?.trim())));
+}
 // Bar lyrics have fixed geometry; older note and phrase lyrics remain readable.
 export function barLyric(p,bar){
   if(typeof p.barLyrics?.[bar]==='string')return p.barLyrics[bar];

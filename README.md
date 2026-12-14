@@ -27,15 +27,16 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 - Choose a note length, tap piano keys and press Add. Select a chord to edit it, or double-tap a notehead to edit one note.
 - Build a chord offers root, chord type, voicing, inversions and optional colour tones. Previous and Next compare suggestions; the keyboard stays in place. Notes use the clef needing fewer ledger lines, with no prescribed fingering.
 - Drag the rectangle on the 88-key overview to move along the keyboard. Blue-green marks Middle C. There is one keyboard navigator.
-- Tap the key or time signature on the stave to edit the song’s settings. Changing time safely rebars existing music; changing key changes the notation without transposing the pitches. Song settings includes transposition.
+- Tap the key or time signature on the stave to edit the song’s settings. Changing time safely rebars existing music; changing key changes the notation without transposing the pitches. Song settings in the stave menu includes transposition.
 - Play uses selected music when present. Play becomes Stop during playback. Loop and tempo are beside the song title.
+- Lyrics are switched on or off separately for each phrase. Turning them off hides them in the editor and print, without deleting their text.
 - Drag phrase tabs to reorder them and double-tap a title to rename it.
 - Arrange and resize phrases and text on A4 for practice, print or PDF. The layout can include phrases from different saved songs.
 - Keyboard shortcut help is shown on devices without a touchscreen. Touch controls remain available on phones and tablets.
 
 ## Saved songs and moving to another address
 
-Songs and voicings are stored only in the browser, separately for each website address. They are not uploaded to this repository or synced to an account. Before switching from another hosted copy, use **Save a copy** there; then **Open a saved song** on the new site. Use the same export/import process between devices. Private browsing and clearing browser data can remove locally saved songs.
+Users keep separate songs, drafts and voicings in this browser, separately for each website address. Users can be created, switched and renamed in the top-right menu. These local profiles do not use passwords; anyone with this browser can switch between them. Earlier saved songs are preserved in the first profile, My notebook. They are not uploaded to this repository or synced to an account. Before switching from another hosted copy, use **Save a copy** there; then **Open a saved song** on the new site. Use the same export/import process between devices. Private browsing and clearing browser data can remove locally saved songs.
 
 ## Checks
 
