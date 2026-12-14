@@ -75,3 +75,38 @@ test('live previews use the same fitting as the final page without changing save
  }
  assert.deepEqual(s,saved);
 });
+
+test('automatic practice systems fill the box, wrap naturally, and ignore legacy size and bar-count overrides',async()=>{
+ const {practicePiece,pageGeometry}=await import('../dist/page-layout.js');
+ const s=freshSong(),p=s.phrases[0];p.bars=12;for(let i=0;i<48;i++)add(p,s,i);
+ const box=ensurePracticeLayout(s).items[0];Object.assign(box,{width:600,height:800,spacing:1});
+ const a=practicePiece(box,s),g=pageGeometry(a.phrase,s),before=structuredClone(p);
+ assert.ok(g.rows.length>1);assert.deepEqual(g.rows.flatMap(r=>r.bars.map(b=>b.bar)),Array.from({length:12},(_,i)=>i));
+ for(const row of g.rows)assert.ok(Math.abs(row.width*a.scale-box.width)<.001);
+ const b=practicePiece({...box,musicSize:.3,barsPerLine:1},s);assert.equal(a.scale,b.scale);assert.deepEqual(a.spec.geometry,b.spec.geometry);
+ const compact=practicePiece({...box,spacing:.45},s);assert.ok(compact.rowEnd<a.rowEnd);assert.deepEqual(p,before);
+ const narrow=practicePiece({...box,width:300},s);assert.ok(narrow.spec.geometry.rows[0].bars.length<g.rows[0].bars.length);
+});
+
+test('Tidy packs phrase boxes onto consecutive sheets and preserves every text overlay and musical event',async()=>{
+ const {tidyPracticePhrases}=await import('../dist/practice-layout.js');
+ const s=freshSong(),p=s.phrases[0];add(p,s,0);const a=ensurePracticeLayout(s).items[0];Object.assign(a,{width:430,height:400,x:100,y:300,page:2,spacing:.7});s.practiceLayout.pages=5;
+ const b=addPracticePhrase(s,s,p);Object.assign(b,{height:400,page:3,y:20});const c=addPracticePhrase(s,s,p);Object.assign(c,{height:200,page:4,y:200});
+ const overlay=addPracticeText(s,2);overlay.text='Over the phrase';const text=structuredClone(overlay),music=structuredClone(s.phrases),original=structuredClone(s);
+ tidyPracticePhrases(s);const boxes=s.practiceLayout.items.filter(i=>i.type==='phrase');assert.deepEqual(boxes.map(i=>[i.page,i.y]),[[0,0],[0,418],[1,0]]);
+ assert.deepEqual(s.practiceLayout.items.find(i=>i.id===text.id),text);assert.deepEqual(s.phrases,music);assert.equal(s.practiceLayout.pages,3);
+ assert.equal(boxes[0].width,430);assert.equal(boxes[0].height,400);assert.equal(boxes[0].spacing,.7);validateSong(s);
+ const {layoutSnapshot,restoreLayout}=await import('../dist/edit-history.js');const snapshot=layoutSnapshot(original);restoreLayout(s,snapshot);assert.deepEqual(s.practiceLayout,original.practiceLayout);
+});
+
+test('appending phrases continues underneath existing boxes and allocates another page instead of overlapping',()=>{
+ const s=freshSong(),p=s.phrases[0];const a=ensurePracticeLayout(s).items[0];a.height=700;
+ const overlay=addPracticeText(s);overlay.height=800;const b=addPracticePhrase(s,s,p);assert.equal(b.page,1);assert.equal(b.y,0);
+ const c=addPracticePhrase(s,s,p);assert.equal(c.page,1);assert.equal(c.y,b.height+18);validateSong(s);
+});
+
+test('identical copies of a phrase keep separate SVG identities and playback cursors',()=>{
+ const s=freshSong(),p=s.phrases[0];add(p,s,0);const a=ensurePracticeLayout(s).items[0],b=addPracticePhrase(s,s,p);Object.assign(b,{width:a.width,height:a.height,spacing:a.spacing});
+ const pieces=pageLayout(s).flatMap(page=>page.pieces);assert.equal(pieces.length,2);
+ for(const piece of pieces)assert.ok(pagePhraseSVG(piece,s).includes(`data-phrase="${piece.box.id}"`));
+});

@@ -8,7 +8,7 @@ export function organiseWorkspace(document,icon){
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
  const files=q('#file-menu .menu');files.append(q('#song-order-btn'));
  q('.title-area').append(q('#save-state'));
- for(const [id,name,label] of [['layout-add-phrase','music','Add phrase'],['layout-add-text','text','Add text'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting']]){
+ for(const [id,name,label] of [['layout-add-phrase','music','Add phrase'],['layout-add-text','text','Add text'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases']]){
   const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
  }
  for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}

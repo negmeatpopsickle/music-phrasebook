@@ -23,12 +23,25 @@ export function practiceSequence(song,page=null){
  const items=ensurePracticeLayout(song).items.filter(i=>i.type==='phrase'&&(page==null||i.page===page)).sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  return items.flatMap(i=>{const source=practiceSource(i,song);return source?[source.phrase]:[];});
 }
-export function addPracticePhrase(song,sourceSong,p,page=0){
+export function appendPracticeItem(song,item){
+ const layout=ensurePracticeLayout(song),phrases=layout.items.filter(i=>i.type==='phrase'&&i.id!==item.id),last=phrases.slice().sort((a,b)=>a.page-b.page||a.y-b.y).at(-1);
+ let page=last?.page??0,y=last?last.y+last.height+18:0;
+ if(y+item.height>PRACTICE_HEIGHT){page++;y=0;}
+ if(page>=30)throw Error('This practice layout has reached 30 pages.');
+ Object.assign(item,{page,x:0,y});layout.pages=Math.max(layout.pages,page+1);return item;
+}
+export function tidyPracticePhrases(song){
+ const layout=ensurePracticeLayout(song),items=structuredClone(layout.items),phrases=items.filter(i=>i.type==='phrase').sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
+ let page=0,y=0;
+ for(const item of phrases){if(y&&y+item.height>PRACTICE_HEIGHT){page++;y=0;}if(page>=30)throw Error('These phrase boxes need more than 30 pages.');item.x=0;item.y=y;item.page=page;y+=item.height+18;}
+ layout.items=items;layout.pages=Math.max(1,...items.map(i=>i.page+1));return layout;
+}
+export function addPracticePhrase(song,sourceSong,p){
  const layout=ensurePracticeLayout(song);if(layout.items.length>=300)throw Error('This practice layout has reached 300 objects.');
  const source=sourceSong===song?{phraseId:p.id}:{source:{title:sourceSong.title,key:sourceSong.key,time:[...sourceSong.time],tempo:sourceSong.tempo,phrase:structuredClone(p)}};
- const last=layout.items.filter(i=>i.page===page).reduce((y,i)=>Math.max(y,i.y+i.height+18),0),height=200;
- const item={id:uid(),type:'phrase',...source,page,x:0,y:Math.min(last,850-height),width:700,height,musicSize:1,spacing:1,barsPerLine:0};
- layout.items.push(item);if(sourceSong===song)layout.omitted=layout.omitted.filter(id=>id!==p.id);return item;
+ const score=sourceSong,g=geometry({...p,noteSpacing:1},score,{maxWidth:700}),height=clamp(35+g.height,90,850);
+ const item={id:uid(),type:'phrase',...source,page:0,x:0,y:0,width:700,height,musicSize:1,spacing:1,barsPerLine:0};
+ appendPracticeItem(song,item);layout.items.push(item);if(sourceSong===song)layout.omitted=layout.omitted.filter(id=>id!==p.id);return item;
 }
 export function addPracticeText(song,page=0){
  const layout=ensurePracticeLayout(song);if(layout.items.length>=300)throw Error('This practice layout has reached 300 objects.');

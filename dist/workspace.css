@@ -856,3 +856,34 @@
  body[data-controls] .song-line .main-transport #play-all,body[data-controls] .song-line .main-transport #loop-btn{min-width:64px;padding-inline:6px}
  body[data-controls] .song-line #return-start{width:30px;height:36px;min-height:36px;padding:6px}
 }
+
+/* A4 uses one compact tool row and automatic systems inside each box. */
+@media screen{
+ #arrangement .practice-toolbar{flex-wrap:nowrap;gap:6px;overflow:visible}
+ #arrangement .practice-toolbar>button,#arrangement #layout-spacing-menu>summary{flex:none;width:38px;height:38px;min-height:38px;padding:8px;display:inline-flex;align-items:center;justify-content:center}
+ #arrangement .practice-action-label{display:none}
+ #arrangement #layout-spacing-menu{flex:none;margin:0;padding:0;border:0}
+ #layout-spacing-menu>.tool-panel{left:auto;right:0;width:230px}
+ #layout-spacing-menu label{font-size:14px}
+ #layout-spacing-value{font-size:13px;font-variant-numeric:tabular-nums}
+ #layout-spacing-menu summary[aria-disabled=true]{opacity:.4;cursor:default}
+ #arrangement .practice-toolbar .has-selection{background:#e5eee7;border-radius:5px;color:#2d6555}
+ #arrangement #layout-spacing-menu[open]>summary,#arrangement .practice-toolbar>button:active{background:#c9dfd4;color:#244d43}
+ #arrangement .layout-inspector{height:58px;min-height:58px;padding:4px 8px;top:56px;gap:16px;overflow:visible}
+ #layout-inspector #layout-selection-name{flex:1;max-width:none;width:auto;font-size:14px}
+ #layout-inspector .layout-size-control{flex:none;flex-direction:row;align-items:center;gap:10px}
+ #layout-inspector #layout-size{width:120px}
+ #arrangement .practice-zoom-controls{margin-left:auto}
+ #papers .paper-wrap{margin-bottom:20px}
+}
+@media screen and (max-width:700px){
+ #arrangement .practice-toolbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:4px}
+ #arrangement .practice-toolbar>button,#arrangement #layout-spacing-menu>summary{width:100%;height:34px;min-height:34px;padding:7px}
+ #arrangement #layout-spacing-menu{width:100%}
+ #arrangement .practice-toolbar svg{width:18px;height:18px}
+ #arrangement #layout-spacing-menu>.tool-panel{position:fixed;left:8px;right:8px;top:auto;width:auto;margin-top:8px}
+ #arrangement .layout-inspector{top:48px;height:54px;min-height:54px;gap:8px;padding:4px}
+ #layout-inspector #layout-selection-name{font-size:12px;flex-basis:70px}
+ #layout-inspector .layout-size-control{gap:6px;font-size:12px}
+ #layout-inspector #layout-size{width:100px}
+}

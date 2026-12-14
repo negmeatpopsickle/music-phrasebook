@@ -70,6 +70,12 @@ export function geometry(p,s,options={}){
   const staves=p.clef==='grand'?2:1,rows=[];let row={index:0,bars:[],width:left+12};
   for(let b=0;b<p.bars;b++){let metric=barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
   if(row.bars.length)rows.push(row);
+  // Practice systems use the box width; their bar count still follows the
+  // space needed by the music rather than a fixed bars-per-line setting.
+  if(options.fillWidth)for(const r of rows){
+    const extra=Math.max(0,maxWidth-r.width)/r.bars.length;let x=left;
+    r.bars=r.bars.map(b=>{const metric=barMetrics(p,s,b.bar,b.width+extra,options);metric.x=x;metric.row=r.index;x+=metric.width;return metric;});r.width=x+12;
+  }
   let y=0;
   for(const r of rows){
     r.y=y;const indices=r.bars.map(b=>b.bar),es=visibleEvents(p).filter(e=>indices.includes(e.bar)&&!e.id.startsWith('piano-preview'));

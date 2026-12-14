@@ -4,21 +4,33 @@ export const PAGE_CONTENT_HEIGHT=850;
 export const PAGE_CONTENT_TOP=148;
 export const PAGE_CONTENT_LEFT=47;
 export const CARD_HEADER_HEIGHT=35;
-// Print settings are independent of editor spacing. Shrinking notation also
-// makes room for more bars on a line without changing the saved music.
-export function pageNotation(p){
-  const scale=p.pageScale??1;
-  return {phrase:{...p,noteSpacing:p.pageSpacing??1},options:{maxWidth:p.width/scale,...(p.practiceBox?.barsPerLine?{barsPerLine:p.practiceBox.barsPerLine}:{})},scale};
+// A practice box determines notation size and wrapping. Old music-size and
+// bars-per-line fields remain readable in backups, but no longer compete.
+const fitCache=new WeakMap();
+function fitPracticeNotation(p,s){
+ const box=p.practiceBox,score=p.practiceScore?{...s,...p.practiceScore}:s;
+ const key=JSON.stringify([p.id,p.name,box.width,box.height,box.spacing,p.clef,p.bars,p.events,p.chords,p.lyrics,p.barLyrics,p.showLyrics,p.reminder,p.repeat,score.key,score.time]);
+ const cached=fitCache.get(p.events);if(cached?.key===key)return cached.spec;
+ const phrase={...p,noteSpacing:box.spacing},make=scale=>{const options={maxWidth:box.width/scale,fillWidth:true};return {phrase,options,scale,geometry:geometry(phrase,score,options)};};
+ const fits=spec=>spec.geometry.width*spec.scale<=box.width+.001&&spec.geometry.height*spec.scale<=box.height-CARD_HEADER_HEIGHT+.001;
+ let best=make(1);
+ if(!fits(best)){let low=.01,high=1;best=make(low);for(let i=0;i<10;i++){const candidate=make((low+high)/2);if(fits(candidate)){best=candidate;low=candidate.scale;}else high=candidate.scale;}}
+ fitCache.set(p.events,{key,spec:best});return best;
 }
-export function pageGeometry(p,s){const spec=pageNotation(p);return geometry(spec.phrase,p.practiceScore?{...s,...p.practiceScore}:s,spec.options);}
+export function pageNotation(p,s){
+ if(p.practiceBox&&s)return fitPracticeNotation(p,s);
+ const scale=p.pageScale??1;
+ return {phrase:{...p,noteSpacing:p.pageSpacing??1},options:{maxWidth:p.width/scale},scale};
+}
+export function pageGeometry(p,s){const spec=pageNotation(p,s);return spec.geometry||geometry(spec.phrase,p.practiceScore?{...s,...p.practiceScore}:s,spec.options);}
 export function pagePhraseSVG(piece,s){
-  const spec=pageNotation(piece.phrase);
-  return phraseSVG(spec.phrase,piece.score||s,null,null,{...spec.options,rowStart:piece.rowStart,rowEnd:piece.rowEnd});
+ const spec=piece.spec||pageNotation(piece.phrase,piece.score||s);
+ return phraseSVG(spec.phrase,piece.score||s,null,null,{...spec.options,rowStart:piece.rowStart,rowEnd:piece.rowEnd});
 }
 export function practicePiece(box,song){
  const source=practiceSource(box,song);if(!source)return null;
- const {phrase:p,score}=source,spec=pageNotation(p),g=geometry(spec.phrase,score,spec.options),scale=Math.min(box.musicSize,box.width/g.width,(box.height-CARD_HEADER_HEIGHT)/g.height);
- return {phrase:p,score,box,practice:true,rowStart:0,rowEnd:g.rows.length,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight:g.height,scale,continuation:false};
+ const {phrase:p,score}=source,spec=pageNotation(p,score),g=spec.geometry,scale=spec.scale;
+ return {phrase:p,score,spec,box,practice:true,rowStart:0,rowEnd:g.rows.length,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight:g.height,scale,continuation:false};
 }
 // Every piece contains complete systems. Overflow continues on another A4 sheet.
 export function pageLayout(song){
