@@ -14,8 +14,9 @@ export function pianoKeyWidth(height,availableWidth){
 export const SHORTCUTS=[
  ['Enter','Add chosen note / chord, or finish editing'],
  ['Space','Play / stop'],
- ['1 / 2 / 3 / 4 / 5','Whole / half / quarter / eighth / sixteenth note'],
- ['.','Toggle dotted length'],['R','Insert a rest'],
+ ['1 / 2 / 3','Whole / half / quarter note'],
+ ['4 / 5','Eighth / sixteenth note',true],
+ ['.','Toggle dotted length',true],['R','Insert a rest'],
  ['D','Duplicate selection'],['Delete / Backspace','Delete selection'],
  ['Ctrl / ⌘ C · V','Copy · paste music'],['Ctrl / ⌘ Z','Undo'],
  ['Ctrl / ⌘ Shift Z · Ctrl Y','Redo'],['Ctrl / ⌘ S','Save song in this browser'],
@@ -37,8 +38,8 @@ export function keyboardAction(e,{editing=false,dialog=false,nativeControl=false
  if(!inEditor)return null;
  if(k==='enter')return e.repeat?null:'add';
 
- if(/^[1-5]$/.test(k))return 'duration:'+([4,2,1,.5,.25][Number(k)-1]);
- if(k==='.')return 'dot';if(k==='r')return e.repeat?null:'rest';
+ if(/^[1-5]$/.test(k)&&(mode==='expanded'||Number(k)<=3))return 'duration:'+([4,2,1,.5,.25][Number(k)-1]);
+ if(k==='.'&&mode==='expanded')return 'dot';if(k==='r')return e.repeat?null:'rest';
  if(k==='d')return e.repeat?null:'duplicate';
  if(k==='delete'||k==='backspace')return 'delete';
  if(k==='arrowleft'||k==='arrowright')return k==='arrowleft'?'previous':'next';

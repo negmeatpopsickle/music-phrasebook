@@ -34,3 +34,9 @@ test('enlarging the piano widens two octaves within desktop and tablet limits',(
  assert.equal(pianoKeyWidth(96,1200),660);assert.ok(pianoKeyWidth(180,1200)>900);
  assert.equal(pianoKeyWidth(80,360),540);assert.ok(pianoKeyWidth(180,360)>540);assert.ok(pianoKeyWidth(180,360)<=790);
 });
+
+test('compact note entry exposes only whole, half and quarter lengths through shortcuts',()=>{
+ assert.deepEqual(['1','2','3'].map(k=>key(k,{}, {mode:'compact'})),['duration:4','duration:2','duration:1']);
+ for(const k of ['4','5','.'])assert.equal(key(k,{}, {mode:'compact'}),null);
+ assert.equal(key('4',{}, {mode:'expanded'}),'duration:0.5');assert.equal(key('5',{}, {mode:'expanded'}),'duration:0.25');assert.equal(key('.',{}, {mode:'expanded'}),'dot');
+});

@@ -1,6 +1,6 @@
 # Music Phrasebook
 
-A personal music notebook for choosing piano voicings, learning passages and building up a complete song. Use Compact for everyday entry or Expanded for more notation and voicing tools.
+A personal music notebook for choosing piano voicings, learning passages and building up a complete song. Compact offers semibreves, minims and crotchets for simple entry. Expanded adds quavers, semiquavers, dotted notes and more notation and voicing tools.
 
 ## Run locally
 
