@@ -52,3 +52,13 @@ test('muted automatic previews do not sound or interrupt existing voices; explic
   assert.equal(ctx.oscillators.length,before+14);
   assert.ok(sounding.every(o=>o.stops.includes(undefined)));stop();
 });
+
+test('automatic previews stay silent for multiple selections while one chord and explicit playback still sound',async()=>{
+ const ctx=AudioContext.current,start=ctx.oscillators.length;
+ for(const selectionCount of [2,3,12])await audition([60,64,67,65,69,72].map(n=>spell(n)),{enabled:true,replace:true,selectionCount});assert.equal(ctx.oscillators.length,start);
+ await audition([60,64,67].map(n=>spell(n)),{enabled:true,replace:true,selectionCount:1});assert.equal(ctx.oscillators.length,start+21);stop();
+ const s=freshSong(),p=s.phrases[0];insertEvent(p,s,cursorAt(0,s),[60,64,67].map(n=>spell(n)),1);insertEvent(p,s,cursorAt(1,s),[65,69,72].map(n=>spell(n)),1);
+ const beforePlay=ctx.oscillators.length,realTimeout=globalThis.setTimeout;globalThis.setTimeout=()=>0;
+ try{await playback(s,[p],()=>{},()=>{});assert.equal(ctx.oscillators.length,beforePlay+42);const attacks=ctx.oscillators.slice(beforePlay).filter((_,i)=>i%7===0);assert.ok(attacks[3].startTime>attacks[0].startTime);}
+ finally{stop();globalThis.setTimeout=realTimeout;}
+});

@@ -100,3 +100,14 @@ test('a tab editing a removed user refuses to save that user again',()=>{
  const state=prepareProfiles(null),second=addProfile(state,'Another player'),stale=structuredClone(state);selectProfile(stale,second,()=>{});removeProfile(state,second,()=>{});
  assert.throws(()=>mergeOtherProfiles(stale,state),/removed in another tab/);assert.equal(state.profiles[second],undefined);
 });
+
+test('each user starts Compact and remembers their last view across reloads and profile switches',async()=>{
+ const {controlMode,rememberControlMode}=await import('../dist/controls.js');
+ const state=prepareProfiles(null),robert=state.activeProfile,first=activeProfile(state).notebook;first.preferences={selectionSound:false,pianoShare:.48};first.songs.keep={song:freshSong(),updated:1};const music=structuredClone(first.songs);
+ assert.equal(controlMode(first.preferences?.controlsMode),'compact');assert.equal(rememberControlMode(first,'expanded'),'expanded');assert.equal(first.preferences.selectionSound,false);assert.equal(first.preferences.pianoShare,.48);assert.deepEqual(first.songs,music);
+ const daughter=addProfile(state,'Rhea');let saved;const persist=text=>saved=text;
+ const second=selectProfile(state,daughter,persist);assert.equal(controlMode(second.preferences?.controlsMode),'compact');rememberControlMode(second,'compact');selectProfile(state,robert,persist);
+ const reloaded=prepareProfiles(JSON.parse(saved));assert.equal(controlMode(activeProfile(reloaded).notebook.preferences.controlsMode),'expanded');
+ selectProfile(reloaded,daughter,()=>{});assert.equal(controlMode(activeProfile(reloaded).notebook.preferences.controlsMode),'compact');rememberControlMode(activeProfile(reloaded).notebook,'expanded');selectProfile(reloaded,robert,()=>{});assert.equal(controlMode(activeProfile(reloaded).notebook.preferences.controlsMode),'expanded');
+ rememberControlMode(activeProfile(reloaded).notebook,'compact');assert.equal(controlMode(activeProfile(reloaded).notebook.preferences.controlsMode),'compact');
+});

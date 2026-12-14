@@ -1,5 +1,6 @@
 // Interface preferences never change a song's notes or printed layout.
 export function controlMode(value){return value==='expanded'?'expanded':'compact';}
+export function rememberControlMode(notebook,value){const mode=controlMode(value);notebook.preferences={...notebook.preferences,controlsMode:mode};return mode;}
 export function pianoKeyHeight(request,{bodyHeight=900,pianoChrome=180,minimumScore=120}={}){
  const ceiling=Math.max(64,Math.min(180,bodyHeight-pianoChrome-minimumScore-16));
  return Math.round(Math.max(64,Math.min(ceiling,Number.isFinite(request)?request:96)));
