@@ -384,3 +384,9 @@ body[data-controls=compact] [data-expanded],body[data-controls=compact] #triplet
  body[data-controls=compact] .dialog-close{min-width:44px}
 }
 @media screen and (max-width:700px){.settings-grid{grid-template-columns:1fr 1fr}.settings-grid label[data-expanded]{grid-column:1/-1}}
+
+.saved-song-actions{display:flex;gap:8px;align-items:center}
+#layout-excerpts-menu .tool-panel{width:min(440px,calc(100vw - 32px));max-height:70vh;overflow:auto}
+.excerpt-row{display:grid;grid-template-columns:1fr 1fr 1.4fr 38px;gap:8px;padding:12px 0;border-bottom:1px solid #dfe5df}
+.excerpt-row label{min-width:0;font-size:12px}.excerpt-row select,.excerpt-row input{width:100%;min-width:0}
+.excerpt-row label:nth-child(4){grid-column:1/4}.excerpt-row button{grid-column:4;grid-row:1/3;align-self:center}

@@ -31,3 +31,8 @@ export function performedEvents(p,s){
   }
   return {events,bars:order.length};
 }
+
+export function selectedBarRange(events,fallback,bars){
+ const positions=events.map(e=>e.bar).filter(b=>Number.isInteger(b)&&b>=0&&b<bars);
+ return positions.length?{start:Math.min(...positions),end:Math.max(...positions)}:{start:Math.max(0,Math.min(fallback,bars-1)),end:Math.max(0,Math.min(fallback,bars-1))};
+}

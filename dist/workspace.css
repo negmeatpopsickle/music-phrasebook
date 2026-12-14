@@ -909,3 +909,17 @@
  #arrangement #page-zoom-value{min-width:30px}
 }
 @media print{.practice-add-page,.layout-drag-ghost{display:none!important}#papers{overflow:visible!important;height:auto!important}}
+
+@media screen{
+ #arrangement #layout-excerpts-menu{flex:none;margin:0;padding:0;border:0}
+ #arrangement #layout-excerpts-menu>summary{width:38px;height:38px;min-height:38px;padding:8px;display:inline-flex;align-items:center;justify-content:center}
+ #layout-excerpts-menu summary[aria-disabled=true]{opacity:.4;cursor:default}
+ #arrangement #layout-excerpts-menu[open]>summary{background:#c9dfd4;color:#244d43}
+ #layout-excerpts-menu>.tool-panel{left:0;right:auto}
+}
+@media screen and (max-width:700px){
+ #arrangement .practice-toolbar{grid-template-columns:repeat(9,minmax(0,1fr))}
+ #arrangement #layout-excerpts-menu{width:100%}
+ #arrangement #layout-excerpts-menu>summary{width:100%;height:34px;min-height:34px;padding:7px}
+ #arrangement #layout-excerpts-menu>.tool-panel{position:fixed;left:8px;right:8px;top:auto;width:auto;margin-top:8px}
+}

@@ -43,3 +43,11 @@ export function pianoContext(p,{events=[],pitch=null,pending=[],details={},curso
   const notes=pending.length?pending:single?.pitches||[];
   return {notes:pianoEditNotes(notes,pending.length?null:pitch),name:pending.length?details.chord||'':multiple?'':label?.text||'',lyric:pending.length?details.lyric||'':single?.lyric||'',enabled:!multiple&&Boolean(notes.length||label),lyricEnabled:!multiple&&Boolean(notes.length)};
 }
+
+// Move one outside voice by an octave, keeping its written accidental.
+export function rotateChord(pitches,direction){
+ if(pitches.length<2)throw Error('Select a chord to invert.');
+ const notes=structuredClone(pitches).sort((a,b)=>midi(a)-midi(b)),note=direction>0?notes.shift():notes.pop();note.step+=direction>0?7:-7;
+ if(midi(note)<21||midi(note)>108)throw Error('That inversion is outside the 88-key piano range.');
+ notes.push(note);return notes.filter((n,i,a)=>a.findIndex(p=>midi(p)===midi(n))===i).sort((a,b)=>midi(a)-midi(b));
+}

@@ -22,10 +22,12 @@ export function organiseWorkspace(document,icon){
  more.innerHTML=`<summary class="icon-button" aria-label="Stave options" title="Stave options">${icon('more')}</summary><div class="tool-panel"><div id="stave-score-options"></div><div id="phrase-options-content"></div></div>`;
  const quick=document.createElement('div');quick.className='stave-quick-tools';quick.setAttribute('role','group');quick.setAttribute('aria-label','Stave display');
  quick.innerHTML=`<button type="button" id="lyrics-toggle" data-expanded class="icon-button" data-icon="lyrics" aria-label="Lyrics" title="Lyrics" aria-pressed="false">${icon('lyrics')}</button><button type="button" id="beat-guides-toggle" data-expanded class="icon-button" data-icon="beats" aria-label="Beat guides" title="Beat guides" aria-pressed="true">${icon('beats')}</button>`;
- quick.append(q('#spacing-menu'),more);toolbar.append(quick);
+ const repeat=document.createElement('button');repeat.id='repeat-selection';repeat.className='icon-button';repeat.setAttribute('data-expanded','');repeat.setAttribute('aria-label','Repeat selected bars');repeat.title='Repeat selected bars';repeat.innerHTML=icon('repeat');
+ quick.append(q('#spacing-menu'),repeat,more);toolbar.append(quick);
  const settings=q('#settings-panel');settings.hidden=false;q('#stave-menu>.tool-panel').prepend(settings);
  const remove=document.createElement('button');remove.id='delete-phrase';remove.textContent='Delete phrase';q('#stave-menu>.tool-panel').append(remove);
- for(const id of ['staff-menu','repeat-menu']){
+ const oldRepeat=q('#repeat-menu');q('#stave-menu>.tool-panel').append(q('#copy-bar-next'));oldRepeat.hidden=true;document.body.append(oldRepeat);
+ for(const id of ['staff-menu']){
   const source=q('#'+id),group=document.createElement('section');group.id=id;group.className='stave-control-group';
   if(source.hasAttribute('data-expanded'))group.setAttribute('data-expanded','');
   group.append(...source.querySelector('.tool-panel').children);source.remove();q('#stave-score-options').append(group);

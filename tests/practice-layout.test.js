@@ -16,10 +16,10 @@ test('legacy phrases become independent boxes, and moving or resizing one never 
 });
 
 test('small practice boxes continue on later sheets without shrinking or losing music',()=>{
- const s=freshSong(),p=s.phrases[0];p.bars=8;for(let i=0;i<32;i++)add(p,s,i,1,60+i%5);
+ const s=freshSong(),p=s.phrases[0];p.bars=16;for(let i=0;i<64;i++)add(p,s,i,1,60+i%5);
  const box=ensurePracticeLayout(s).items[0];Object.assign(box,{x:0,y:0,width:300,height:180,barsPerLine:4,spacing:.7,musicSize:1.4});
  const pieces=pageLayout(s).flatMap(page=>page.pieces),rows=pieces.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(r=>r.bars.map(b=>b.bar)));
- assert.deepEqual(rows,[0,1,2,3,4,5,6,7]);assert.ok(pieces.length>1);
+ assert.deepEqual(rows,Array.from({length:16},(_,i)=>i));assert.ok(pieces.length>1);
  for(const piece of pieces){assert.ok(piece.notationWidth<=box.width+.001);assert.ok(piece.y+piece.height<=850.001);assert.equal(piece.scale,.72);assert.match(pagePhraseSVG(piece,s),/data-phrase=/);}validateSong(s);
 });
 
@@ -76,15 +76,15 @@ test('live previews use the same fitting as the final page without changing save
  assert.deepEqual(s,saved);
 });
 
-test('automatic practice systems fill the box, wrap naturally, and ignore legacy size and bar-count overrides',async()=>{
+test('automatic practice systems fit their music, wrap naturally, and ignore legacy size and bar-count overrides',async()=>{
  const {practicePiece,pageGeometry}=await import('../dist/page-layout.js');
  const s=freshSong(),p=s.phrases[0];p.bars=12;for(let i=0;i<48;i++)add(p,s,i);
  const box=ensurePracticeLayout(s).items[0];Object.assign(box,{width:600,height:800,spacing:1});
  const a=practicePiece(box,s),g=pageGeometry(a.phrase,s),before=structuredClone(p);
  assert.ok(g.rows.length>1);assert.deepEqual(g.rows.flatMap(r=>r.bars.map(b=>b.bar)),Array.from({length:12},(_,i)=>i));
- for(const row of g.rows)assert.ok(Math.abs(row.width*a.scale-box.width)<.001);
+ for(const row of g.rows)assert.ok(row.width*a.scale<=box.width+.001);assert.ok(a.box.width<=box.width);
  const b=practicePiece({...box,musicSize:.3,barsPerLine:1},s);assert.equal(a.scale,b.scale);assert.deepEqual(a.spec.geometry,b.spec.geometry);
- const compact=practicePiece({...box,spacing:.45},s);assert.ok(compact.rowEnd<a.rowEnd);assert.deepEqual(p,before);
+ const compact=practicePiece({...box,spacing:.45},s);assert.ok(compact.spec.geometry.rows.length<a.spec.geometry.rows.length);assert.deepEqual(p,before);
  const narrow=practicePiece({...box,width:300},s);assert.ok(narrow.spec.geometry.rows[0].bars.length<g.rows[0].bars.length);
 });
 
@@ -93,9 +93,9 @@ test('Tidy packs phrase boxes onto consecutive sheets and preserves every text o
  const s=freshSong(),p=s.phrases[0];add(p,s,0);const a=ensurePracticeLayout(s).items[0];Object.assign(a,{width:430,height:400,x:100,y:300,page:2,spacing:.7});s.practiceLayout.pages=5;
  const b=addPracticePhrase(s,s,p);Object.assign(b,{height:400,page:3,y:20});const c=addPracticePhrase(s,s,p);Object.assign(c,{height:200,page:4,y:200});
  const overlay=addPracticeText(s,2);overlay.text='Over the phrase';const text=structuredClone(overlay),music=structuredClone(s.phrases),original=structuredClone(s);
- tidyPracticePhrases(s);const boxes=s.practiceLayout.items.filter(i=>i.type==='phrase');assert.deepEqual(boxes.map(i=>[i.page,i.y]),[[0,0],[0,418],[1,0]]);
+ tidyPracticePhrases(s);const boxes=s.practiceLayout.items.filter(i=>i.type==='phrase');assert.ok(boxes.every(i=>i.page===0));assert.equal(boxes[0].y,0);assert.equal(boxes[1].y,boxes[0].height+18);assert.equal(boxes[2].y,boxes[1].y+boxes[1].height+18);
  assert.deepEqual(s.practiceLayout.items.find(i=>i.id===text.id),text);assert.deepEqual(s.phrases,music);assert.equal(s.practiceLayout.pages,3);
- assert.equal(boxes[0].width,430);assert.equal(boxes[0].height,400);assert.equal(boxes[0].spacing,.7);validateSong(s);
+ assert.equal(boxes[0].wrapWidth,430);assert.ok(boxes[0].width<430);assert.ok(boxes[0].height<400);assert.equal(boxes[0].spacing,.7);validateSong(s);
  const {layoutSnapshot,restoreLayout}=await import('../dist/edit-history.js');const snapshot=layoutSnapshot(original);restoreLayout(s,snapshot);assert.deepEqual(s.practiceLayout,original.practiceLayout);
 });
 

@@ -30,3 +30,13 @@ export function prepareStarterDraft(db){
  // Its generated page box will be recalculated for the shorter starter.
  delete draft.practiceLayout;return next;
 }
+
+export function deleteNotebookSong(db,id){
+ if(!db.songs[id])throw Error('This song is no longer saved.');
+ db.deletedSong={id,entry:structuredClone(db.songs[id])};delete db.songs[id];
+ if(db.active===id){db.active=null;db.draft=null;}
+}
+export function restoreNotebookSong(db){
+ const deleted=db.deletedSong;if(!deleted)return null;
+ const id=db.songs[deleted.id]?uid():deleted.id;db.songs[id]=deleted.entry;delete db.deletedSong;return id;
+}

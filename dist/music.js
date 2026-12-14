@@ -85,8 +85,13 @@ export function geometry(p,s,options={}){
   const maxWidth=Math.max(options.practiceSpacing?160:280,options.maxWidth||p.width||700),left=Math.max(71+Math.abs(KEYS[s.key]||0)*8,...(p.clef==='grand'?['treble','bass']:[p.clef]).map(c=>notationLead(c,s.key,s.time)));
   const {width:barWidth,labelWidth}=phraseSpacing(p,s,maxWidth,left,options);
   const staves=p.clef==='grand'?2:1,rows=[];let row={index:0,bars:[],width:left+12};
-  for(let b=0;b<p.bars;b++){let metric=options.practiceSpacing?practiceBarMetrics(p,s,b,maxWidth-left-12):barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
+  const ranges=options.barRanges?.length?options.barRanges:[{from:0,to:p.bars-1}];
+  for(const range of ranges){if(row.bars.length){rows.push(row);row={index:rows.length,bars:[],width:left+12};}row.align=range.align;row.caption=range.label;
+  for(let b=range.from;b<=range.to;b++){let metric=options.practiceSpacing?practiceBarMetrics(p,s,b,maxWidth-left-12):barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12,align:range.align};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
+  }
   if(row.bars.length)rows.push(row);
+  const contentWidth=Math.max(...rows.map(r=>r.width),200);
+  for(const r of rows)if(r.align==='right'){const offset=contentWidth-r.width;r.startX=offset;for(const b of r.bars)b.x+=offset;r.width=contentWidth;}
   // Practice systems use the box width; their bar count still follows the
   // space needed by the music rather than a fixed bars-per-line setting.
   if(options.fillWidth)for(const r of rows){
@@ -132,9 +137,10 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
   try{p=withVisibleGaps(p,s);}catch{}
   const g=geometry(p,s,options),ctx=new ScoreContext(),drawn=new Map(),eventRows=new Map(),allBeams=[],allTuplets=[];
   for(const row of g.rows){
+    if(row.caption)ctx.out.push(`<text x="${15+(row.startX||0)}" y="${row.y+14}" font-family="Arial" font-size="13" fill="#56645b">${esc(row.caption)}</text>`);
     const staves=[];
     for(let staff=0;staff<g.staves;staff++){
-      const y=row.staffTops[staff],clef=p.clef==='grand'?(staff?'bass':'treble'):p.clef,stave=staveAt(15,y,row.width-27,clef,s.key,s.time,row.index===0);staves.push(stave);
+      const y=row.staffTops[staff],clef=p.clef==='grand'?(staff?'bass':'treble'):p.clef,stave=staveAt(15+(row.startX||0),y,row.width-27-(row.startX||0),clef,s.key,s.time,row.index===0);staves.push(stave);
       stave.setEndBarType(row.bars.at(-1).bar===p.bars-1&&p.repeat?.end!==p.bars-1?VF.Barline.type.END:VF.Barline.type.SINGLE);stave.setContext(ctx).draw();
       if(options.editSignatures)for(const modifier of stave.getModifiers()){
         const category=modifier.getCategory(),kind=category==='KeySignature'?'key':category==='TimeSignature'?'time':null;if(!kind)continue;
@@ -148,7 +154,7 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
         for(const e of p.events.filter(e=>e.staff===staff&&e.bar===bar.bar).sort((a,b)=>a.beat-b.beat)){
           const info=e.measureRest?{base:4,dotted:false,triplet:false}:durationInfo(e),note=engravedNote(e,clef,info),preview=e.id.startsWith('piano-preview');
           note.sorted.forEach((pitch,i)=>{const expected=accidentalState[pitch.step]??km[mod(pitch.step,7)];if(pitch.alter!==expected){note.addModifier(new VF.Accidental(['bb','b','n','#','##'][pitch.alter+2]),i);if(!preview)accidentalState[pitch.step]=pitch.alter;}});
-          placeNote(note,stave,positionAt(g,p,s,e.bar,e.beat,staff).x,ctx);drawn.set(e.id,note);eventRows.set(e.id,row);entries.push({e,note,info,preview});
+          placeNote(note,stave,positionAt({...g,rows:[row]},p,s,e.bar,e.beat,staff).x,ctx);drawn.set(e.id,note);eventRows.set(e.id,row);entries.push({e,note,info,preview});
         }
       }
       // Only complete musical groups receive a bracket, including rest-led
@@ -158,7 +164,7 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
       }
       let beam=[];const flushBeam=()=>{if(beam.length>1)allBeams.push(new VF.Beam(beam.map(i=>i.note),true));beam=[];};
       for(const item of entries.filter(i=>!i.preview)){const prev=beam.at(-1),at=item.e.bar*beats(s)+item.e.beat;if(item.info.base>.5||!item.e.pitches.length||item.e.implicitGap){flushBeam();continue;}if(prev&&(prev.e.bar!==item.e.bar||beamGroupAt(prev.e.beat,s.time)!==beamGroupAt(item.e.beat,s.time)||!near(prev.e.bar*beats(s)+prev.e.beat+prev.e.duration,at)))flushBeam();beam.push(item);}flushBeam();
-      for(const {e,note,info}of entries){const x=positionAt(g,p,s,e.bar,e.beat,staff).x,isSelected=e.id===selected?.event||selected?.events?.includes(e.id),cl=(e.implicitGap?'implicit-gap':'note')+(e.id.startsWith('piano-preview')?' pending-note':'')+(isSelected?' selected'+(selected?.pitch!=null?' pitch-selection':''):'')+(play?.phrase===p.id&&(play?.event===e.id||play?.events?.includes(e.id))?' sounding':'');
+      for(const {e,note,info}of entries){const x=positionAt({...g,rows:[row]},p,s,e.bar,e.beat,staff).x,isSelected=e.id===selected?.event||selected?.events?.includes(e.id),cl=(e.implicitGap?'implicit-gap':'note')+(e.id.startsWith('piano-preview')?' pending-note':'')+(isSelected?' selected'+(selected?.pitch!=null?' pitch-selection':''):'')+(play?.phrase===p.id&&(play?.event===e.id||play?.events?.includes(e.id))?' sounding':'');
         if(e.implicitGap){
           const pending=p.events.some(n=>n.id.startsWith('piano-preview')&&n.staff===staff&&n.bar===e.bar&&n.beat<e.beat+e.duration&&n.beat+n.duration>e.beat);if(pending)continue;
           if(e.measureRest){const b=row.bars.find(b=>b.bar===e.bar);placeNote(note,stave,b.x+b.width/2,ctx);}
@@ -177,7 +183,7 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
       }
     }
     if(staves.length===2)new VF.StaveConnector(staves[0],staves[1]).setType(VF.StaveConnector.type.BRACE).setContext(ctx).draw();
-    for(const c of p.chords.filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt(g,p,s,c.bar,c.beat).x,lines=labelLines(c,row,g),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label${selected?.chord?.bar===c.bar&&near(selected.chord.beat,c.beat)?' chord-label-selected':''}" role="button" tabindex="0" aria-label="Edit chord name ${esc(c.text)}" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
+    for(const c of p.chords.filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt({...g,rows:[row]},p,s,c.bar,c.beat).x,lines=labelLines(c,row,g),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label${selected?.chord?.bar===c.bar&&near(selected.chord.beat,c.beat)?' chord-label-selected':''}" role="button" tabindex="0" aria-label="Edit chord name ${esc(c.text)}" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
     row.reminderLines.forEach((text,i)=>ctx.out.push(`<text x="18" y="${row.reminderY+i*16}" class="practice-reminder" font-family="Arial" font-size="12" fill="#56645b">${esc(text)}</text>`));
     for(const bar of row.bars){const text=phraseLyricsVisible(p)?barLyric(p,bar.bar):'';if(text){const width=bar.width-22,fit=lyricFit(text,width);ctx.out.push(`<text x="${bar.x+bar.width/2}" y="${row.lyricY}" text-anchor="middle" class="lyric bar-lyric" data-lyric-bar="${bar.bar}" style="font-size:${fit.fontSize}px;letter-spacing:${fit.spacing}px" ${fit.length>=width-1?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(text)}</text>`);}}
 

@@ -8,6 +8,9 @@ export function validatePracticeLayout(song,validateSong){
    if(typeof item.text!=='string'||item.text.length>4000||!number(item.fontSize,8,72)||typeof item.bold!=='boolean'||!['left','center','right'].includes(item.align))throw Error('Invalid practice text.');
   }else{
    if(!number(item.musicSize,.3,1.8)||!number(item.spacing,.25,1.4)||!Number.isInteger(item.barsPerLine)||item.barsPerLine<0||item.barsPerLine>8)throw Error('Invalid phrase box settings.');
+   if(item.wrapWidth!=null&&!number(item.wrapWidth,160,700))throw Error('Invalid wrapping width.');
+   const bars=item.source?.phrase.bars??song.phrases.find(p=>p.id===item.phraseId)?.bars;
+   if(item.ranges!=null&&(!Array.isArray(item.ranges)||!item.ranges.length||item.ranges.length>8||item.ranges.some(r=>!r||!Number.isInteger(r.from)||!Number.isInteger(r.to)||r.from<0||r.to<r.from||r.to>=bars||!['left','right'].includes(r.align)||typeof r.label!=='string'||r.label.length>40)))throw Error('Invalid practice bar excerpts.');
    if(item.source){const source=item.source;if(item.phraseId!=null||typeof source.title!=='string'||source.title.length>200)throw Error('Invalid copied phrase.');
     validateSong({format:'phrase-piano',version:1,title:source.title,composer:'',key:source.key,time:source.time,tempo:source.tempo,pages:30,phrases:[source.phrase]});
    }else if(!song.phrases.some(p=>p.id===item.phraseId))throw Error('A practice phrase is missing.');

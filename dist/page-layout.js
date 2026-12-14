@@ -1,4 +1,4 @@
-import {practiceSource} from './practice-layout.js';
+import {practiceSource,practiceMetrics} from './practice-layout.js';
 import {geometry,phraseSVG} from './music.js';
 export const PAGE_CONTENT_HEIGHT=850;
 export const PAGE_CONTENT_TOP=148;
@@ -7,15 +7,7 @@ export const CARD_HEADER_HEIGHT=35;
 // A practice box determines wrapping. Old music-size and
 // bars-per-line fields remain readable in backups, but no longer compete.
 export const PRACTICE_NOTE_SCALE=.72;
-const fitCache=new WeakMap();
-function fitPracticeNotation(p,s){
- const box=p.practiceBox,score=p.practiceScore?{...s,...p.practiceScore}:s;
- const key=JSON.stringify([p.id,p.name,box.width,box.spacing,p.clef,p.bars,p.events,p.chords,p.lyrics,p.barLyrics,p.showLyrics,p.reminder,p.repeat,score.key,score.time]);
- const cached=fitCache.get(p.events);if(cached?.key===key)return cached.spec;
- const phrase={...p,noteSpacing:box.spacing},options={maxWidth:box.width/PRACTICE_NOTE_SCALE,fillWidth:true,practiceSpacing:true};
- const g=geometry(phrase,score,options),scale=Math.min(PRACTICE_NOTE_SCALE,box.width/g.width),spec={phrase,options,scale,geometry:g};
- fitCache.set(p.events,{key,spec});return spec;
-}
+function fitPracticeNotation(p,s){return practiceMetrics(p.practiceBox,s);}
 export function pageNotation(p,s){
  if(p.practiceBox&&s)return fitPracticeNotation(p,s);
  const scale=p.pageScale??1;
@@ -26,21 +18,21 @@ export function pagePhraseSVG(piece,s){
  const spec=piece.spec||pageNotation(piece.phrase,piece.score||s);
  return phraseSVG(spec.phrase,piece.score||s,null,null,{...spec.options,rowStart:piece.rowStart,rowEnd:piece.rowEnd});
 }
-export function practicePiece(box,song,rowStart=0,capacity=box.height){
+export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-box.y){
  const source=practiceSource(box,song);if(!source)return null;
  const {phrase:p,score}=source,spec=pageNotation(p,score),g=spec.geometry,scale=spec.scale;
  const start=g.rows[rowStart];if(!start)return null;
  // A box can continue on another sheet; spacing never rescales the symbols.
  let rowEnd=rowStart+1;
  while(rowEnd<g.rows.length&&CARD_HEADER_HEIGHT+(g.rows[rowEnd].y+g.rows[rowEnd].height-start.y)*scale<=capacity+.001)rowEnd++;
- const notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y,height=Math.max(Math.min(capacity,box.height),CARD_HEADER_HEIGHT+notationHeight*scale);
- const displayBox={...box,height,y:Math.min(box.y,PAGE_CONTENT_HEIGHT-height)};
- return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:displayBox.x,y:displayBox.y,width:box.width,height,notationWidth:g.width*scale,notationHeight,scale,continuation:rowStart>0};
+ const notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y,height=CARD_HEADER_HEIGHT+notationHeight*scale;
+ const displayBox={...box,width:Math.max(160,g.width*scale),height,y:Math.min(box.y,PAGE_CONTENT_HEIGHT-height)};
+ return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:displayBox.x,y:displayBox.y,width:displayBox.width,height,notationWidth:g.width*scale,notationHeight,scale,continuation:rowStart>0};
 }
 function practicePages(song){
  const layout=song.practiceLayout,pages=Array.from({length:layout.pages},(_,logical)=>({logical,texts:layout.items.filter(i=>i.type==='text'&&i.page===logical),pieces:[]})),continuations=[];
  for(const box of layout.items.filter(i=>i.type==='phrase')){
-  const piece=practicePiece(box,song,0,Math.min(box.height,PAGE_CONTENT_HEIGHT-box.y));if(!piece)continue;
+  const piece=practicePiece(box,song,0,PAGE_CONTENT_HEIGHT-box.y);if(!piece)continue;
   pages[box.page].pieces.push(piece);if(piece.rowEnd<piece.spec.geometry.rows.length)continuations.push({box,next:piece.rowEnd});
  }
  for(const {box,next} of continuations){let start=next,page=box.page+1,part=1;const rows=practicePiece(box,song).spec.geometry.rows.length;
