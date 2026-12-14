@@ -1,3 +1,4 @@
+import {ensurePracticeLayout} from './practice-layout.js';
 import {restoreLearning,learningSong} from './learn-model.js';
 import {emptySong,demoSong,uid} from './music.js';
 export function freshSong(){const s=emptySong();s.title='';s.phrases[0].name='Phrase 1';s.phrases[0].clef='treble';s.phrases[0].bars=1;return s;}
@@ -12,4 +13,20 @@ export function recoverLearningDrafts(db,raw){
   const content=s=>JSON.stringify([s.title,s.phrases.flatMap(p=>p.events.map(e=>e.pitches))]);
   for(const name of ['melody','challenge']){const d=drafts[name];if(!d.notes.length)continue;const s=learningSong(d.notes,d.title,d.spelling),saved=d.savedId&&next.songs[d.savedId]?.song;if(saved&&content(saved)===content(s))continue;if(saved)s.title+=' · draft';next.songs[uid()]={song:s,updated:Date.now()};}
   next.unifiedVersion=1;return next;
+}
+
+// Older visits saved the original two-bar starter as a draft. Migrate only
+// that exact untouched template, once per notebook, never a saved song.
+const starterShape=value=>JSON.stringify(value,(key,v)=>key==='id'?undefined:v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+export function prepareStarterDraft(db){
+ if(db.starterBarsVersion===1)return db;
+ const next=structuredClone(db);next.starterBarsVersion=1;
+ const draft=next.draft;if(!draft||draft.phrases?.length!==1)return next;
+ const expected=freshSong();expected.phrases[0].id=draft.phrases[0].id;expected.phrases[0].bars=2;
+ const {practiceLayout,...music}=draft;
+ if(starterShape(music)!==starterShape(expected))return next;
+ if(practiceLayout){ensurePracticeLayout(expected);if(starterShape(practiceLayout)!==starterShape(expected.practiceLayout))return next;}
+ draft.phrases[0].bars=1;
+ // Its generated page box will be recalculated for the shorter starter.
+ delete draft.practiceLayout;return next;
 }

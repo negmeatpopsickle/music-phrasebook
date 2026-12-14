@@ -25,7 +25,7 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 ## Use the notebook
 
 - The single-line piano toolbar puts chord controls on the left, note lengths in the middle and playback/editing on the right. It scrolls sideways on narrow screens.
-- New songs start with one treble-clef bar. Choose a note length, tap piano keys and press Add. Select a chord to edit it, or double-tap a notehead to edit one note.
+- New songs start with one treble-clef bar. Older untouched starter drafts are updated once to the same single-bar start, while saved songs and edited drafts keep their bars. Choose a note length, tap piano keys and press Add. Select a chord to edit it, or double-tap a notehead to edit one note.
 - Build a chord offers root, chord type, voicing, inversions and optional colour tones. Previous and Next compare suggestions; the keyboard stays in place. Notes use the clef needing fewer ledger lines, with no prescribed fingering.
 - Drag the rectangle on the 88-key overview to move along the keyboard. Blue-green marks Middle C. There is one keyboard navigator.
 - Tap the key or time signature on the stave to edit the song’s settings. Changing time safely rebars existing music; changing key changes the notation without transposing the pitches. Song settings are shown directly at the top of the stave menu, including transposition. The same menu can delete a phrase.

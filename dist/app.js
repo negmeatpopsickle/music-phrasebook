@@ -31,7 +31,7 @@ import {durationInfo,KEYS,uid,midi,spell,pitchName,beats,makePhrase,recognise,tr
 import {audition,stop,playback} from './audio.js';
 import {download,exportPDF,safeName,cardHeight} from './pdf.js';
 import {pageLayout,pagePhraseSVG,practicePiece} from './page-layout.js';
-import {freshSong,hasContent,prepareNotebook,recoverLearningDrafts} from './notebook.js';
+import {freshSong,hasContent,prepareNotebook,prepareStarterDraft,recoverLearningDrafts} from './notebook.js';
 const WRITTEN={written:true};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const STORAGE='music-phrasebook-users-v1',LEGACY_STORAGE='phrase-piano-v1';let storageOK=true,savedNotebook=null,startupStorageError=false;
@@ -40,7 +40,7 @@ let profileStore;try{profileStore=prepareProfiles(savedNotebook);}catch{startupS
 let db=activeProfile(profileStore).notebook;
 for(const [id,entry]of Object.entries(db.songs)){try{validateSong(entry.song);}catch{delete db.songs[id];}}
 db.voicings=Array.isArray(db.voicings)?db.voicings.filter(validVoicing):[];
-db=prepareNotebook(db);try{db=recoverLearningDrafts(db,localStorage.getItem('piano-phrase-learning-v1'));}catch{}
+db=prepareStarterDraft(prepareNotebook(db));try{db=recoverLearningDrafts(db,localStorage.getItem('piano-phrase-learning-v1'));}catch{}
 activeProfile(profileStore).notebook=db;
 
 let songId=db.active&&db.songs[db.active]?db.active:uid();let song=db.songs[songId]?.song||db.draft||freshSong();let selected={phrase:song.phrases[0]?.id,event:null},cursor={bar:0,beat:0,staff:0},duration=1,entryDuration=1,pianoNotes=[],entryDetails={chord:"",lyric:""},undo=[],redo=[],layoutUndo=[],layoutRedo=[],zoom=.85,loop=false,isPlaying=false,playing=null,toastTimer,saveTimer,activePage=0;
@@ -387,7 +387,7 @@ function loadLocalUser(id){
  openActiveNotebook();
 }
 function openActiveNotebook(){
- db=activeProfile(profileStore).notebook;
+ db=prepareStarterDraft(activeProfile(profileStore).notebook);activeProfile(profileStore).notebook=db;
  stopPlayback();musicClipboard=null;selectedPractice=null;textLayoutEdit=null;manualPageZoom=null;lastPhraseTap=null;lyricEditTarget=null;spacingEdit=false;clearPianoDraft();moreOpen=builderOpen=false;
  songId=db.active&&db.songs[db.active]?db.active:uid();song=structuredClone(db.songs[songId]?.song||db.draft||freshSong());selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;
  selectionSound=db.preferences?.selectionSound!==false;preferredPianoShare=db.preferences?.pianoShare??.4;resetPiano();setView('create');renderDetails();renderList();renderHistory();renderEditor();fitPage();save();renderProfiles();$('#users-dialog').close();
