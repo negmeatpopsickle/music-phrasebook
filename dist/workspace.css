@@ -229,8 +229,8 @@
  body:not(.arrange-view) #editor .editor-stave-wrap{min-height:0}
  body:not(.arrange-view) #editor .piano-section{height:var(--piano-panel-height,40vh);min-height:0;grid-template-rows:auto auto minmax(0,1fr);align-content:start}
  .score-canvas{position:relative}
- body:not(.arrange-view) #editor .score-add-bar{position:absolute;width:40px;height:40px;min-height:40px;padding:9px;border:0;background:transparent;color:var(--green)}
- body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor .score-add-bar{width:44px;height:44px;min-height:44px;padding:10px}
+ body:not(.arrange-view) #editor :is(.score-add-bar,.score-remove-bar){position:absolute;width:40px;height:40px;min-height:40px;padding:9px;border:0;background:transparent;color:var(--green)}
+ body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor :is(.score-add-bar,.score-remove-bar){width:44px;height:44px;min-height:44px;padding:10px}
  body:not(.arrange-view) #editor .history{margin-left:auto}
  .stave-menu{position:relative;flex:none;z-index:85}
  .stave-menu>.tool-panel{right:0;left:auto;top:calc(100% + 6px);bottom:auto;width:330px;max-width:calc(100vw - 22px);max-height:calc(100dvh - 195px);overflow:auto;padding:16px}
@@ -275,7 +275,7 @@
  .app-header nav{margin-left:0}
  body:not(.arrange-view) #editor .history{margin-left:auto}
 }
-@media print{.song-line,.corner-help,.stave-menu,.score-add-bar{display:none!important}}
+@media print{.song-line,.corner-help,.stave-menu,:is(.score-add-bar,.score-remove-bar){display:none!important}}
 @media screen{html{scrollbar-gutter:stable}}
 @media screen{.editor-stave .empty-bar-target .auto-rest-hit{fill:#dcece4;fill-opacity:.6}}
 
@@ -304,8 +304,8 @@
  .piano-overview{height:20px;width:100%;display:flex;align-items:center;user-select:none;touch-action:none;cursor:ew-resize}
  .piano-overview>svg{height:12px;width:100%;display:block;overflow:visible}
  .piano-viewport{pointer-events:none}
- body:not(.arrange-view) #editor .score-add-bar,body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor .score-add-bar{width:32px;height:32px;min-height:32px;padding:8px;border-radius:4px}
- body:not(.arrange-view) #editor .score-add-bar svg{width:16px;height:16px}
+ body:not(.arrange-view) #editor :is(.score-add-bar,.score-remove-bar),body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor :is(.score-add-bar,.score-remove-bar){width:32px;height:32px;min-height:32px;padding:8px;border-radius:4px}
+ body:not(.arrange-view) #editor :is(.score-add-bar,.score-remove-bar) svg{width:16px;height:16px}
  .cursor-handle{cursor:ew-resize;touch-action:none;pointer-events:all}
  .cursor-handle:focus-visible rect{stroke:var(--green);stroke-width:1}
  .practice-range{fill:#4a927a10;stroke:#398b7660;stroke-width:1;pointer-events:none}

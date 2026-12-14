@@ -13,3 +13,13 @@ export function removeEmptiedBars(phrase,indices){
 export function canDeleteBlankBar(phrase,bar){
  return !!phrase&&Number.isInteger(bar)&&phrase.bars>1&&bar>=0&&bar<phrase.bars&&!phrase.events.some(e=>e.bar===bar)&&!phrase.chords.some(c=>c.bar===bar)&&!barLyric(phrase,bar).trim();
 }
+
+// Bar controls keep the insertion point at an actual beat in the visible clef.
+export function appendBar(phrase,staff=0){
+ if(phrase.bars>=32)throw Error('This phrase has reached 32 bars.');
+ const bar=phrase.bars++;return {bar,beat:0,staff:phrase.clef==='grand'&&staff===1?1:0};
+}
+export function deleteBarAt(phrase,bar,staff=0){
+ if(!Number.isInteger(bar)||!removeBar(phrase,bar))return null;
+ return {bar:Math.min(bar,phrase.bars-1),beat:0,staff:phrase.clef==='grand'&&staff===1?1:0};
+}
