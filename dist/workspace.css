@@ -771,3 +771,14 @@
  #layout-inspector #layout-selection-name{flex-basis:74px;width:74px;font-size:12px}
  #layout-inspector #layout-size{width:110px}
 }
+
+@media screen{
+ body:not(.arrange-view) #editor .explorer-panel.compact-explorer{grid-template-rows:24px 62px 62px 42px 22px 40px 44px}
+ body:not(.arrange-view) #editor .explorer-panel.simple-explorer{grid-template-rows:24px 62px 44px 32px 42px 40px 44px}
+ .explorer-panel .explorer-drag-handle{display:flex;align-items:center;justify-content:space-between;width:100%;height:24px;min-height:24px;margin:0;padding:0 2px;border:0;border-radius:4px;background:transparent;color:var(--muted);font:13px/20px UI,system-ui,sans-serif;cursor:grab;touch-action:none;user-select:none}
+ .explorer-panel .explorer-drag-handle:active{cursor:grabbing;background:var(--soft)}
+ .explorer-panel .explorer-drag-handle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+ .explorer-grip{font-size:17px;letter-spacing:1px;color:#719186}
+ .beat-guides,.beat-guides *{pointer-events:none}
+}
+@media print{.beat-guides{display:none!important}}

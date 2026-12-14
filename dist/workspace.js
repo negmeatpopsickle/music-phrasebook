@@ -19,7 +19,7 @@ export function organiseWorkspace(document,icon){
  toolbar.prepend(q('.phrase-tabs'));
  q('.bar-tools').hidden=true;
  const more=document.createElement('details');more.id='stave-menu';more.className='tool-popover stave-menu';
- more.innerHTML=`<summary class="icon-button" aria-label="Stave options" title="Stave options">${icon('more')}</summary><div class="tool-panel"><strong>Stave options</strong><label class="lyrics-switch">Lyrics<input type="checkbox" id="lyrics-toggle" role="switch"></label><div id="stave-score-options"></div><div id="phrase-options-content"></div></div>`;
+ more.innerHTML=`<summary class="icon-button" aria-label="Stave options" title="Stave options">${icon('more')}</summary><div class="tool-panel"><strong>Stave options</strong><label class="lyrics-switch">Lyrics<input type="checkbox" id="lyrics-toggle" role="switch"></label><label class="lyrics-switch">Beat guides<input type="checkbox" id="beat-guides-toggle" role="switch"></label><div id="stave-score-options"></div><div id="phrase-options-content"></div></div>`;
  toolbar.append(more);
  const settings=q('#settings-panel');settings.hidden=false;q('#stave-menu>.tool-panel').prepend(settings);
  const remove=document.createElement('button');remove.id='delete-phrase';remove.textContent='Delete phrase';q('#stave-menu>.tool-panel').append(remove);

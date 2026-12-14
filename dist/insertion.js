@@ -6,7 +6,7 @@ import {positionAt,staffAtPoint} from './music.js';
 // Never quantize a click using the currently selected note's duration.
 export function insertionStops(p,s,bar,staff=0){
   const m=measureTicks(s),events=withVisibleGaps(p,s).events.filter(e=>e.staff===staff&&e.bar===bar&&!e.id.startsWith('piano-preview'));
-  return [...new Set([0,...events.flatMap(e=>e.implicitGap?[ticks(e.beat),ticks(e.beat)+eventTicks(e),...Array.from({length:Math.floor((ticks(e.beat)+eventTicks(e))/TICKS)+1},(_,i)=>i*TICKS).filter(t=>t>ticks(e.beat)&&t<ticks(e.beat)+eventTicks(e))]:[ticks(e.beat),ticks(e.beat)+eventTicks(e)])])].filter(t=>t<=m).sort((a,b)=>a-b);
+  return [...new Set([0,...events.flatMap(e=>e.implicitGap?[ticks(e.beat),ticks(e.beat)+eventTicks(e),...[...Array.from({length:Math.floor((ticks(e.beat)+eventTicks(e))/TICKS)+1},(_,i)=>i*TICKS),...Array.from({length:s.time[0]+1},(_,i)=>ticks(i*4/s.time[1]))].filter(t=>t>ticks(e.beat)&&t<ticks(e.beat)+eventTicks(e))]:[ticks(e.beat),ticks(e.beat)+eventTicks(e)])])].filter(t=>t<=m).sort((a,b)=>a-b);
 }
 export function snapInsertion(p,s,requested){
   const m=measureTicks(s),absolute=Math.max(0,requested.bar*m+ticks(requested.beat)),bar=Math.floor(absolute/m),within=absolute%m;
@@ -25,7 +25,7 @@ export function insertionPosition(g,p,s,cursor){
     const previous=lane.findLast(e=>ticks(e.beat)<t),next=lane.find(e=>ticks(e.beat)>=t);
     const left=previous?positionAt(g,p,s,at.bar,previous.beat,at.staff).x:pos.bar.x;
     const right=next?positionAt(g,p,s,at.bar,next.beat,at.staff).x:pos.bar.x+pos.bar.width-5;
-    return t===0?pos.bar.x+7:Math.max(pos.bar.x+7,Math.min(pos.bar.x+pos.bar.width-8,(left+right)/2));
+    return t===0?pos.bar.x+7:t===measureTicks(s)?pos.bar.x+pos.bar.width-8:Math.max(pos.bar.x+7,Math.min(pos.bar.x+pos.bar.width-8,(left+right)/2));
   };
   const gap=lane.find(e=>e.implicitGap&&ticks(e.beat)<beat&&ticks(e.beat)+eventTicks(e)>beat);
   const x=gap?boundaryX(ticks(gap.beat))+(boundaryX(ticks(gap.beat)+eventTicks(gap))-boundaryX(ticks(gap.beat)))*(beat-ticks(gap.beat))/eventTicks(gap):boundaryX(beat);
