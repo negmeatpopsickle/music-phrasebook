@@ -685,7 +685,7 @@
  body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;align-self:center;gap:3px;width:auto;min-width:max-content;margin:0;padding:0}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-actions>.icon-button,body[data-controls]:not(.arrange-view) #editor #selection-sound{width:34px;height:36px;min-height:36px;padding:7px;flex-shrink:0}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-actions .add-piano{height:36px;min-height:36px;min-width:68px;width:auto;padding:5px 8px;font-size:14px}
- body[data-controls]:not(.arrange-view) #editor #hear-piano,body[data-controls]:not(.arrange-view) #editor #copy-notes{display:inline-flex!important;align-items:center;justify-content:center}
+ body[data-controls]:not(.arrange-view) #editor #hear-piano,body[data-controls=expanded]:not(.arrange-view) #editor #copy-notes{display:inline-flex!important;align-items:center;justify-content:center}
  body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar .icon-button svg{width:20px;height:20px}
  body[data-controls]:not(.arrange-view) #editor .piano-hidden-controls,body[data-controls]:not(.arrange-view) #editor .piano-header{display:none!important}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-hints{grid-column:1/-1;grid-row:2;min-height:0}

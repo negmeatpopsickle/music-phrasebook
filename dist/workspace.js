@@ -21,7 +21,7 @@ export function organiseWorkspace(document,icon){
  const more=document.createElement('details');more.id='stave-menu';more.className='tool-popover stave-menu';
  more.innerHTML=`<summary class="icon-button" aria-label="Stave options" title="Stave options">${icon('more')}</summary><div class="tool-panel"><div id="stave-score-options"></div><div id="phrase-options-content"></div></div>`;
  const quick=document.createElement('div');quick.className='stave-quick-tools';quick.setAttribute('role','group');quick.setAttribute('aria-label','Stave display');
- quick.innerHTML=`<button type="button" id="lyrics-toggle" class="icon-button" data-icon="lyrics" aria-label="Lyrics" title="Lyrics" aria-pressed="false">${icon('lyrics')}</button><button type="button" id="beat-guides-toggle" class="icon-button" data-icon="beats" aria-label="Beat guides" title="Beat guides" aria-pressed="true">${icon('beats')}</button>`;
+ quick.innerHTML=`<button type="button" id="lyrics-toggle" data-expanded class="icon-button" data-icon="lyrics" aria-label="Lyrics" title="Lyrics" aria-pressed="false">${icon('lyrics')}</button><button type="button" id="beat-guides-toggle" data-expanded class="icon-button" data-icon="beats" aria-label="Beat guides" title="Beat guides" aria-pressed="true">${icon('beats')}</button>`;
  quick.append(q('#spacing-menu'),more);toolbar.append(quick);
  const settings=q('#settings-panel');settings.hidden=false;q('#stave-menu>.tool-panel').prepend(settings);
  const remove=document.createElement('button');remove.id='delete-phrase';remove.textContent='Delete phrase';q('#stave-menu>.tool-panel').append(remove);
