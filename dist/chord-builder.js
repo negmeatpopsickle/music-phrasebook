@@ -1,6 +1,11 @@
 import {chordPitches,invertChord,midi,LETTERS,NAT,mod,spell} from './music.js';
 import {keyboardPitch,keyboardLabel} from './editor-view.js';
 export const CHORD_CHOICES=[['','Major'],['m','Minor'],['7','Dominant 7'],['maj7','Major 7'],['m7','Minor 7'],['m7♭5','Half-diminished 7'],['dim7','Diminished 7'],['9','Dominant 9'],['maj9','Major 9'],['m9','Minor 9'],['13','Dominant 13'],['6','Major 6'],['m6','Minor 6'],['sus2','Suspended 2'],['sus4','Suspended 4'],['dim','Diminished'],['aug','Augmented']];
+export function chordChoices(mode='expanded'){return mode==='compact'?CHORD_CHOICES.slice(0,2):CHORD_CHOICES;}
+export function builderQuality(quality,mode='expanded'){
+ if(mode!=='compact')return quality;
+ return /^(m(?!aj)|dim)/.test(quality)?'m':'';
+}
 const ordinal=n=>n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
 export function defaultBuilderState(key='C'){
   const root=mod(NAT[LETTERS.indexOf(key[0])]+(key.includes('#')?1:key.includes('b')?-1:0),12);

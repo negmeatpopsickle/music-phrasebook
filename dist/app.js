@@ -19,7 +19,7 @@ import {editorScoreFit,editorScrollTarget} from './editor-layout.js';
 import {watchEditorWidth,reflowLyricInputs} from './editor-viewport.js';
 import {barLyric,setBarLyric,lyricFit,lyricBoxes,phraseLyricsVisible} from './bar-lyrics.js';
 import {copyBarAfter,setRepeat} from './repeats.js';
-import {CHORD_CHOICES,defaultBuilderState,builderRoot} from './chord-builder.js';
+import {chordChoices,builderQuality,defaultBuilderState,builderRoot} from './chord-builder.js';
 import {colourChoices,explorerSettings,makeExplorer,explorerDraft,cycleExplorer,editExplorer,toggleExplorerColour,applyExploredChord,filterExplorer,colourPresent,autoPlaceExplorerDraft} from './chord-explorer.js';
 import {snapInsertion,insertionPosition,insertionAtPoint,insertionLabel,adjacentInsertion,insertRest} from './insertion.js';
 import {chordPitchAt,selectionBox,notesInBox,deleteMusicEvents,copyMusic,pasteMusic,clipboardText,parseMusicClipboard} from './editing.js';
@@ -248,7 +248,7 @@ function startExplorer(){
  const target=builderEditTarget(),original={selected:structuredClone(selected),cursor:{...cursor},duration,entryDuration,pianoNotes:structuredClone(pianoNotes),entryDetails:structuredClone(entryDetails)};
  const notes=target?.pitches||pianoNotes,label=target?phrase().chords.find(c=>c.bar===target.bar&&near(c.beat,target.beat))?.text||recognise(notes,song.key)?.split(' · ')[0]||'':entryDetails.chord;
  if(notes.length)Object.assign(builderState,explorerSettings(label,notes,song.key));
- if(controlsMode==='compact')builderState.family=['full','two-hand'].includes(builderState.family)?builderState.family:'full';
+ if(controlsMode==='compact'){builderState.family=['full','two-hand'].includes(builderState.family)?builderState.family:'full';builderState.quality=builderQuality(builderState.quality,controlsMode);}
  const session=makeExplorer(builderState,song.key,notes.length?{notes,label,hands:target?undefined:entryDetails.hands}:null);
  explorerSession={...session,target:target?.id||null,targets:target?.ids||[],phrase:phrase().id,original};
  clearSelection();if(target){cursor={bar:target.bar,beat:target.beat,staff:target.staff};duration=target.duration;}
@@ -261,10 +261,10 @@ function loadExplorerDraft(sound=true){
  if($('.explorer-panel')?.matches(':popover-open'))refreshExplorerView();else renderEditor();if(sound&&selectionSound&&pianoNotes.length){if(isPlaying)stopPlayback();audition(pianoNotes,{replace:true}).catch(()=>toast('Tap Hear to start audio.'));}
 }
 function syncExplorerDraft(){if(explorerSession)editExplorer(explorerSession,pianoNotes,rawPendingHands(),entryDetails.chord);}
-function rebuildExplorer(){
+function rebuildExplorer(initial=null,sound=true){
  if(!explorerSession)startExplorer();
  const {target,targets,phrase:phraseId,original,panelFrame}=explorerSession;
- explorerSession={...makeExplorer(builderState,song.key),target,targets,phrase:phraseId,original,panelFrame};builderState.family=explorerSession.state.family;builderOpen=true;loadExplorerDraft();
+ explorerSession={...makeExplorer(builderState,song.key,initial),target,targets,phrase:phraseId,original,panelFrame};builderState.family=explorerSession.state.family;builderOpen=true;loadExplorerDraft(sound);
 }
 function cancelExplorer(render=true){
  if(!explorerSession)return;const original=explorerSession.original;explorerSession=null;builderOpen=false;stopPlayback();
@@ -284,7 +284,7 @@ function chordBuilderPanel(){
  const choice=families.map(([value,name])=>`<option value="${value}" ${family===value?'selected':''} ${active&&value!=='all'&&!active.allVersions.some(v=>v.family===value)?'disabled':''}>${name}</option>`).join('');
  const voicing=simple?`<div class="builder-simple-shapes" role="group" aria-label="Chord shape"><button data-builder-family="full" aria-pressed="${family==='full'}">Full chord</button><button data-builder-family="two-hand" aria-pressed="${family==='two-hand'}">Split chord</button></div>`:`<div class="explorer-family"><label>Voicing<select id="chord-family">${choice}</select></label><label class="inversions-option"><input id="chord-inversions" type="checkbox" ${active?.state.includeInversions||builderState.includeInversions?'checked':''}>Inversions</label></div>`;
 
- return `<div class="tool-panel builder-panel explorer-panel compact-explorer ${simple?'simple-explorer':''}"><button type="button" class="explorer-drag-handle" aria-label="Move Build a chord window" title="Drag to move; arrow keys move the window"><span>Build a chord</span><span class="explorer-grip" aria-hidden="true">⋮⋮</span></button><div class="builder-grid explorer-start"><label>Root<select id="chord-root">${Array.from({length:12},(_,i)=>`<option value="${i}" ${Number(builderState.root)===i?'selected':''}>${esc(keyboardLabel(builderRoot(60+i,song.key,pianoSpelling)))}</option>`).join('')}</select></label><label>Type<select id="chord-quality">${CHORD_CHOICES.map(([q,label])=>`<option value="${q}" ${builderState.quality===q?'selected':''}>${esc(label)}</option>`).join('')}</select></label></div>${voicing}${simple?`<label class="inversions-option compact-inversions"><input id="chord-inversions" type="checkbox" ${active?.state.includeInversions||builderState.includeInversions?'checked':''}>Inversions</label>`:''}<div class="explorer-cycle"><button id="previous-voicing" type="button">Previous</button><span id="voicing-position" role="status">Octave ${draft?.octave??builderState.octave}</span><button id="next-voicing" type="button">Next</button></div>${!simple?`<p class="explorer-version" aria-live="polite">${esc(draft?draft.name+(draft.custom?' · edited':''):'')}</p>`:''}${`<div class="explorer-colours" role="group" aria-label="Optional colour tones"><span>Colour</span>${colours}</div>`}<div class="builder-actions explorer-actions"><button id="hear-built" ${pianoNotes.length?'':'disabled'}>Hear</button><button id="build-chord" class="primary" ${pianoNotes.length?'':'disabled'}>${active?.target?'Apply':'Add'}</button></div></div>`;
+ return `<div class="tool-panel builder-panel explorer-panel compact-explorer ${simple?'simple-explorer':''}"><button type="button" class="explorer-drag-handle" aria-label="Move Build a chord window" title="Drag to move; arrow keys move the window"><span>Build a chord</span><span class="explorer-grip" aria-hidden="true">⋮⋮</span></button><div class="builder-grid explorer-start"><label>Root<select id="chord-root">${Array.from({length:12},(_,i)=>`<option value="${i}" ${Number(builderState.root)===i?'selected':''}>${esc(keyboardLabel(builderRoot(60+i,song.key,pianoSpelling)))}</option>`).join('')}</select></label><label>Type<select id="chord-quality">${chordChoices(controlsMode).map(([q,label])=>`<option value="${q}" ${builderState.quality===q?'selected':''}>${esc(label)}</option>`).join('')}</select></label></div>${voicing}${simple?`<label class="inversions-option compact-inversions"><input id="chord-inversions" type="checkbox" ${active?.state.includeInversions||builderState.includeInversions?'checked':''}>Inversions</label>`:''}<div class="explorer-cycle"><button id="previous-voicing" type="button">Previous</button><span id="voicing-position" role="status">Octave ${draft?.octave??builderState.octave}</span><button id="next-voicing" type="button">Next</button></div>${!simple?`<p class="explorer-version" aria-live="polite">${esc(draft?draft.name+(draft.custom?' · edited':''):'')}</p>`:''}${`<div class="explorer-colours" role="group" aria-label="Optional colour tones"><span>Colour</span>${colours}</div>`}<div class="builder-actions explorer-actions"><button id="hear-built" ${pianoNotes.length?'':'disabled'}>Hear</button><button id="build-chord" class="primary" ${pianoNotes.length?'':'disabled'}>${active?.target?'Apply':'Add'}</button></div></div>`;
 }
 
 function pianoEditTarget(){const items=selectionItems();return items.length===1&&event()?.pitches.length?event():null;}
@@ -514,7 +514,7 @@ document.addEventListener('keydown',e=>{
  if((action==='previous'||action==='next')&&phrase()){cursor=adjacentInsertion(phrase(),song,cursor,action==='previous'?-1:1);clearSelection();clearPianoDraft();renderPages();renderEditor();return;}
  if(action.startsWith('pitch:'))shiftNotes(Number(action.split(':')[1]));
 });
-$('#controls-mode').onclick=()=>{controlsMode=controlsMode==='compact'?'expanded':'compact';applyControlMode();if(explorerSession&&controlsMode==='compact'){syncExplorerDraft();builderState.family=['full','two-hand'].includes(explorerSession.state.family)?explorerSession.state.family:'full';filterExplorer(explorerSession,builderState.family,builderState.includeInversions);loadExplorerDraft(false);}else renderEditor();};
+$('#controls-mode').onclick=()=>{controlsMode=controlsMode==='compact'?'expanded':'compact';applyControlMode();if(explorerSession&&controlsMode==='compact'){syncExplorerDraft();builderState.family=['full','two-hand'].includes(explorerSession.state.family)?explorerSession.state.family:'full';builderState.quality=builderQuality(builderState.quality,controlsMode);if(explorerSession.state.quality!==builderState.quality)rebuildExplorer({notes:structuredClone(pianoNotes),label:entryDetails.chord,hands:rawPendingHands()},false);else{filterExplorer(explorerSession,builderState.family,builderState.includeInversions);loadExplorerDraft(false);}}else renderEditor();};
 $('#shortcuts-btn').onclick=showShortcuts;cleanTouchControls();
 $('#mobile-songs').onclick=()=>{$('#file-menu').open=false;$('#notebook-tab').click();};
 $('#mobile-new').onclick=()=>{$('#file-menu').open=false;$('#new-btn').click();};

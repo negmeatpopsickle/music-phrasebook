@@ -34,3 +34,11 @@ test('metadata activates for one selected event or pending pitches and stays dis
 test('builder defaults to the tonic and matching major/minor quality of every supported key',()=>{
  for(const key of Object.keys(KEYS)){const initial=defaultBuilderState(key),built=builderChord(initial,key);const expected=key.replace(/b/g,'♭').replace(/#/g,'♯');assert.equal(built.label,expected);assert.equal(initial.inversion,0);assert.equal(initial.octave,3);assert.equal(midi(built.notes[0])%12,mod(NAT[LETTERS.indexOf(key[0])]+(key.includes('#')?1:key.includes('b')?-1:0),12));}
 });
+
+test('compact chord types are Major and Minor, with extended choices retained in Expanded',async()=>{
+ const {chordChoices,builderQuality}=await import('../dist/chord-builder.js');
+ assert.deepEqual(chordChoices('compact'),[['','Major'],['m','Minor']]);assert.deepEqual(chordChoices('expanded'),CHORD_CHOICES);
+ for(const q of ['m','m7','m9','m7♭5','dim7'])assert.equal(builderQuality(q,'compact'),'m');
+ for(const q of ['','7','maj7','9','maj9','sus4','aug'])assert.equal(builderQuality(q,'compact'),'');
+ for(const [q] of CHORD_CHOICES)assert.equal(builderQuality(q,'expanded'),q);
+});
