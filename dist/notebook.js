@@ -1,6 +1,15 @@
 import {ensurePracticeLayout} from './practice-layout.js';
 import {restoreLearning,learningSong} from './learn-model.js';
-import {emptySong,demoSong,uid} from './music.js';
+import {emptySong,demoSong,uid,validateSong} from './music.js';
+// Keep unreadable browser records intact for recovery instead of deleting them.
+export function prepareReadableNotebook(db){
+ const next=structuredClone(db);
+ for(const [id,entry]of Object.entries(next.songs)){
+  try{validateSong(entry.song);}catch(error){next.unreadableSongs??={};next.unreadableSongs[id]={entry,error:error.message};delete next.songs[id];if(next.active===id)next.active=null;}
+ }
+ if(next.draft)try{validateSong(next.draft);}catch(error){next.unreadableSongs??={};next.unreadableSongs[uid()]={entry:{song:next.draft},error:error.message};next.draft=null;}
+ return next;
+}
 export function freshSong(){const s=emptySong();s.title='';s.phrases[0].name='Phrase 1';s.phrases[0].clef='treble';s.phrases[0].bars=1;return s;}
 export function hasContent(song){return Boolean(song.title.trim()||song.composer.trim()||song.phrases.some(p=>p.events.length||p.chords.length||p.lyrics.trim()||p.barLyrics?.some(t=>t?.trim()))||song.practiceLayout?.items.some(i=>i.type==='text'?i.text.trim():i.source?.phrase.events.length||i.source?.phrase.chords.length));}
 function signature(song){return JSON.stringify({...song,pages:undefined,phrases:song.phrases.map(p=>({...p,id:undefined,x:undefined,y:undefined,width:undefined,page:undefined,events:p.events.map(e=>({...e,id:undefined}))}))});}
