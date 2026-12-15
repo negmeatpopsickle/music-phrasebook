@@ -958,27 +958,27 @@
  .simple-explorer .chord-education{bottom:154px;max-height:calc(100% - 170px)}
 }
 
-/* Song actions remain beside the title; choosing a song is available in both views. */
+/* The boxed title is the song switcher, with no second title or order control. */
 @media screen{
- body .song-line{display:grid;grid-template-columns:minmax(160px,1fr) minmax(140px,190px) auto auto;gap:8px;align-items:center;height:auto;min-height:48px}
- body .song-line .title-area{grid-column:1;grid-row:1;align-items:center;min-width:0}
- body .song-line .song-order-title{flex:none;align-self:center;width:36px;height:36px;min-height:36px;padding:7px}
- body .song-line .song-switcher{grid-column:2;grid-row:1;display:grid;gap:0;min-width:0;margin:0;font:11px/1.3 UI,system-ui,sans-serif;color:var(--muted)}
- body .song-line .song-switcher select{width:100%;min-width:0;max-width:100%;height:34px;min-height:34px;margin:0;padding:4px 24px 4px 7px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--green);font:14px/1.3 UI,system-ui,sans-serif}
- body .song-line .score-playback{grid-column:3;grid-row:1}
- body .song-line .view-switch{grid-column:4;grid-row:1}
+ body .song-line{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;height:auto;min-height:48px}
+ body .song-line .title-area{grid-column:1;grid-row:1;display:flex;align-items:center;gap:8px;min-width:0}
+ body .song-line #song-picker{flex:1;min-width:0;max-width:480px;width:100%;height:44px;min-height:44px;margin:0;padding:5px 34px 5px 12px;border:1px solid #bacabc;border-radius:7px;background:white;color:var(--green);font:24px/1.3 Display,Georgia,serif;text-overflow:ellipsis}
+ body .song-line #song-picker:focus-visible{outline:2px solid #398b76;outline-offset:2px}
+ #song-picker option,#song-picker optgroup{font:16px/1.4 UI,system-ui,sans-serif}
+ body .song-line #save-state{align-self:center}
+ body .song-line .score-playback{grid-column:2;grid-row:1}
+ body .song-line .view-switch{grid-column:3;grid-row:1}
  #file-menu .menu>a{display:flex;align-items:center;min-height:40px;padding:8px 10px;color:inherit;text-decoration:none;font:14px/1.4 UI,system-ui,sans-serif;border-radius:4px}
  #file-menu .menu>a:hover,#file-menu .menu>a:focus-visible{background:var(--soft)}
+ #song-title-dialog{width:min(460px,calc(100vw - 24px));padding:24px}
+ #song-title-dialog label{display:grid;gap:7px;font-size:14px}
+ #song-title-dialog #song-title{width:100%;height:44px;min-height:44px;font:18px/1.4 UI,system-ui,sans-serif}
 }
-@media screen and (max-width:1100px){
+@media screen and (max-width:900px){
  body .song-line{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
  body .song-line .view-switch{grid-column:2;grid-row:1}
- body .song-line .song-switcher{grid-column:1;grid-row:2;max-width:240px}
- body .song-line .score-playback{grid-column:2;grid-row:2}
+ body .song-line .score-playback{grid-column:1/-1;grid-row:2}
 }
 @media screen and (max-width:700px){
- body .song-line .song-switcher{grid-column:1/-1;grid-row:2;max-width:none;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;font-size:12px}
- body .song-line .song-switcher select{min-height:40px;height:40px;font-size:16px}
- body .song-line .score-playback{grid-column:1/-1;grid-row:3}
- body .song-line .song-order-title{width:34px;min-width:34px;height:36px;min-height:36px}
+ body .song-line #song-picker{height:40px;min-height:40px;font-size:20px;padding:5px 26px 5px 8px}
 }
