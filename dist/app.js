@@ -250,7 +250,7 @@ mountPanelDragging(document,{viewport:()=>({width:window.innerWidth,height:windo
 mountChordHelp(document);
 function chordSuggestion(notes,enabled=true){
  const name=enabled?recognise(notes,song.key).split(' · ')[0]:'';
- return name?`<button id="use-chord" type="button" data-chord="${esc(name)}" aria-label="Also makes ${esc(name)}. Use this chord name" title="Use ${esc(name)} as the chord name">Also makes: ${esc(name)}</button>`:'';
+ return name?`<button id="use-chord" type="button" data-chord="${esc(name)}" aria-label="Possible name: ${esc(name)}. Use this chord name" title="Use ${esc(name)} as the chord name">Possible name: ${esc(name)}</button>`:'';
 }
 function refreshExplorerView(){
  const draft=explorerDraft(explorerSession),panel=$('.explorer-panel');
