@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {placeSelectionSound} from '../dist/workspace.js';
+import {placeSelectionSound,placeChordSuggestion} from '../dist/workspace.js';
 const source=name=>readFileSync(new URL('../dist/'+name,import.meta.url),'utf8');
 test('successful autosaves leave no label; saving failures remain visible',()=>{
  const app=source('app.js'),index=source('index.html');
@@ -53,7 +53,7 @@ test('mobile has a shared single-row piano toolbar, no empty suggestion height a
 
 test('possible chord names are placed in a non-collapsing slot to the right of Add/Done',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js'),app=source('app.js');
- assert.match(workspace,/tools\.append\(q\('#insert-piano'\),q\('#chord-suggestion'\)\)/);
+ assert.match(workspace,/tools\.append\(q\('#insert-piano'\)\);placeChordSuggestion\(field,tools\)/);
  assert.doesNotMatch(workspace,/hints\.append\(q\('#chord-suggestion'\)/);
  assert.match(css,/\.chord-toolbar-tools \.chord-suggestion\{display:block;flex:0 0 84px;width:84px;min-width:84px;height:36px/);
  assert.match(css,/\.chord-suggestion:empty\{visibility:hidden\}/);
@@ -65,4 +65,16 @@ test('playback and selection share the same piano and overview highlight class',
  assert.match(app,/highlightedPianoKeys\(chosen,soundingPianoKeys,isPlaying\)/);
  assert.equal((app.match(/key\.classList\.toggle\('chosen',selectedKeys\.has\(n\)\)/g)||[]).length,2);
  assert.doesNotMatch(css,/\.overview-key\.sounding|\.piano-(?:white|black)\.sounding/);
+});
+
+
+test('chord suggestion moves from the detached field, and a missing node never becomes null text',()=>{
+ const suggestion={id:'chord-suggestion',textContent:''},add={id:'insert-piano'},children=[add];
+ const field={isConnected:false,querySelector:selector=>selector==='#chord-suggestion'?suggestion:null};
+ const tools={append:node=>children.push(node)};
+ placeChordSuggestion(field,tools);
+ assert.deepEqual(children,[add,suggestion]);
+ assert.equal(suggestion.textContent,'');
+ placeChordSuggestion({querySelector:()=>null},tools);
+ assert.deepEqual(children,[add,suggestion]);
 });

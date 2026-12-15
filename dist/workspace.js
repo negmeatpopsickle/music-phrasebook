@@ -41,7 +41,7 @@ export function organisePiano(document){
  const left=document.createElement('div');left.className='piano-chord-column piano-toolbar-left';
  const field=metadata.querySelector('.chord-name-field'),notes=metadata.querySelector('.piano-names');notes.classList.add('piano-inline-notes');left.append(field,tools,notes);tools.classList.add('chord-toolbar-tools');
  const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.append(q('.piano-duration'),q('#insert-rest'));
- tools.append(q('#insert-piano'),q('#chord-suggestion'));
+ tools.append(q('#insert-piano'));placeChordSuggestion(field,tools);
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.append(q('#delete-note'),q('#selection-sound'));
  const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
  const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
@@ -58,6 +58,12 @@ export function organisePiano(document){
  const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
  q('.piano-destination').remove();q('.piano-header').hidden=true;
  const gap=q('.bar-rhythm');if(gap)q('#phrase-options-content').append(gap);
+}
+// The chord field is detached while its controls are reorganised, so a
+// document-wide lookup would return null and append() would print "null".
+export function placeChordSuggestion(field,tools){
+ const suggestion=field.querySelector('#chord-suggestion');
+ if(suggestion)tools.append(suggestion);
 }
 export function placeSelectionSound(document){
  const sound=document.querySelector('#selection-sound'),parent=document.querySelector('.piano-controls');if(!sound||!parent)return;
