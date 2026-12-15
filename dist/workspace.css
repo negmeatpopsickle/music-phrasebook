@@ -512,9 +512,9 @@
  .overview-key.chosen{fill:#5e9d7e;stroke:#305d44;stroke-width:.06}
  .overview-black.chosen{fill:#355f48;stroke:#234530}
  .overview-middle-c.chosen{fill:#7faeb3;stroke:#305d44}
- .overview-key.pressed,.overview-key.sounding{fill:#df9b32;stroke:#6d5025;stroke-width:.08}
- body:not(.arrange-view) #editor #piano .piano-white.pressed,body:not(.arrange-view) #editor #piano .piano-white.sounding{box-shadow:inset 0 0 0 2px #c38a32;filter:brightness(.97)}
- body:not(.arrange-view) #editor #piano .piano-black.pressed,body:not(.arrange-view) #editor #piano .piano-black.sounding{box-shadow:inset 0 0 0 2px #e2b665}
+ .overview-key.pressed{fill:#df9b32;stroke:#6d5025;stroke-width:.08}
+ body:not(.arrange-view) #editor #piano .piano-white.pressed{box-shadow:inset 0 0 0 2px #c38a32;filter:brightness(.97)}
+ body:not(.arrange-view) #editor #piano .piano-black.pressed{box-shadow:inset 0 0 0 2px #e2b665}
 }
 
 @media screen{
@@ -1077,7 +1077,7 @@
  body[data-controls]:not(.arrange-view) #editor .piano-expanded-tools{flex:0 0 44px;position:relative;z-index:32;border-top:1px solid var(--line);background:var(--bg);padding:2px 6px}
  body[data-controls]:not(.arrange-view) #editor .expanded-chord-tools .builder-trigger{width:auto;height:36px;min-height:36px;padding:4px 8px;white-space:nowrap}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-hints{min-height:0}
- body[data-controls]:not(.arrange-view) #editor .chord-suggestion:empty{display:none;height:0;min-height:0}
+ body[data-controls]:not(.arrange-view) #editor .chord-suggestion:empty{visibility:hidden}
  body[data-controls]:not(.arrange-view) #editor .piano-section{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) 36px;gap:2px 4px;padding:4px 6px;align-content:stretch}
  body[data-controls]:not(.arrange-view) #editor .keyboard-scroll{grid-row:3;align-self:start}
  body[data-controls]:not(.arrange-view) #editor .piano-navigation{height:36px}
@@ -1105,6 +1105,29 @@
 }
 @media screen and (max-width:340px){
  /* Keep the chord field usable on the smallest phones rather than shrinking tap targets further. */
+ body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left{grid-column:1/-1;grid-row:1;width:100%}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle{grid-column:2;grid-row:2}
+ body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{grid-column:3;grid-row:2}
+}
+
+
+/* A suggestion occupies a permanent slot beside Add/Done, never a new row.
+   The same selected-key colours are used for sounding notes during playback. */
+@media screen{
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:0 1 112px;width:112px;min-width:0}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano{width:72px;min-width:72px;margin:0}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion{display:block;flex:0 0 84px;width:84px;min-width:84px;height:36px;min-height:36px;overflow:hidden;line-height:36px}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion button{width:100%;height:36px;min-height:36px;line-height:30px;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media screen and (max-width:700px){
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:1 1 0;width:auto;min-width:0}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano{width:44px;min-width:44px}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion{flex:0 0 60px;width:60px;min-width:60px;font-size:13px}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion button{font-size:13px}
+}
+@media screen and (max-width:370px){
+ /* On narrow phones the chord field retains room for a useful name. */
  body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left{grid-column:1/-1;grid-row:1;width:100%}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle{grid-column:2;grid-row:2}

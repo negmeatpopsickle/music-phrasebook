@@ -41,7 +41,7 @@ export function organisePiano(document){
  const left=document.createElement('div');left.className='piano-chord-column piano-toolbar-left';
  const field=metadata.querySelector('.chord-name-field'),notes=metadata.querySelector('.piano-names');notes.classList.add('piano-inline-notes');left.append(field,tools,notes);tools.classList.add('chord-toolbar-tools');
  const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.append(q('.piano-duration'),q('#insert-rest'));
- tools.append(q('#insert-piano'));
+ tools.append(q('#insert-piano'),q('#chord-suggestion'));
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.append(q('#delete-note'),q('#selection-sound'));
  const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
  const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
@@ -55,7 +55,7 @@ export function organisePiano(document){
  q('#piano-resize').before(advanced);
  const parked=q('.edit-end-tools');parked.className='piano-hidden-controls';parked.hidden=true;
  toolbar.replaceChildren(left,middle,actions,parked);metadata.remove();
- const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(q('#chord-suggestion'),...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
+ const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
  q('.piano-destination').remove();q('.piano-header').hidden=true;
  const gap=q('.bar-rhythm');if(gap)q('#phrase-options-content').append(gap);
 }

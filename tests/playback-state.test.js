@@ -70,3 +70,13 @@ test('cursor playback follows later repeat signs while explicit selections keep 
  assert.deepEqual([.2,4.2,8.2].map(t=>playbackFrame(plan,t).bar),[1,0,1]);
  const selected=selectedPlayback(p,s,selectedItems(p,s,[p.events[0].id],{written:true}));assert.equal(playbackPlan(s,[p],selected).length,1);
 });
+
+
+test('piano keys display exactly the sounding chord in playback and restore the editable selection afterwards',async()=>{
+ const {highlightedPianoKeys}=await import('../dist/piano-range.js');
+ const selection=[60,64,67],sounding=[62,65,69,69];
+ assert.deepEqual([...highlightedPianoKeys(selection,sounding,false)],selection);
+ assert.deepEqual([...highlightedPianoKeys(selection,sounding,true)],[62,65,69]);
+ assert.deepEqual([...highlightedPianoKeys(selection,[],true)],[]);
+ assert.deepEqual([...highlightedPianoKeys(selection,[],false)],selection);
+});
