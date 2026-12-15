@@ -1,3 +1,12 @@
+// Reveal the selected tab without scrolling the surrounding page or moving other tabs.
+export function revealPhraseTab(list,id){
+ const button=[...list.querySelectorAll('[data-select]')].find(b=>b.dataset.select===id);
+ if(!button||!list.clientWidth)return false;
+ const box=list.getBoundingClientRect(),tab=button.getBoundingClientRect(),left=box.left+list.clientLeft,right=left+list.clientWidth;
+ if(tab.left<left||tab.width>list.clientWidth)list.scrollLeft=Math.max(0,list.scrollLeft+tab.left-left);
+ else if(tab.right>right)list.scrollLeft+=tab.right-right;
+ return true;
+}
 // Pointer gestures support mouse, pen and touch without adding drag handles.
 export function mountPhraseReordering(list,{move,onStart=()=>{},now=()=>performance.now()}){
  let drag=null,frame=null,suppressClick=false,clickTimer;

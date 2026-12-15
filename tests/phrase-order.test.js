@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {movePhrase,playingSequence} from '../dist/song-structure.js';
+import {movePhrase,playingSequence,removePhrase} from '../dist/song-structure.js';
 import {freshSong} from '../dist/notebook.js';
 import {validateSong} from '../dist/music.js';
 
@@ -21,4 +21,14 @@ test('moving tabs keeps custom repetitions and omissions and retains other rows 
  movePhrase(s,'bridge',0);assert.equal(s.playOrder.some(r=>r.phrase==='bridge'),false);
  const before=structuredClone(s);for(const [id,index] of [['missing',0],['bridge',-1],['bridge',99],['bridge',0]])assert.equal(movePhrase(s,id,index),false);
  assert.deepEqual(s,before);
+});
+
+test('deleting a phrase removes its repeat occurrences and selects its nearest remaining neighbour',()=>{
+ const s=setup();s.playOrder=[{phrase:'intro',times:1},{phrase:'verse',times:2},{phrase:'bridge',times:1},{phrase:'verse',times:1},{phrase:'ending',times:1}];
+ assert.equal(removePhrase(s,'verse'),'bridge');
+ assert.deepEqual(s.phrases.map(p=>p.id),['intro','bridge','ending']);
+ assert.deepEqual(playingSequence(s).map(p=>p.id),['intro','bridge','ending']);
+ assert.equal(removePhrase(s,'ending'),'bridge');assert.equal(removePhrase(s,'bridge'),'intro');
+ assert.equal(removePhrase(s,'intro'),null);assert.deepEqual(s.phrases,[]);assert.deepEqual(s.playOrder,[]);
+ assert.doesNotThrow(()=>validateSong(JSON.parse(JSON.stringify(s))));
 });

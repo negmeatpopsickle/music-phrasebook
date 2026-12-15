@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mountPhraseReordering} from '../dist/phrase-tabs.js';
+import {mountPhraseReordering,revealPhraseTab} from '../dist/phrase-tabs.js';
 import {movePhrase} from '../dist/song-structure.js';
 
 // Exercise the gesture controller without a browser or a sound device.
@@ -42,4 +42,12 @@ test('ordinary horizontal swipes scroll in both directions without reordering or
  h.send('pointerdown',{x:80,pointerType:'touch'});h.send('pointermove',{x:180,pointerType:'touch'});
  assert.equal(h.list.scrollLeft,70);h.send('pointerup',{x:180,pointerType:'touch'});
  assert.deepEqual(h.moves,[]);assert.equal(h.started(),0);assert.deepEqual(h.song.phrases.map(p=>p.id),['a','b','c']);
+});
+
+test('revealing a new or selected phrase scrolls only its tab strip and leaves visible tabs alone',()=>{
+ const list={scrollLeft:0,clientLeft:0,clientWidth:100,getBoundingClientRect:()=>({left:10}),querySelectorAll:()=>[...Array(3)].map((_,i)=>({dataset:{select:String(i)},getBoundingClientRect:()=>({left:10+i*80-list.scrollLeft,right:90+i*80-list.scrollLeft,width:80})}))};
+ assert.equal(revealPhraseTab(list,'2'),true);assert.equal(list.scrollLeft,140);
+ assert.equal(revealPhraseTab(list,'2'),true);assert.equal(list.scrollLeft,140);
+ assert.equal(revealPhraseTab(list,'0'),true);assert.equal(list.scrollLeft,0);
+ assert.equal(revealPhraseTab(list,'missing'),false);assert.equal(list.scrollLeft,0);
 });

@@ -24,7 +24,6 @@ export function organiseWorkspace(document,icon){
  const repeat=document.createElement('button');repeat.id='repeat-selection';repeat.className='icon-button';repeat.setAttribute('data-expanded','');repeat.setAttribute('aria-label','Repeat selected bars');repeat.title='Repeat selected bars';repeat.innerHTML=icon('bar-repeat');
  quick.append(q('#spacing-menu'),repeat,more);toolbar.append(quick);
  const settings=q('#settings-panel');settings.hidden=false;q('#stave-menu>.tool-panel').prepend(settings);
- const remove=document.createElement('button');remove.id='delete-phrase';remove.textContent='Delete phrase';q('#stave-menu>.tool-panel').append(remove);
  const oldRepeat=q('#repeat-menu');q('#stave-menu>.tool-panel').append(q('#copy-bar-next'));oldRepeat.hidden=true;document.body.append(oldRepeat);
  for(const id of ['staff-menu']){
   const source=q('#'+id),group=document.createElement('section');group.id=id;group.className='stave-control-group';
