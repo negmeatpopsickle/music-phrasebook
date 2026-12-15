@@ -1017,9 +1017,9 @@
  body[data-controls] .song-line .score-playback .main-transport :is(#return-start,#loop-btn){width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;padding:7px}
 }
 
-/* Keep the phrase actions fixed while the tabs scroll independently. */
+/* Anchor the common phrase actions directly beside the rightmost stave menu. */
 @media screen{
- body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history{display:flex;flex:none;gap:2px;align-items:center}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history{display:flex;flex:none;gap:2px;align-items:center;order:2;margin:0}
  body[data-controls]:not(.arrange-view) #editor .history :is(#add-phrase,#delete-phrase){flex:none}
  body .song-line .title-area #save-state{font-size:15px}
 }
@@ -1033,7 +1033,7 @@
  body[data-controls=compact] .song-line .view-switch{display:flex!important;visibility:hidden;pointer-events:none}
  body[data-controls=compact] #editor .chord-name-input-row [data-chord-accidental]{display:inline-flex!important;visibility:hidden;pointer-events:none}
  body[data-controls]:not(.arrange-view) #editor>.editor-toolbar{flex-wrap:nowrap}
- body[data-controls]:not(.arrange-view) #editor .stave-expanded-tools{--stave-slot:44px;display:grid;grid-template-columns:repeat(4,var(--stave-slot));grid-template-rows:44px;align-items:center;gap:3px;flex:none;order:2}
+ body[data-controls]:not(.arrange-view) #editor .stave-expanded-tools{--stave-slot:44px;display:grid;grid-template-columns:repeat(4,var(--stave-slot));grid-template-rows:44px;align-items:center;gap:3px;flex:none;order:1}
  body[data-controls]:not(.arrange-view) #editor .stave-expanded-tools #spacing-menu>.tool-panel{right:0;left:auto}
  body[data-controls]:not(.arrange-view) #editor .stave-expanded-tools>button[aria-pressed=true]{background:var(--soft);border:1px solid #b5caba;color:var(--green)}
  body[data-controls]:not(.arrange-view) #editor .stave-quick-tools{order:3;flex:none;margin-left:0}
