@@ -19,3 +19,8 @@
   for = "/"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/tuner.html"
+  [headers.values]
+    Cache-Control = "no-cache"
