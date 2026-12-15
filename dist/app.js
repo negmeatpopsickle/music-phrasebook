@@ -429,9 +429,12 @@ document.addEventListener('keydown',e=>{if(e.target.closest('[data-edit-signatur
 
 let editingProfile=null,namingCurrent=false;
 function renderProfileWelcome(){
- const {greeting,users,multiple}=profileWelcome(profileStore),picker=$('#profile-picker');
+ const {greeting,users,canSwitch,initial}=profileWelcome(profileStore),picker=$('#profile-picker'),current=activeProfile(profileStore);
  $('#profile-greeting').textContent=greeting;$('#profile-greeting').title=greeting;
- $('#profile-picker-arrow').hidden=!multiple;
+ $('.profile-welcome').dataset.userSwitch=String(canSwitch);
+ $('#profile-picker-arrow').hidden=picker.hidden=!canSwitch;
+ $('#profile-initial').textContent=initial;
+ picker.setAttribute('aria-label','Switch user · '+current.name);picker.title='Switch user · '+current.name;
  const signature=JSON.stringify(users);
  if(picker.dataset.options!==signature){picker.innerHTML=users.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<optgroup label="Actions"><option value=":new">Create a user</option></optgroup>';picker.dataset.options=signature;}
  picker.value=profileStore.activeProfile;
