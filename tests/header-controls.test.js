@@ -20,7 +20,7 @@ test('printed bar repeats use a single end repeat sign, not the playback loop ar
  assert.match(icon('lyrics'),/<ellipse /);
 });
 
-test('loop and return to start are matching icon-only controls, with Play still labelled',()=>{
+test('loop and return to start are icon-only controls, with Play still labelled',()=>{
  assert.match(html,/<button id="return-start"[^>]+class="icon-button transport-icon"[^>]+><\/button>/);
  assert.match(html,/<button id="loop-btn"[^>]+class="icon-button transport-icon"[^>]+aria-pressed="false"><\/button>/);
  assert.match(html,/<button id="play-all"[^>]*>.*?<span>Play<\/span><\/button>/s);
@@ -62,4 +62,10 @@ test('common phrase actions stay immediately left of the stave menu, with expand
  assert.match(css,/\.stave-expanded-tools\{[^}]*order:1\}/);
  assert.match(css,/\.editor-toolbar \.history\{[^}]*order:2;margin:0\}/);
  assert.match(css,/\.stave-quick-tools\{order:3;flex:none;margin-left:0\}/);
+});
+
+test('Return to start is permanently filled green, while Loop fills only when active',()=>{
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(css,/#return-start,body\[data-controls\] \.song-line \.score-playback \.main-transport #loop-btn\[aria-pressed=true\]\{background:var\(--green\);color:white\}/);
+ assert.match(css,/#return-start:hover\{background:#244d43;color:white\}/);
 });

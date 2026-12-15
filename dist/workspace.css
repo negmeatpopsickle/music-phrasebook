@@ -1006,12 +1006,13 @@
 }
 @media print{.profile-welcome{display:none!important}}
 
-/* Playback: matching icon-only outline controls; the Play button is unchanged. */
+/* Playback: solid Return to start; outlined Loop when inactive. */
 @media screen{
  body[data-controls] .song-line .score-playback .main-transport :is(#return-start,#loop-btn){display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;padding:9px;border:1px solid var(--green);border-radius:7px;background:transparent;color:var(--green);opacity:1;box-shadow:none}
  body[data-controls] .song-line .score-playback .main-transport :is(#return-start,#loop-btn) svg{width:21px;height:21px}
  body[data-controls] .song-line .score-playback .main-transport :is(#return-start,#loop-btn):hover{background:var(--soft)}
- body[data-controls] .song-line .score-playback .main-transport #loop-btn[aria-pressed=true]{background:var(--green);color:white}
+ body[data-controls] .song-line .score-playback .main-transport #return-start,body[data-controls] .song-line .score-playback .main-transport #loop-btn[aria-pressed=true]{background:var(--green);color:white}
+ body[data-controls] .song-line .score-playback .main-transport #return-start:hover{background:#244d43;color:white}
 }
 @media screen and (max-width:700px){
  body[data-controls] .song-line .score-playback .main-transport :is(#return-start,#loop-btn){width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;padding:7px}
