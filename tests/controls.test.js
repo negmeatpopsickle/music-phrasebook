@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {controlMode,pianoKeyHeight,pianoKeyWidth,keyboardAction} from '../dist/controls.js';
+import {controlMode,workspaceView,pianoKeyHeight,pianoKeyWidth,keyboardAction} from '../dist/controls.js';
 const key=(key,flags={},context={})=>keyboardAction({key,...flags},context);
 test('new controls start compact with explicit expanded access and bound piano height to usable score space',()=>{
  assert.equal(controlMode(undefined),'compact');assert.equal(controlMode('expanded'),'expanded');assert.equal(controlMode('compact'),'compact');
@@ -39,4 +39,9 @@ test('compact note entry exposes only whole, half and quarter lengths through sh
  assert.deepEqual(['1','2','3'].map(k=>key(k,{}, {mode:'compact'})),['duration:4','duration:2','duration:1']);
  for(const k of ['4','5','.'])assert.equal(key(k,{}, {mode:'compact'}),null);
  assert.equal(key('4',{}, {mode:'expanded'}),'duration:0.5');assert.equal(key('5',{}, {mode:'expanded'}),'duration:0.25');assert.equal(key('.',{}, {mode:'expanded'}),'dot');
+});
+
+test('Compact is always the music editor; only Expanded can open the A4 workspace',()=>{
+ for(const mode of [undefined,'compact'])for(const request of ['create','arrange'])assert.equal(workspaceView(mode,request),'create');
+ assert.equal(workspaceView('expanded','create'),'create');assert.equal(workspaceView('expanded','arrange'),'arrange');
 });

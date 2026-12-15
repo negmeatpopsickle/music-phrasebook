@@ -20,7 +20,7 @@ export function activeProfile(state){return state.profiles[state.activeProfile];
 export function profileWelcome(state){
  const users=Object.values(state.profiles),current=activeProfile(state);
  const unnamed=users.length===1&&current.name==='My notebook'&&current.named!==true;
- return {greeting:unnamed?'Welcome':'Welcome, '+current.name,unnamed,users:users.map(({id,name})=>({id,name})),multiple:users.length>1};
+ return {greeting:unnamed?'Welcome!':'Welcome, '+current.name,unnamed,users:users.map(({id,name})=>({id,name})),multiple:users.length>1};
 }
 
 function cleanName(state,name,except=null){

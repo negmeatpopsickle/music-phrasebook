@@ -4,7 +4,7 @@ import {prepareProfiles,activeProfile,profileWelcome,renameProfile,addProfile,se
 test('the first welcome names the existing notebook rather than abandoning its saved songs',()=>{
  const state=prepareProfiles({songs:{keep:{song:{title:'Keep this song'}}},active:'keep',voicings:[],draft:{title:'Draft'}});
  const id=state.activeProfile,book=structuredClone(activeProfile(state).notebook);
- assert.deepEqual(profileWelcome(state),{greeting:'Welcome',unnamed:true,users:[{id,name:'My notebook'}],multiple:false});
+ assert.deepEqual(profileWelcome(state),{greeting:'Welcome!',unnamed:true,users:[{id,name:'My notebook'}],multiple:false});
  renameProfile(state,id,'Robert');
  assert.deepEqual(activeProfile(state).notebook,book);
  assert.equal(state.activeProfile,id);

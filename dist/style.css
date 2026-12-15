@@ -332,8 +332,6 @@ body[data-controls=compact] [data-expanded],body[data-controls=compact] #triplet
  .app-header nav{gap:1px}.controls-mode{gap:5px;font-size:12px;padding:5px 7px}.controls-mode .switch-track{width:26px;height:16px}.controls-mode .switch-track::after{height:10px;width:10px}.controls-mode[aria-checked=true] .switch-track::after{transform:translateX(10px)}
  body:not(.arrange-view) .app-header{flex-wrap:wrap;gap:0;justify-content:space-between;padding:2px 8px}
  .app-header .brand{font-size:20px}
- .app-header #notebook-tab,.app-header #new-btn{display:none}
- /* Saved songs and New song remain available in the Files menu on small screens. */
  body[data-controls=compact] .piano-entry-toolbar{grid-template-columns:1fr auto auto;gap:3px 5px}
  body[data-controls=compact] .piano-entry-toolbar .entry-tools{grid-column:1;grid-row:1;justify-self:start}
  body[data-controls=compact] .piano-entry-toolbar>.rest-button{grid-column:2;grid-row:1}
