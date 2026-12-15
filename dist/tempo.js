@@ -1,3 +1,8 @@
+export const COMPACT_TEMPO_MIN=40,COMPACT_TEMPO_MAX=180,COMPACT_TEMPO_STEP=5;
+export function compactTempoPosition(tempo){
+ return Math.max(COMPACT_TEMPO_MIN,Math.min(COMPACT_TEMPO_MAX,Math.round(Number(tempo)/COMPACT_TEMPO_STEP)*COMPACT_TEMPO_STEP));
+}
+
 // Keep exact saved tempos until the player chooses a speed change.
 export function stepTempo(tempo,direction){return Math.max(20,Math.min(300,Number(tempo)+Math.sign(direction)*5));}
 

@@ -39,3 +39,14 @@ test('deleting a chosen bar shifts following notes and labels and leaves a valid
  assert.deepEqual(deleteBarAt(p,1,1),{bar:1,beat:0,staff:1});assert.equal(p.bars,2);assert.equal(p.events.length,1);assert.equal(p.events[0].bar,1);assert.equal(p.chords[0].text,'Em');assert.equal(p.chords[0].bar,1);assert.deepEqual(p.barLyrics,['one','three']);
  assert.deepEqual(deleteBarAt(p,1),{bar:0,beat:0,staff:0});const before=structuredClone(p);assert.equal(deleteBarAt(p,0),null);assert.deepEqual(p,before);
 });
+
+test('the mobile divider can grow the piano to 75% while preserving the upper score where space allows',()=>{
+ const options={bodyHeight:480,pianoChrome:80,divider:24,maxShare:.75,minimumScore:120};
+ const before=pianoPanelSplit(.4,options),after=pianoPanelSplit(.75,options);
+ assert.ok(after.keyHeight>before.keyHeight+100);
+ assert.ok(after.share>.6&&after.share<=.75);
+ assert.ok(after.scoreHeight>=120);
+ assert.equal(after.panelHeight+after.scoreHeight,456);
+ const cramped=pianoPanelSplit(.75,{...options,bodyHeight:150,pianoChrome:100});
+ assert.equal(cramped.panelHeight+cramped.scoreHeight,126);
+});

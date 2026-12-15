@@ -53,10 +53,12 @@ export function keyboardAction(e,{editing=false,dialog=false,nativeControl=false
 
 // The divider shares usable editor height between the score and piano. In a
 // very short window, preserve key targets and let the existing pane scroll.
-export function pianoPanelSplit(request,{bodyHeight,pianoChrome=100,divider=18}={}){
- const available=Math.max(0,bodyHeight-divider);
- const minimumShare=Math.min(.6,Math.max(.4,(pianoChrome+64)/Math.max(1,available)));
- const share=Math.max(minimumShare,Math.min(.6,Number.isFinite(request)?request:.4));
- const panelHeight=Math.max(pianoChrome+64,Math.round(available*share));
- return {share,panelHeight,keyHeight:Math.max(64,panelHeight-pianoChrome),scoreHeight:Math.max(0,available-panelHeight)};
+export function pianoPanelSplit(request,{bodyHeight,pianoChrome=100,divider=18,maxShare=.6,minimumScore=0}={}){
+ const available=Math.max(0,bodyHeight-divider),denominator=Math.max(1,available);
+ const minimumPanel=Math.min(available,pianoChrome+64);
+ const maximumShare=Math.max(minimumPanel/denominator,Math.min(maxShare,(available-minimumScore)/denominator));
+ const minimumShare=Math.min(maximumShare,Math.max(.4,minimumPanel/denominator));
+ const share=Math.max(minimumShare,Math.min(maximumShare,Number.isFinite(request)?request:.4));
+ const panelHeight=Math.min(available,Math.max(minimumPanel,Math.round(available*share)));
+ return {share,panelHeight,keyHeight:Math.max(0,panelHeight-pianoChrome),scoreHeight:Math.max(0,available-panelHeight),minimumShare,maximumShare};
 }
