@@ -11,7 +11,7 @@
 .workspace-menu .controls-mode{justify-content:space-between}
 #file-menu .menu #save-state{display:block;font-size:12px;color:var(--muted);padding:10px}
 #file-menu .menu .mobile-file-action{display:none!important}
-#file-menu .menu #notebook-tab,#file-menu .menu #new-btn{display:block;width:100%;text-align:left;background:white;color:var(--ink)}
+#file-menu .menu #notebook-tab{display:block;width:100%;text-align:left;background:white;color:var(--ink)}
 .playback-menu{position:relative}
 .playback-menu>.tool-panel{width:240px;left:0;right:auto}
 .playback-menu .practice-play-tools{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:10px 0 0}
@@ -151,7 +151,7 @@
  .app-header .view-switch .icon-button{width:38px;height:38px;min-height:38px;padding:8px}
  body:is([data-controls=compact],[data-controls=expanded]) .app-header .view-switch .icon-button{width:44px;height:44px;min-height:44px;padding:9px}
  .app-header .workspace-menu{flex:none}
- .app-header #notebook-tab,.app-header #new-btn{display:inline-flex}
+
  body:not(.arrange-view) #editor .phrase-tabs{flex:1;min-width:100px;margin:0;gap:2px}
  body:not(.arrange-view) #editor .phrase-tabs #phrase-list{display:flex;flex:0 1 auto;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;min-width:0;gap:2px}
  body:not(.arrange-view) #editor .phrase-tabs .phrase-item{height:38px;min-height:38px;max-width:180px;padding:5px 12px;font-size:14px}
@@ -178,7 +178,7 @@
 }
 @media screen and (max-width:1100px){
  body:not(.arrange-view) .app-header{gap:7px}
- .app-header #notebook-tab,.app-header #new-btn{display:none}
+
  #file-menu .menu .mobile-file-action{display:block!important}
  body:not(.arrange-view) .app-header .title-area{max-width:none}
 }
@@ -985,21 +985,29 @@
  body .song-line .song-title-control #song-title{font-size:20px;padding:5px 8px}
 }
 
-/* The greeting sits beside the brand, with the same chevron interaction as the song picker. */
+
+/* One-row header on phones; the welcome belongs next to the file menu on wider screens. */
 @media screen{
- .app-header>.profile-welcome{display:flex;align-items:center;gap:3px;min-width:0;max-width:250px;flex:0 1 auto;color:var(--green);font:500 14px/1.3 UI,system-ui,sans-serif}
+ .app-header nav>.profile-welcome{display:flex;align-items:center;gap:3px;min-width:0;max-width:min(320px,32vw);flex:0 1 auto;color:var(--green);font:24px/1.3 Display,Georgia,serif}
  #profile-greeting{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
  .profile-welcome>.profile-quick-button{display:inline-flex;position:relative;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:4px;margin:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
  .profile-welcome>.profile-quick-button[hidden]{display:none}
  .profile-quick-button>svg{width:20px;height:20px;pointer-events:none}
  .profile-quick-button:hover,.profile-quick-button:focus-within{background:#e2ecdf}
- .profile-quick-button:focus-visible,.profile-quick-button:focus-within{outline:2px solid #398b76;outline-offset:1px}
+ .profile-quick-button:focus-within{outline:2px solid #398b76;outline-offset:1px}
  #profile-picker{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;cursor:pointer;font:16px/1.4 UI,system-ui,sans-serif}
  #profile-picker option{color:#293b32;background:white}
+ body .song-line .title-area #new-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;margin:0;padding:8px;color:var(--green)}
+ body .song-line .title-area #save-state{align-self:flex-end;margin-bottom:5px}
+ body[data-controls=compact] .song-line{grid-template-columns:minmax(180px,1fr) auto}
+}
+@media screen and (max-width:900px){
+ body[data-controls=compact] .song-line{grid-template-columns:minmax(0,1fr)}
 }
 @media screen and (max-width:700px){
- body[data-controls] .app-header,body[data-controls]:not(.arrange-view) .app-header,body[data-controls].arrange-view .app-header{grid-template-rows:44px 30px}
- .app-header>.profile-welcome{grid-column:1/-1;grid-row:2;max-width:100%;align-self:center;justify-self:start;padding-left:2px}
- .profile-welcome>.profile-quick-button{height:30px;min-height:30px}
+ .app-header nav>.profile-welcome{display:none}
+ body .song-line .title-area{gap:4px}
+ body .song-line .title-area #new-btn{width:36px;height:36px;min-height:36px;padding:7px}
+ body .song-line .title-area #save-state{margin-bottom:4px}
 }
 @media print{.profile-welcome{display:none!important}}
