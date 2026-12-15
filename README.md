@@ -76,3 +76,9 @@ The app bundles VexFlow and local fonts. Their notices are in `dist/licenses/` a
 Run `npm run build` before every publication (also runs automatically before `npm test`). This stamps the HTML and `dist/release.json` with the same fingerprint of the deployed files. Netlify runs this build automatically. Include the build command in Sites packaging when it has not already run after the latest source changes. Do not edit release fingerprints by hand.
 
 Open tabs check for a new release every minute and on returning to the page or reconnecting. Refresh is voluntary and saves the active notebook first. Playback, unfinished note entry, open dialogs, and save failures prevent the requested refresh. Later dismisses that release for the current tab. Versions published before this checker was added need one manual reload to acquire it.
+
+### Interface layout rule: stable Compact controls
+
+Compact is the positional baseline for the editor. Switching to Expanded must reveal additional controls without relocating or resizing the controls already present in Compact, at the same viewport and scroll position. Use shared responsive grids and reserve space for Expanded-only controls, rather than mode-specific layouts that collapse or insert slots. Invisible reserved controls must not be focusable or clickable. Keep the primary playback controls, phrase/history actions, chord entry, common note lengths, delete and sound buttons anchored. On narrow screens use a reserved extra row or a separately scrollable advanced strip instead of pushing primary controls off screen. Explicitly changing to the A4 workspace is a separate navigation action, not an ordinary toolbar mode switch.
+
+When modifying control layout, test both directions of the mode switch at desktop, tablet and phone widths, including narrow phones. Compare the shared controls' positions and check that all advanced tools are reachable.
