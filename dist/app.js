@@ -4,7 +4,7 @@ import {chordHelp,mountChordHelp} from './chord-help.js';
 import {chordMoveItems,chordDropPosition,moveChord,nextOpenBeat} from './chord-move.js';
 import {assertCurrentNotebook,mountSaveLifecycle} from './autosave.js';
 import {mountUpdateNotice} from './update-notice.js';
-import {stepTempo} from './tempo.js';
+import {stepTempo,compactTempoPosition} from './tempo.js';
 import {withBeatGuides} from './beat-guides.js';
 import {mountOutsideDismiss} from './dialogs.js';
 import {musicSnapshot,restoreMusic,layoutSnapshot,restoreLayout} from './edit-history.js';
@@ -83,15 +83,15 @@ function resizePiano(value=preferredPianoShare,persist=false){
  placeSelectionSound(document);
  const section=$('.piano-section'),keys=$('#piano'),body=$('#editor-body'),handle=$('#piano-resize');
  if(!section||!keys||!handle||!body.clientHeight)return;
- const style=getComputedStyle(section),hint=section.querySelector('.selection-hint:not([hidden])');
+ const style=getComputedStyle(section);
  const chrome=($('.piano-navigation')?.offsetHeight||0)+($('.piano-toolbar-scroll')?.offsetHeight||$('.piano-entry-toolbar').offsetHeight)+($('.piano-toolbar-hints')?.offsetHeight||0)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+3*parseFloat(style.rowGap);
- const split=pianoPanelSplit(value,{bodyHeight:body.clientHeight,pianoChrome:chrome});
+ const narrow=window.innerWidth<=700,split=pianoPanelSplit(value,{bodyHeight:body.clientHeight,pianoChrome:chrome,divider:handle.offsetHeight,maxShare:narrow?.75:.6,minimumScore:narrow?120:0});
  const width=pianoKeyWidth(split.keyHeight,section.clientWidth-16),scroller=$('.keyboard-scroll');
  const ratio=scroller?.scrollWidth?((scroller.scrollLeft+scroller.clientWidth/2)/scroller.scrollWidth):.5;
  body.style.setProperty('--piano-panel-height',split.panelHeight+'px');body.style.setProperty('--piano-key-height',split.keyHeight+'px');body.style.setProperty('--piano-key-width',width+'px');
  const black=Math.max(22,Math.min(38,width/660*26));body.style.setProperty('--black-key-width',black+'px');body.style.setProperty('--black-key-half',black/2+'px');
  if(scroller)scroller.scrollLeft=Math.max(0,ratio*scroller.scrollWidth-scroller.clientWidth/2);updatePianoRange();
- handle.setAttribute('aria-valuenow',Math.round(split.share*100));handle.setAttribute('aria-valuetext',`${Math.round((1-split.share)*100)}% score, ${Math.round(split.share*100)}% piano`);
+ handle.setAttribute('aria-valuemin',Math.round(split.minimumShare*100));handle.setAttribute('aria-valuemax',Math.round(split.maximumShare*100));handle.setAttribute('aria-valuenow',Math.round(split.share*100));handle.setAttribute('aria-valuetext',`${Math.round((1-split.share)*100)}% score, ${Math.round(split.share*100)}% piano`);
  if(persist){preferredPianoShare=split.share;db.preferences={...db.preferences,pianoShare:split.share};save();}
  positionExplorerPanel();requestAnimationFrame(()=>fitEditorScore());
 }
@@ -130,7 +130,7 @@ function mutateLayout(fn,options={editor:false}){const before=structuredClone(so
 function layoutHistory(dir){const from=dir==='undo'?layoutUndo:layoutRedo,to=dir==='undo'?layoutRedo:layoutUndo;if(!from.length)return;stopPlayback();to.push(layoutSnapshot(song));restoreLayout(song,from.pop());textLayoutEdit=null;layoutControlEdit=null;changed({editor:false});}
 function syncScoreActions(){for(const b of $$('[data-toolbar-action]'))b.disabled=$('#'+b.dataset.toolbarAction).disabled;}
 function renderHistory(){$('#undo-btn').disabled=!undo.length;$('#redo-btn').disabled=!redo.length;$('#layout-undo').disabled=!layoutUndo.length;$('#layout-redo').disabled=!layoutRedo.length;syncScoreActions();}
-function renderTempo(){const value=song.tempo;$('#practice-tempo').value=value;$('#tempo-slower').disabled=value<=20;$('#tempo-faster').disabled=value>=300;}
+function renderTempo(){const value=song.tempo;$('#compact-tempo').value=compactTempoPosition(value);$('#compact-tempo-value').textContent=value;$('#compact-tempo').setAttribute('aria-valuetext',value+' beats per minute');$('#practice-tempo').value=value;$('#tempo-slower').disabled=value<=20;$('#tempo-faster').disabled=value>=300;}
 function previewNotes(pitches,options={}){return audition(pitches,{...options,enabled:selectionSound,selectionCount:selectionItems().length});}
 function renderSongPicker(){
  const picker=$('#song-picker');if(!picker)return;
@@ -200,7 +200,7 @@ function renderEditor({follow=false}={}){
   $('#editor-body').innerHTML=`
   <div class="editor-stave-wrap" data-score-phrase="${esc(p.id)}" tabindex="0" aria-label="Score · scroll through your bars"><div class="score-canvas"><div class="editor-stave" style="width:${g.width}px;height:${g.height}px">${withBeatGuides(phraseSVG(dp,song,pianoNotes.length?{event:'piano-preview'}:notationSelection(),playing,{maxWidth:editorWidth(),editSignatures:true,proportional:true}),g,dp,song,showBeatGuides)}${lyricsVisible?lyricInputs(g,p):''}</div><button id="score-add-bar" class="score-add-bar icon-button" aria-label="Add a bar at the end" title="Add a bar" ${p.bars>=32?'disabled':''}>${icon('plus')}</button><button id="score-remove-bar" class="score-remove-bar icon-button" aria-label="Delete last bar" title="Delete last bar (${p.bars}) · Undo restores it" ${p.bars<=1?'disabled':''}>${icon('minus')}</button></div></div>
 
-  <div id="piano-resize" class="piano-resize" role="separator" aria-label="Resize piano; 40 to 60 percent of the editor" aria-orientation="horizontal" aria-valuemin="40" aria-valuemax="60" aria-valuenow="40" tabindex="0" title="Drag between 60/40 and 40/60 score and piano"><span aria-hidden="true"></span></div>
+  <div id="piano-resize" class="piano-resize" role="separator" aria-label="Resize piano" aria-orientation="horizontal" aria-valuemin="40" aria-valuemax="60" aria-valuenow="40" tabindex="0" title="Drag up for taller piano keys, down for more score"><span aria-hidden="true"></span></div>
   <section class="piano-section" aria-label="Piano keyboard"><div class="piano-entry-toolbar"><div class="piano-duration"><span>Note length</span><div class="duration-tools" role="group" aria-label="Note duration">${[[4,'Semibreve (whole)'],[2,'Minim (half)'],[1,'Crotchet (quarter)'],[.5,'Quaver (eighth)'],[.25,'Semiquaver (sixteenth)']].map(([v,label])=>`<button ${v<1?'data-expanded':''} data-duration="${v}" aria-label="${label} note" title="${label} note" aria-pressed="${!mixed&&durationInfo(duration).base===v}">${noteSymbol(v)}</button>`).join('')}<button id="dot-toggle" data-expanded aria-label="Dotted note" title="Dotted: adds half the note length" aria-pressed="${!mixed&&durationInfo(duration).dotted}" ${![4,2,1,.5,.25].includes(durationInfo(duration).base)?'disabled':''}>·</button><button id="staccato-toggle" data-expanded type="button" aria-label="Staccato" title="Staccato: shorten the sound without changing the note length" aria-pressed="${allStaccato}" ${canStaccato?'':'disabled'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><ellipse cx="10" cy="13" rx="4.3" ry="3" transform="rotate(-20 10 13)" fill="currentColor"/><path d="M14 12V3" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="20" r="1.7" fill="currentColor"/></svg></button>${iconButton('triplet-toggle','triplet',items.length?'Make a triplet from three selected notes':'Triplet: three notes in the time of two',`aria-pressed="${!mixed&&durationInfo(duration).triplet}" ${!canTriplet||![4,2,1,.5,.25].includes(durationInfo(duration).base)?'disabled':''}`)}${iconButton('tie-toggle','tie',items.length===1&&e?.tieGroup?'Remove tie':'Tie matching selected notes',`aria-pressed="${items.length===1&&Boolean(e?.tieGroup)}" ${canTie?'':'disabled'}`)}</div></div><button id="insert-rest" title="Add a rest using the chosen note length" aria-label="Add a rest" class="rest-button">𝄽</button>${iconButton('multi-select','multi','Select multiple notes and chords',`aria-pressed="${multiSelect}" data-touch-select`) }<div class="edit-end-tools">${iconButton('clear-selection','close','Clear selection',items.length||labelTarget?'':'disabled')}${iconButton('copy-notes','copy','Copy selection (Ctrl/⌘ C)',`data-expanded ${items.length?'':'disabled'}`)}${iconButton('paste-notes','paste','Paste at cursor (Ctrl/⌘ V)',`data-expanded ${musicClipboard?'':'disabled'}`)}${iconButton('duplicate-note','duplicate','Duplicate selection (D)',`data-expanded ${items.length?'':'disabled'}`)}${iconButton('delete-note','trash',labelTarget?'Delete chord name':items.length?'Delete selection':'Delete empty bar',labelTarget||items.length||canDeleteBlankBar(p,selected.emptyBar??currentBar())?'':'disabled')}</div></div>
   <p class="selection-hint" ${multiSelect||tripletAssist?'':'hidden'}>${tripletAssist?esc(tripletSelectionStatus(p,song,selectionIds(),WRITTEN).message):'Selecting several: tap each note or chord.'}${multiSelect?'<button id="finish-selecting">Done selecting</button>':''}</p>
   ${modelError?`<p class="selection-hint">${esc(modelError)}</p>`:''}${gap?`<div class="bar-rhythm"><button id="close-rhythm-gap" data-gap-bar="${gap.bar}" title="Close unwritten gaps in this bar and stave; keep explicit rests">Close gap in bar ${gap.bar+1}</button></div>`:''}
@@ -605,12 +605,12 @@ document.addEventListener('keydown',e=>{
  if((action==='previous'||action==='next')&&phrase()){cursor=adjacentInsertion(phrase(),song,cursor,action==='previous'?-1:1);clearSelection();clearPianoDraft();renderPages();renderEditor({follow:true});return;}
  if(action.startsWith('pitch:'))shiftNotes(Number(action.split(':')[1]));
 });
-function setControlsMode(value){controlsMode=rememberControlMode(db,value);applyControlMode();if(explorerSession&&controlsMode==='compact'){syncExplorerDraft();builderState.family=['full','two-hand'].includes(explorerSession.state.family)?explorerSession.state.family:'full';builderState.quality=builderQuality(builderState.quality,controlsMode);if(explorerSession.state.quality!==builderState.quality)rebuildExplorer({notes:structuredClone(pianoNotes),label:entryDetails.chord,hands:rawPendingHands()},false);else{filterExplorer(explorerSession,builderState.family,builderState.includeInversions);loadExplorerDraft(false);}}else renderEditor();save();renderProfiles();}
+function setControlsMode(value){controlsMode=rememberControlMode(db,value);if(controlsMode==='compact'&&explorerSession)cancelExplorer(false);applyControlMode();renderEditor();save();renderProfiles();}
 $('#controls-mode').onclick=()=>setControlsMode(controlsMode==='compact'?'expanded':'compact');
 $('#user-controls-mode').onchange=e=>setControlsMode(e.target.value);
 $('#shortcuts-btn').onclick=showShortcuts;cleanTouchControls();
 let pianoResize=null;
-$('#editor-body').addEventListener('pointerdown',e=>{const handle=e.target.closest('#piano-resize');if(!handle||e.button!==0)return;e.preventDefault();handle.focus({preventScroll:true});handle.setPointerCapture(e.pointerId);pianoResize={pointer:e.pointerId,y:e.clientY,height:$('.piano-section').offsetHeight,available:$('#editor-body').clientHeight-18,handle};document.body.classList.add('resizing-piano');});
+$('#editor-body').addEventListener('pointerdown',e=>{const handle=e.target.closest('#piano-resize');if(!handle||e.button!==0)return;e.preventDefault();handle.focus({preventScroll:true});handle.setPointerCapture(e.pointerId);pianoResize={pointer:e.pointerId,y:e.clientY,height:$('.piano-section').offsetHeight,available:$('#editor-body').clientHeight-handle.offsetHeight,handle};document.body.classList.add('resizing-piano');});
 document.addEventListener('pointermove',e=>{if(pianoResize?.pointer!==e.pointerId)return;e.preventDefault();resizePiano((pianoResize.height+pianoResize.y-e.clientY)/pianoResize.available);});
 function finishPianoResize(e){if(pianoResize?.pointer!==e.pointerId)return;resizePiano(Number($('#piano-resize').getAttribute('aria-valuenow'))/100,true);pianoResize=null;document.body.classList.remove('resizing-piano');}
 document.addEventListener('pointerup',finishPianoResize);document.addEventListener('pointercancel',finishPianoResize);
@@ -708,12 +708,15 @@ $('#tuner-link').onclick=e=>{
  if(!save()){e.preventDefault();return;}
  stopPlayback();$('#file-menu').open=false;
 };
-function changeTempo(value){
+function changeTempo(value,checkpoint=true){
  if(value===song.tempo)return;
- undo.push(musicSnapshot(song));if(undo.length>80)undo.shift();redo=[];
+ if(checkpoint){undo.push(musicSnapshot(song));if(undo.length>80)undo.shift();redo=[];}
  song.tempo=value;setPlaybackTempo(value);queueSave();renderTempo();renderHistory();
  for(const meta of $$('.paper-meta'))meta.innerHTML=`${esc(keyLabel(song.key))} · ${song.time.join('/')}<br>♩ = ${song.tempo}`;
 }
+let tempoSliderEditing=false;
+$('#compact-tempo').oninput=e=>{const value=Number(e.target.value);if(value===song.tempo)return;changeTempo(value,!tempoSliderEditing);tempoSliderEditing=true;};
+$('#compact-tempo').onchange=$('#compact-tempo').onblur=()=>{tempoSliderEditing=false;};
 for(const [id,direction] of [['tempo-slower',-1],['tempo-faster',1]])$('#'+id).onclick=()=>changeTempo(stepTempo(song.tempo,direction));
 $('#practice-tempo').onchange=e=>{const v=Number(e.target.value);if(!Number.isFinite(v)||v<20||v>300){e.target.value=song.tempo;toast('Choose 20 to 300 BPM.');return;}changeTempo(v);};
 

@@ -26,15 +26,27 @@ test('compact duration controls have equal-width side columns and remain centere
  assert.match(css,/body\[data-controls\][^\n]*\.piano-toolbar-middle\{grid-column:2;grid-row:2\}/);
 });
 
-test('mode switching reserves header, stave and piano advanced slots rather than changing the shared grid',()=>{
+test('mode switching reserves header and stave slots, with piano extras in a separate score-side strip',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js');
  assert.match(css,/\[data-reserve-expanded\]\{visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.song-line \.view-switch\{display:flex!important;visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\[data-chord-accidental\]\{display:inline-flex!important;visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.stave-expanded-tools\{--stave-slot:44px;display:grid;grid-template-columns:repeat\(4,var\(--stave-slot\)\);grid-template-rows:44px/);
  assert.match(css,/\.piano-expanded-tools\{[^}]*height:44px/);
- assert.match(workspace,/toolbar\.replaceChildren\(left,middle,actions,advanced,parked\)/);
+ assert.match(workspace,/toolbar\.replaceChildren\(left,middle,actions,parked\)/);
+ assert.match(workspace,/q\('#piano-resize'\)\.before\(advanced\)/);
+ assert.match(workspace,/chordTools\.append\(\.\.\.field\.querySelectorAll\('\[data-chord-accidental\]'\),tools\.querySelector\('\.chord-builder'\)\)/);
  assert.match(workspace,/middle\.append\(q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
  assert.match(workspace,/rhythm\.append\(\.\.\.middle\.querySelectorAll/);
- assert.equal((workspace.match(/setAttribute\('data-reserve-expanded',''\)/g)||[]).length,2);
+ assert.equal((workspace.match(/setAttribute\('data-reserve-expanded',''\)/g)||[]).length,1);
+});
+
+test('mobile has a shared single-row piano toolbar, no empty suggestion height and a usable resize handle',()=>{
+ const css=source('workspace.css'),app=source('app.js'),js=source('workspace.js');
+ assert.match(css,/grid-template-columns:minmax\(0,1fr\) max-content max-content/);
+ assert.match(css,/\.chord-suggestion:empty\{display:none;height:0;min-height:0\}/);
+ assert.match(css,/\.piano-resize\{flex:0 0 24px;min-height:24px;touch-action:none\}/);
+ assert.match(app,/maxShare:narrow\?\.75:\.6/);
+ assert.match(app,/if\(controlsMode==='compact'&&explorerSession\)cancelExplorer\(false\)/);
+ assert.match(js,/advanced\.setAttribute\('data-expanded',''\)/);
 });

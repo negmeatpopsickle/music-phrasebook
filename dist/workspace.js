@@ -41,16 +41,20 @@ export function organisePiano(document){
  const left=document.createElement('div');left.className='piano-chord-column piano-toolbar-left';
  const field=metadata.querySelector('.chord-name-field'),notes=metadata.querySelector('.piano-names');notes.classList.add('piano-inline-notes');left.append(field,tools,notes);tools.classList.add('chord-toolbar-tools');
  const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.append(q('.piano-duration'),q('#insert-rest'));
- tools.insertBefore(q('#insert-piano'),tools.querySelector('.chord-builder'));
+ tools.append(q('#insert-piano'));
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.append(q('#delete-note'),q('#selection-sound'));
- const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
+ const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
  const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
  rhythm.append(...middle.querySelectorAll('.duration-tools > [data-expanded],.duration-tools > #triplet-toggle,.duration-tools > #tie-toggle'));
  const edits=document.createElement('div');edits.className='expanded-edit-tools';
  edits.append(q('#multi-select'),q('#invert-chord-down'),q('#invert-chord-up'),q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
- advanced.append(rhythm,edits);
+ const chordTools=document.createElement('div');chordTools.className='expanded-chord-tools';
+ chordTools.append(...field.querySelectorAll('[data-chord-accidental]'),tools.querySelector('.chord-builder'));
+ advanced.append(chordTools,rhythm,edits);
+ // Advanced controls occupy the bottom of the score area, never a blank row above the keys.
+ q('#piano-resize').before(advanced);
  const parked=q('.edit-end-tools');parked.className='piano-hidden-controls';parked.hidden=true;
- toolbar.replaceChildren(left,middle,actions,advanced,parked);metadata.remove();
+ toolbar.replaceChildren(left,middle,actions,parked);metadata.remove();
  const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(q('#chord-suggestion'),...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
  q('.piano-destination').remove();q('.piano-header').hidden=true;
  const gap=q('.bar-rhythm');if(gap)q('#phrase-options-content').append(gap);

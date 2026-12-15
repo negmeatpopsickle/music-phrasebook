@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {stepTempo,beatClock} from '../dist/tempo.js';
+import {stepTempo,beatClock,compactTempoPosition,COMPACT_TEMPO_MIN,COMPACT_TEMPO_MAX,COMPACT_TEMPO_STEP} from '../dist/tempo.js';
 
 test('tempo buttons make reversible five BPM changes without rounding a saved tempo',()=>{
  for(const tempo of [62,80,127,202]){
@@ -28,4 +28,9 @@ test('tempo changes preserve the current beat through repeated speed-ups and slo
 test('changing tempo before the first note preserves the start lead',()=>{
  const clock=beatClock(60,.08);clock.setTempo(120,.02);
  assert.equal(clock.timeAt(0),.08);assert.equal(clock.timeAt(1),.58);
+});
+
+test('compact tempo slider uses 40–180 BPM in five-beat steps without changing exact saved tempo',()=>{
+ assert.deepEqual([COMPACT_TEMPO_MIN,COMPACT_TEMPO_MAX,COMPACT_TEMPO_STEP],[40,180,5]);
+ assert.deepEqual([20,40,62,80,127,180,300].map(compactTempoPosition),[40,40,60,80,125,180,180]);
 });
