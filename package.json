@@ -2,6 +2,7 @@
   "name": "music-phrasebook",
   "version": "1.64.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.txt",
   "type": "module",
   "scripts": {
     "build": "node scripts/prepare-release.mjs",

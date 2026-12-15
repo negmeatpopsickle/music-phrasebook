@@ -1,11 +1,12 @@
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync,copyFileSync} from 'node:fs';
 import {join,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 
 // Every deployment gets a content fingerprint, even without a package version bump.
 export function prepareRelease(root){
  const directory=join(root,'dist'),indexPath=join(directory,'index.html');
+ copyFileSync(join(root,'LICENSE.txt'),join(directory,'licence.txt'));
  const {version:label}=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
  const index=readFileSync(indexPath,'utf8').replace(/<meta name="app-release" content="[^"]*">/g,'');
  const paths=[];

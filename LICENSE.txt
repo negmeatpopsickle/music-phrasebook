@@ -1,0 +1,128 @@
+Music Phrasebook Noncommercial and State-School Licence 1.0
+Copyright (c) 2026 Robert Dempsey
+
+Licensor: Robert Dempsey
+Contact: hello@robertdempsey.ie
+Original project: https://github.com/negmeatpopsickle/music-phrasebook
+
+1. Scope
+
+This licence applies to the original Music Phrasebook code and project
+materials that Robert Dempsey owns or is entitled to license (the Software).
+It grants only rights that the Licensor holds. Third-party components have
+their own licences, as explained in section 7.
+
+This is a source-available licence with restrictions on commercial use. It
+is not an open-source licence. Viewing the public repository does not grant
+additional permission to use, modify or redistribute the Software.
+
+2. Free permissions
+
+Subject to these terms, you may use, copy, inspect, modify, host and share
+the Software, without a licence fee, for:
+
+(a) personal learning, practice, private entertainment, experimentation and
+    hobby projects that do not support a commercial activity;
+(b) other noncommercial purposes, subject to the private-education
+    restriction in section 3; and
+(c) ordinary state-school teaching and learning, as defined below.
+
+State-school use means teaching and learning within an ordinary state-run
+school, or an ordinary state-funded, non-fee-charging school in the public
+school system. Teachers may receive their normal salary. This permission
+does not cover private schools, private colleges, private music schools,
+private tuition providers or private educational platforms.
+
+Individual learners may use the Software for their own independent personal
+practice regardless of the institution they attend. That permission does
+not extend to an institution's use, provision or integration of the Software.
+
+These free permissions are worldwide, non-exclusive and royalty-free, and
+continue for this version while you comply with this licence. You must not
+use them to facilitate an activity requiring a commercial agreement under
+section 3. No obligation to provide support or future updates is created.
+
+3. Commercial use and private education
+
+The following require a separate written commercial agreement with the
+Licensor before they begin:
+
+(a) use, provision or integration of the Software by a private educational
+    institution or private tuition provider, including use in paid lessons;
+(b) selling, renting, licensing or charging for access to the Software or a
+    product or service that incorporates it;
+(c) incorporating, embedding, rebranding or providing the Software as part
+    of a commercial course, platform, subscription, application or service;
+(d) using the Software to attract customers, advertise, generate leads or
+    otherwise support a business or revenue-generating activity, except
+    the state-school use expressly permitted in section 2; and
+(e) other use primarily intended for commercial advantage or monetary
+    compensation.
+
+Private educational use requires that agreement even if the institution
+is a charity or nonprofit, or the particular use is offered without charge.
+A free-to-access offering is not automatically noncommercial. The purpose
+and context of the use, not just its price, determine whether this section
+applies. State-school use expressly permitted in section 2 remains free.
+
+Commercial permissions and fees must be agreed in writing with Robert
+Dempsey at hello@robertdempsey.ie. This licence sets no automatic royalty,
+subscription, fee or right to charge a payment method. Paying a donation
+does not grant commercial permission unless separately agreed in writing.
+
+4. Attribution, modifications and sharing
+
+Keep this licence and the copyright and third-party notices with copies or
+substantial portions of the Software. Clearly identify modifications and
+do not present a modified version as the original or as endorsed by Robert
+Dempsey. A publicly hosted adaptation must include a reasonably accessible
+credit and link to the original project named above.
+
+Recipients receive the free permissions directly under this licence.
+You may license your own original additions separately, but you cannot
+remove these conditions from the Licensor's material or grant commercial
+rights to it. Sharing a modified version does not make its commercial use
+permitted. This licence does not require you to submit changes upstream.
+
+5. Your music and other rights
+
+This licence does not take ownership of songs, notes, arrangements or other
+content you create or enter, and it does not apply its restrictions to your
+music or exported practice pages merely because you used the Software to
+make them. Existing third-party rights in that content are unaffected.
+
+No exclusive rights are claimed here in musical facts, music theory,
+functional ideas or public-domain material. No trademark rights or right
+to imply the Licensor's endorsement are granted. Uses and exceptions that
+do not require the Licensor's permission under applicable law are unaffected.
+
+6. Compliance
+
+The permissions in this licence are conditional on compliance. If you breach
+its conditions, permission for the activity in breach ends. Contact the
+Licensor to resolve a breach or request additional permission. This clause
+does not impose a penalty or restrict any mandatory rights or remedies.
+
+7. Third-party components
+
+This licence does not replace, restrict or relicense third-party components.
+Those components may be used separately under their own terms, including
+any commercial permissions their authors grant. In particular:
+
+- VexFlow is distributed under the MIT licence: dist/licenses/VexFlow.txt.
+- Bravura, Noto Music, Inter and Playfair Display have the licences and
+  notices in dist/licenses/Bravura.txt, dist/licenses/Noto-Music.txt,
+  dist/licenses/Inter.txt and dist/licenses/Playfair-Display.txt.
+- Bundled engraving information is in dist/vendor/README.md.
+
+In a deployed website, these paths are relative to the published dist/
+directory: licences are in licenses/ and the vendor notice in vendor/.
+
+8. Warranty and liability
+
+To the extent permitted by applicable law, the Software is provided "as is",
+without warranties, and the Licensor is not liable for loss or damage
+arising from its use. Nothing in this licence excludes liability or rights
+that cannot lawfully be excluded.
+
+Version 1.0 - 15 December 2026
