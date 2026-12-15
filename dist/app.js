@@ -1,3 +1,4 @@
+import {writeChordLabel} from './chord-labels.js';
 import {chordHelp,mountChordHelp} from './chord-help.js';
 import {chordMoveItems,chordDropPosition,moveChord,nextOpenBeat} from './chord-move.js';
 import {assertCurrentNotebook,mountSaveLifecycle} from './autosave.js';
@@ -353,7 +354,7 @@ function invertSelectedChord(direction){
  if(mutate(()=>{for(const e of phrase().events)if(updates.has(e.id))e.pitches=structuredClone(updates.get(e.id));selected.pitch=null;}))previewNotes([...new Map(changes.flatMap(c=>c.pitches).map(n=>[midi(n),n])).values()],{replace:true}).catch(()=>{});
 }
 function repeatSelectionRange(){const p=phrase(),ids=new Set(selectionItems().flatMap(i=>i.ids));return selectedBarRange(p?.events.filter(e=>ids.has(e.id))||[],currentBar(),p?.bars||1);}
-function writeChordName(at,text){const p=phrase(),old=p.chords.find(c=>c.bar===at.bar&&near(c.beat,at.beat));p.chords=p.chords.filter(c=>!(c.bar===at.bar&&near(c.beat,at.beat)));if(text.trim()){const c={...old,bar:at.bar,beat:at.beat,text:text.trim().slice(0,100)};p.chords.push(c);}}
+function writeChordName(at,text){writeChordLabel(phrase(),at,text);}
 function setChord(text){if(!phrase())return;if(pianoNotes.length){entryDetails.chord=text.slice(0,100);renderEditor();}else if(selectionItems().length<=1)mutate(()=>writeChordName(event()||cursor,text));}
 async function confirmAction(title,message,action,confirmText='Remove phrase'){
  $('#confirm-ok').textContent=confirmText;$('#confirm-cancel').textContent=confirmText==='Remove user'?'Cancel':'Keep it';$('#confirm-title').textContent=title;$('#confirm-message').textContent=message;$('#confirm-dialog').showModal();$('#confirm-ok').onclick=()=>{$('#confirm-dialog').close();action();};$('#confirm-cancel').onclick=()=>$('#confirm-dialog').close();}
