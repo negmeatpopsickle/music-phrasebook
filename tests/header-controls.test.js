@@ -54,3 +54,12 @@ test('playback keeps tempo left of Return to start, Loop and Play, in that order
  assert.match(css,/body \.song-line \.score-playback\{grid-column:1\/-1;grid-row:2\}/);
  assert.doesNotMatch(css,/body\[data-controls=compact\] \.song-line[^\n]*grid-column:/);
 });
+
+test('common phrase actions stay immediately left of the stave menu, with expanded tools before them',()=>{
+ const workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(workspace,/toolbar\.append\(advanced,q\('\.history'\),quick\)/);
+ assert.match(css,/\.stave-expanded-tools\{[^}]*order:1\}/);
+ assert.match(css,/\.editor-toolbar \.history\{[^}]*order:2;margin:0\}/);
+ assert.match(css,/\.stave-quick-tools\{order:3;flex:none;margin-left:0\}/);
+});

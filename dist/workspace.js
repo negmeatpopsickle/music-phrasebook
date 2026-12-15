@@ -20,7 +20,7 @@ export function organiseWorkspace(document,icon){
  quick.innerHTML=`<button type="button" id="lyrics-toggle" data-expanded class="icon-button" data-icon="lyrics" aria-label="Lyrics" title="Lyrics" aria-pressed="false">${icon('lyrics')}</button><button type="button" id="beat-guides-toggle" data-expanded class="icon-button" data-icon="beats" aria-label="Beat guides" title="Beat guides" aria-pressed="true">${icon('beats')}</button>`;
  const repeat=document.createElement('button');repeat.id='repeat-selection';repeat.className='icon-button';repeat.setAttribute('data-expanded','');repeat.setAttribute('aria-label','Repeat selected bars');repeat.title='Repeat selected bars';repeat.innerHTML=icon('bar-repeat');
  const advanced=document.createElement('div');advanced.className='stave-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded stave controls');
- advanced.append(...quick.children,q('#spacing-menu'),repeat);quick.append(more);toolbar.append(advanced,quick);
+ advanced.append(...quick.children,q('#spacing-menu'),repeat);quick.append(more);toolbar.append(advanced,q('.history'),quick);
  const settings=q('#settings-panel');settings.hidden=false;q('#stave-menu>.tool-panel').prepend(settings);
  const oldRepeat=q('#repeat-menu');q('#stave-menu>.tool-panel').append(q('#copy-bar-next'));oldRepeat.hidden=true;document.body.append(oldRepeat);
  for(const id of ['staff-menu']){
