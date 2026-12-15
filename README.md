@@ -29,7 +29,7 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 - The editor uses a shared, evenly spaced beat grid across both clefs.
 - Tap a chord name above the stave to edit it or remove it with the trash button. Deleting a written chord also clears its name.
 - Faint beat guides mark cursor positions in each editor bar, following the time signature. Switch them off in the stave menu; they never print.
-- Hover over or tap the circled question mark in Build a chord to learn about chord types, voicings and inversions. Tap it again, press Escape or tap outside the explanation to close it.
+- Hover over or tap the circled question mark in Build a chord to learn about chord types, voicings and inversions. Compact uses a simpler explanation for a parent and child to read together, with a listening activity; Expanded keeps the fuller explanation. Tap it again, press Escape or tap outside the explanation to close it.
 - Drag the Build a chord window by its header to clear the music. Its position stays put while comparing suggestions.
 - Build a chord offers root, chord type, voicing, inversions and optional colour tones. Previous and Next compare suggestions; the keyboard stays in place. Notes use the clef needing fewer ledger lines, with no prescribed fingering.
 - Drag the rectangle on the 88-key overview to move along the keyboard. Blue-green marks Middle C. There is one keyboard navigator.
