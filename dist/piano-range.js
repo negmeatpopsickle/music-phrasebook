@@ -16,3 +16,9 @@ export function overviewGrab(pointerRatio,viewport){
  return pointerRatio>=viewport.left&&pointerRatio<=viewport.left+viewport.size?pointerRatio-viewport.left:viewport.size/2;
 }
 export function overviewScroll(pointerRatio,grab,size,instrumentWidth){return Math.max(0,Math.min(1-size,pointerRatio-grab))*instrumentWidth;}
+
+// The green selection treatment doubles as the live playback display without
+// changing the actual editable selection or draft notes.
+export function highlightedPianoKeys(selected,sounding,playing){
+ return new Set(playing?sounding:selected);
+}

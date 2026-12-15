@@ -13,7 +13,7 @@ import {usesTouchControls,withoutShortcutHint} from './device.js';
 import {chordPanelFrame,clampPanelFrame,mountPanelDragging} from './chord-panel.js';
 import {ensurePracticeLayout,fitPracticeItem,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,appendPracticeItem,tidyPracticePhrases,practiceDropPosition} from './practice-layout.js';
 import {mountPracticeGestures} from './practice-gestures.js';
-import {WHITE_KEYS,pianoViewport,pianoOverview,overviewGrab,overviewScroll} from './piano-range.js';
+import {WHITE_KEYS,pianoViewport,pianoOverview,overviewGrab,overviewScroll,highlightedPianoKeys} from './piano-range.js';
 import {selectedPlayback,cursorPlayback} from './playback-state.js';
 import {mountPhraseReordering,revealPhraseTab} from './phrase-tabs.js';
 import {pageGeometry} from './page-layout.js';
@@ -252,7 +252,7 @@ mountPanelDragging(document,{viewport:()=>({width:window.innerWidth,height:windo
 mountChordHelp(document);
 function chordSuggestion(notes,enabled=true){
  const name=enabled?recognise(notes,song.key).split(' · ')[0]:'';
- return name?`<button id="use-chord" type="button" data-chord="${esc(name)}" aria-label="Possible name: ${esc(name)}. Use this chord name" title="Use ${esc(name)} as the chord name">Possible name: ${esc(name)}</button>`:'';
+ return name?`<button id="use-chord" type="button" data-chord="${esc(name)}" aria-label="Possible name: ${esc(name)}. Use this chord name" title="Use ${esc(name)} as the chord name">${esc(name)}</button>`:'';
 }
 function refreshExplorerView(){
  const draft=explorerDraft(explorerSession),panel=$('.explorer-panel');
@@ -323,9 +323,9 @@ function chordBuilderPanel(){
 function pianoEditTarget(){const items=selectionItems();return items.length===1&&event()?.pitches.length?event():null;}
 function updateOverviewKeys(chosen=null){
  if(!chosen){const target=pianoEditTarget();chosen=(target?pianoEditNotes(target.pitches,selected.pitch):pianoNotes).map(midi);}
- const selectedKeys=new Set(chosen),sounding=new Set(soundingPianoKeys),pressed=new Set(pressedPianoKeys.values());
+ const selectedKeys=highlightedPianoKeys(chosen,soundingPianoKeys,isPlaying),sounding=new Set(soundingPianoKeys),pressed=new Set(pressedPianoKeys.values());
  for(const key of $$('[data-overview-key]')){const n=Number(key.dataset.overviewKey);key.classList.toggle('chosen',selectedKeys.has(n));key.classList.toggle('sounding',sounding.has(n));key.classList.toggle('pressed',pressed.has(n));}
- for(const key of $$('#piano [data-key]')){key.classList.toggle('sounding',sounding.has(Number(key.dataset.key)));key.classList.toggle('pressed',pressed.has(Number(key.dataset.key)));}
+ for(const key of $$('#piano [data-key]')){const n=Number(key.dataset.key);key.classList.toggle('chosen',selectedKeys.has(n));key.classList.toggle('sounding',sounding.has(n));key.classList.toggle('pressed',pressed.has(n));}
 }
 function renderPiano(){const target=pianoEditTarget(),chosen=target?pianoEditNotes(target.pitches,selected.pitch):pianoNotes;const kb=$('#piano');if(!kb)return;let white=WHITE_KEYS.map(n=>keyboardPitch(n,'C'));kb.innerHTML=white.map(p=>`<button class="piano-white ${midi(p)===60?'middle-c':''} ${chosen.some(n=>midi(n)===midi(p))?'chosen':''}" data-key="${midi(p)}" aria-label="Piano ${pitchName(p)}" aria-pressed="${chosen.some(n=>midi(n)===midi(p))}">${keyboardLabel(p)}${midi(p)===60?'<small>Middle C</small>':''}</button>`).join('');white.slice(0,-1).forEach((p,i)=>{if([0,1,3,4,5].includes(p.step%7)){let n=midi(p)+1;kb.insertAdjacentHTML('beforeend',`<button class="piano-black ${chosen.some(p=>midi(p)===n)?'chosen':''}" data-key="${n}" aria-label="Piano ${esc(pitchName(pianoPitch(n)))}" aria-pressed="${chosen.some(p=>midi(p)===n)}" style="left:calc(${(i+1)/white.length*100}% - var(--black-key-half,13px))">${esc(keyboardLabel(pianoPitch(n)))}</button>`);}});updateOverviewKeys(chosen.map(midi));}
 function selectPhrase(id){selected={phrase:id,event:null};cursor={bar:0,beat:0,staff:0};clearPianoDraft();activePage=phrase()?.page||0;setView('create');renderPages();renderList();renderEditor();}
@@ -387,7 +387,7 @@ function showPlaybackFrame(frame){
  for(const svg of $$('svg[data-phrase]'))if(svg.dataset.phrase!==p.id)svg.querySelector('.playing-cursor')?.remove();
 }
 async function playPhrases(phrases,range=null){
- if(!phrases.length){toast('Add a phrase first.');return;}stopPlayback();isPlaying=true;renderPlaybackButton();
+ if(!phrases.length){toast('Add a phrase first.');return;}stopPlayback();isPlaying=true;renderPlaybackButton();updateOverviewKeys();
  playbackSources=new Map(phrases.map(p=>[p.id,p]));const sequence=phrases;try{await playback(song,phrases,()=>{},()=>{if(loop&&isPlaying)playPhrases(sequence,range);else stopPlayback();},{range,onFrame:showPlaybackFrame});}catch{stopPlayback();toast('Audio could not start. Tap Play to try again.');}
 }
 
@@ -639,7 +639,7 @@ $('#reset-spacing').onclick=()=>{if(phrase())mutate(()=>delete phrase().noteSpac
 // control or interfering with text selection and native clipboard shortcuts.
 document.addEventListener('pointerdown',e=>{
   if(e.target.closest('[data-chord-accidental]'))e.preventDefault();
-  for(const menu of $$('details[open]'))if(!menu.contains(e.target)){if(menu.matches('.chord-builder')&&e.target.closest('[data-key],.chord-name-field,#insert-piano,.piano-navigation'))continue;if(menu.matches('.chord-builder')&&explorerSession){cancelExplorer(false);requestAnimationFrame(()=>{const focused=document.activeElement,id=focused?.id,from=focused?.selectionStart,to=focused?.selectionEnd;renderPages();renderEditor();if(id){const replacement=document.getElementById(id);replacement?.focus({preventScroll:true});if(typeof from==='number')replacement?.setSelectionRange?.(from,to);}});}menu.open=false;if(menu.matches('.phrase-more'))moreOpen=false;if(menu.matches('.chord-builder')){builderOpen=false;const panel=menu.querySelector('.explorer-panel');if(panel?.matches(':popover-open'))panel.hidePopover();}}
+  for(const menu of $$('details[open]'))if(!menu.contains(e.target)){if(menu.matches('.chord-builder')&&e.target.closest('[data-key],.chord-name-field,#chord-suggestion,#insert-piano,.piano-navigation'))continue;if(menu.matches('.chord-builder')&&explorerSession){cancelExplorer(false);requestAnimationFrame(()=>{const focused=document.activeElement,id=focused?.id,from=focused?.selectionStart,to=focused?.selectionEnd;renderPages();renderEditor();if(id){const replacement=document.getElementById(id);replacement?.focus({preventScroll:true});if(typeof from==='number')replacement?.setSelectionRange?.(from,to);}});}menu.open=false;if(menu.matches('.phrase-more'))moreOpen=false;if(menu.matches('.chord-builder')){builderOpen=false;const panel=menu.querySelector('.explorer-panel');if(panel?.matches(':popover-open'))panel.hidePopover();}}
 },true);
 
 function resizePracticeWorkspace(){

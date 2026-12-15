@@ -44,9 +44,25 @@ test('mode switching reserves header and stave slots, with piano extras in a sep
 test('mobile has a shared single-row piano toolbar, no empty suggestion height and a usable resize handle',()=>{
  const css=source('workspace.css'),app=source('app.js'),js=source('workspace.js');
  assert.match(css,/grid-template-columns:minmax\(0,1fr\) max-content max-content/);
- assert.match(css,/\.chord-suggestion:empty\{display:none;height:0;min-height:0\}/);
+ assert.match(css,/\.chord-suggestion:empty\{visibility:hidden\}/);
  assert.match(css,/\.piano-resize\{flex:0 0 24px;min-height:24px;touch-action:none\}/);
  assert.match(app,/maxShare:narrow\?\.75:\.6/);
  assert.match(app,/if\(controlsMode==='compact'&&explorerSession\)cancelExplorer\(false\)/);
  assert.match(js,/advanced\.setAttribute\('data-expanded',''\)/);
+});
+
+test('possible chord names are placed in a non-collapsing slot to the right of Add/Done',()=>{
+ const css=source('workspace.css'),workspace=source('workspace.js'),app=source('app.js');
+ assert.match(workspace,/tools\.append\(q\('#insert-piano'\),q\('#chord-suggestion'\)\)/);
+ assert.doesNotMatch(workspace,/hints\.append\(q\('#chord-suggestion'\)/);
+ assert.match(css,/\.chord-toolbar-tools \.chord-suggestion\{display:block;flex:0 0 84px;width:84px;min-width:84px;height:36px/);
+ assert.match(css,/\.chord-suggestion:empty\{visibility:hidden\}/);
+ assert.match(css,/\.chord-toolbar-tools \.add-piano\{width:44px;min-width:44px\}/);
+ assert.match(app,/aria-label="Possible name: [^"]+/);
+});
+test('playback and selection share the same piano and overview highlight class',()=>{
+ const app=source('app.js'),css=source('workspace.css');
+ assert.match(app,/highlightedPianoKeys\(chosen,soundingPianoKeys,isPlaying\)/);
+ assert.equal((app.match(/key\.classList\.toggle\('chosen',selectedKeys\.has\(n\)\)/g)||[]).length,2);
+ assert.doesNotMatch(css,/\.overview-key\.sounding|\.piano-(?:white|black)\.sounding/);
 });
