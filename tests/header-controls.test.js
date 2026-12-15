@@ -40,3 +40,17 @@ test('song picker renders songs only, leaving New song to its dedicated button',
  const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),picker=app.match(/function renderSongPicker\(\)\{.*?\n\}/s)[0];
  assert.doesNotMatch(picker,/:new|New song|optgroup/);
 });
+
+test('playback keeps tempo left of Return to start, Loop and Play, in that order',()=>{
+ const line=html.match(/<div class="score-playback".*?\n/s)[0];
+ assert.ok(line.indexOf('class="practice-play-tools"')<line.indexOf('class="transport main-transport"'));
+ assert.deepEqual([...line.matchAll(/id="(return-start|loop-btn|play-all)"/g)].map(m=>m[1]),['return-start','loop-btn','play-all']);
+ const workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
+ assert.match(workspace,/line\.append\(q\('\.title-area'\),q\('\.view-switch'\),q\('\.score-playback'\)\)/);
+ assert.doesNotMatch(workspace,/main-transport[^\n]*insertBefore/);
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(css,/\.song-line \.main-transport\{margin-left:auto;flex:none\}/);
+ assert.match(css,/body \.song-line \.score-playback\{grid-column:3;grid-row:1;justify-self:end\}/);
+ assert.match(css,/body\[data-controls=compact\] \.song-line \.score-playback\{grid-column:2;grid-row:1\}/);
+ assert.match(css,/body\[data-controls=compact\] \.song-line \.score-playback\{grid-column:1\/-1;grid-row:2\}/);
+});

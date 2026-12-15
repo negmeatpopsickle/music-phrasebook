@@ -3,7 +3,7 @@
 export function organiseWorkspace(document,icon){
  const q=s=>document.querySelector(s),header=q('.app-header'),nav=header.querySelector('nav');
  const line=document.createElement('div');line.className='song-line';
- line.append(q('.title-area'),q('.score-playback'),q('.view-switch'));header.after(line);
+ line.append(q('.title-area'),q('.view-switch'),q('.score-playback'));header.after(line);
  header.insertBefore(q('#controls-mode'),nav);q('#keep-btn').hidden=true;
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
 
@@ -12,9 +12,6 @@ export function organiseWorkspace(document,icon){
  }
  for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
  const toolbar=q('.editor-toolbar');
- q('.main-transport').insertBefore(q('#play-all'),q('#return-start'));
-
-
  toolbar.prepend(q('.phrase-tabs'));
  q('.bar-tools').hidden=true;
  const more=document.createElement('details');more.id='stave-menu';more.className='tool-popover stave-menu';
