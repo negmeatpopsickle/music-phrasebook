@@ -1,5 +1,20 @@
 import {frequencyFor} from './tuner-model.js';
 
+// A plucked string starts bright, then loses its upper harmonics faster than
+// its fundamental. Keep every partial exactly in tune for comparing pitches.
+export function guitarPartials(note,sampleRate){
+ const fundamental=frequencyFor(note),pluck=.22,partials=[];
+ const sustain=Math.max(1.2,Math.min(3.2,2.4*(82.4069/fundamental)**.18));
+ for(let harmonic=1;harmonic<=16;harmonic++){
+  const frequency=fundamental*harmonic;if(frequency>=sampleRate/2)break;
+  const body=1/Math.sqrt(1+(frequency/3500)**4);
+  const amplitude=body*Math.abs(Math.sin(Math.PI*harmonic*pluck))/harmonic**1.15;
+  partials.push({frequency,amplitude,decay:sustain/(1+.45*(harmonic-1)**1.25)});
+ }
+ const total=partials.reduce((sum,p)=>sum+p.amplitude,0);
+ return partials.map(p=>({...p,amplitude:p.amplitude/total}));
+}
+
 // One reference note at a time, independent of the microphone and notebook audio.
 export function createTunerReference({AudioContext,onState}){
  let active=null,token=0;
@@ -30,12 +45,13 @@ export function createTunerReference({AudioContext,onState}){
    const context=session.context=new AudioContext();await context.resume();
    if(id!==token)return false;
    const now=context.currentTime,end=now+6,master=session.master=context.createGain();
-   master.gain.setValueAtTime(.0001,now);master.gain.linearRampToValueAtTime(.18,now+.015);
-   master.gain.exponentialRampToValueAtTime(.12,now+.15);master.gain.setValueAtTime(.12,end-.3);master.gain.exponentialRampToValueAtTime(.0001,end);
+   master.gain.setValueAtTime(.5,now);master.gain.setValueAtTime(.5,end-.12);master.gain.exponentialRampToValueAtTime(.0001,end);
    master.connect(context.destination);
-   [1,.22,.07].forEach((amplitude,index)=>{
+   guitarPartials(note,context.sampleRate).forEach(({frequency,amplitude,decay},index)=>{
     const oscillator=context.createOscillator(),gain=context.createGain();
-    oscillator.type='sine';oscillator.frequency.value=frequencyFor(note)*(index+1);gain.gain.value=amplitude;
+    oscillator.type='sine';oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(amplitude,now+.003);
+    gain.gain.setTargetAtTime(.0001,now+.003,decay);
     oscillator.connect(gain);gain.connect(master);session.voices.push({oscillator,gain});
     if(index===0)oscillator.onended=()=>{release(session);if(active===session){active=null;onState('stopped');}};
     oscillator.start(now);oscillator.stop(end+.02);
