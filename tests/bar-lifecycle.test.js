@@ -33,7 +33,7 @@ test('plus enters the new bar on beat one, retains the chosen stave, and refuses
  assert.deepEqual(appendBar(p,1),{bar:1,beat:0,staff:1});assert.equal(p.bars,2);assert.deepEqual(p.events,notes);
  p.clef='treble';assert.deepEqual(appendBar(p,1),{bar:2,beat:0,staff:0});p.bars=32;const before=structuredClone(p);assert.throws(()=>appendBar(p),/32 bars/);assert.deepEqual(p,before);
 });
-test('minus deletes the cursor bar across staves, shifts following notes and labels, and leaves a valid insertion point',async()=>{
+test('deleting a chosen bar shifts following notes and labels and leaves a valid insertion point',async()=>{
  const {deleteBarAt}=await import('../dist/bar-lifecycle.js');const s=freshSong(),p=s.phrases[0];p.clef='grand';p.bars=3;
  insertEvent(p,s,cursorAt(4,s,0),[spell(60)],1);insertEvent(p,s,cursorAt(4,s,1),[spell(48)],1);insertEvent(p,s,cursorAt(8,s,0),[spell(64)],1);p.chords=[{bar:1,beat:0,text:'C'},{bar:2,beat:0,text:'Em'}];p.barLyrics=['one','two','three'];
  assert.deepEqual(deleteBarAt(p,1,1),{bar:1,beat:0,staff:1});assert.equal(p.bars,2);assert.equal(p.events.length,1);assert.equal(p.events[0].bar,1);assert.equal(p.chords[0].text,'Em');assert.equal(p.chords[0].bar,1);assert.deepEqual(p.barLyrics,['one','three']);
