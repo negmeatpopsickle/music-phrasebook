@@ -34,7 +34,7 @@ import {ticks,TICKS,near,logicalEvent,insertEvent,resizeEvents,selectedItems,tri
 import {icon,iconButton,hydrateIcons} from './icons.js';
 import {chordInversions,editorPhrase,pianoContext,toggleChordPitch,pianoEditNotes,choosePianoNote,entryPitches,keyboardLabel,keyboardPitch} from './editor-view.js';
 import {durationInfo,KEYS,uid,midi,spell,pitchName,beats,makePhrase,recognise,transposed,validateSong,esc,geometry,phraseSVG,rebar,positionAt,pointToNote,keyLabel,removeBar,fitPhraseSpacing} from './music.js';
-import {audition,stop,playback} from './audio.js';
+import {audition,stop,playback,setPlaybackTempo} from './audio.js';
 import {download,exportPDF,safeName,cardHeight} from './pdf.js';
 import {pageLayout,pagePhraseSVG,practicePiece} from './page-layout.js';
 import {deleteNotebookSong,restoreNotebookSong,freshSong,hasContent,prepareNotebook,prepareStarterDraft,recoverLearningDrafts,prepareReadableNotebook} from './notebook.js';
@@ -681,8 +681,14 @@ $('#structure-rows').onclick=e=>{const b=e.target.closest('button');if(!b)return
 };
 $('#order-add').onclick=()=>mutate(()=>{song.playOrder=songOrder(song);if(song.playOrder.length>=300)throw Error('This song has reached 300 order entries.');song.playOrder.push({phrase:$('#order-add-phrase').value,times:1});});
 $('#order-new').onclick=()=>{addPhrase();renderStructure();};
-for(const [id,direction] of [['tempo-slower',-1],['tempo-faster',1]])$('#'+id).onclick=()=>mutate(()=>song.tempo=stepTempo(song.tempo,direction),{editor:false,details:true});
-$('#practice-tempo').onchange=e=>{const v=Number(e.target.value);if(!Number.isFinite(v)||v<20||v>300){e.target.value=song.tempo;toast('Choose 20 to 300 BPM.');return;}mutate(()=>song.tempo=v,{editor:false,details:true});};
+function changeTempo(value){
+ if(value===song.tempo)return;
+ undo.push(musicSnapshot(song));if(undo.length>80)undo.shift();redo=[];
+ song.tempo=value;setPlaybackTempo(value);queueSave();renderTempo();renderHistory();
+ for(const meta of $$('.paper-meta'))meta.innerHTML=`${esc(keyLabel(song.key))} · ${song.time.join('/')}<br>♩ = ${song.tempo}`;
+}
+for(const [id,direction] of [['tempo-slower',-1],['tempo-faster',1]])$('#'+id).onclick=()=>changeTempo(stepTempo(song.tempo,direction));
+$('#practice-tempo').onchange=e=>{const v=Number(e.target.value);if(!Number.isFinite(v)||v<20||v>300){e.target.value=song.tempo;toast('Choose 20 to 300 BPM.');return;}changeTempo(v);};
 
 function rawPendingHands(){if(!entryDetails.hands)return undefined;return [0,1].map(staff=>({staff,pitches:pianoNotes.filter(n=>(entryDetails.hands.find(g=>g.pitches.some(p=>midi(p)===midi(n)))?.staff??cursor.staff)===staff)}));}
 function pendingHands(){if(explorerSession){const targets=explorerSession.targets?.length?explorerSession.targets:explorerSession.target;return (explorerSession.target?placeExplorerEdit({notes:pianoNotes},phrase(),targets,cursor.staff):autoPlaceExplorerDraft({notes:pianoNotes},phrase().clef,cursor.staff)).hands;}return rawPendingHands();}
