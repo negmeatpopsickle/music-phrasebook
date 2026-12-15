@@ -126,7 +126,7 @@ function previewNotes(pitches,options={}){return audition(pitches,{...options,en
 function renderSongPicker(){
  const picker=$('#song-picker');if(!picker)return;
  const options=songOptions(db,songId,song),signature=JSON.stringify(options);
- if(picker.dataset.options!==signature){picker.innerHTML=options.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('')+'<optgroup label="Current song"><option value=":rename">Rename current song…</option></optgroup>';picker.dataset.options=signature;}
+ if(picker.dataset.options!==signature){picker.innerHTML=options.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('');picker.dataset.options=signature;}
  picker.value=songId;
 }
 function renderDetails(){renderSongPicker();$('#song-title').value=song.title;$('#composer').value=song.composer;$('#key').value=song.key;$('#time').value=song.time.join('/');renderTempo();$('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');}
@@ -400,7 +400,7 @@ function addBar(){if(!phrase()||phrase().bars>=32)return;mutate(()=>{clearPianoD
 function subtractBar(){if(!phrase()||phrase().bars<=1)return;const p=phrase(),bar=p.bars-1,hadContent=p.events.some(e=>e.bar===bar)||p.chords.some(c=>c.bar===bar)||barLyric(p,bar).trim();if(mutate(()=>{clearPianoDraft();clearSelection();cursor=deleteBarAt(p,bar,cursor.staff);},{followCursor:true})&&hadContent)toast('Bar '+(bar+1)+' removed. Undo restores it.');}
 $('#add-bar').onclick=addBar;$('#remove-bar').onclick=subtractBar;
 $('#quick-clef').onchange=()=>setClef($('#quick-clef').value);
-for(const [id,field]of [['composer','composer']]){let editing=false;$('#'+id).addEventListener('input',e=>{if(!editing){checkpoint();editing=true;}song[field]=e.target.value;queueSave();renderHistory();});$('#'+id).addEventListener('change',()=>{editing=false;changed({editor:false});});}$('#key').addEventListener('change',()=>mutate(()=>song.key=$('#key').value));$('#time').addEventListener('change',()=>{let time=$('#time').value.split('/').map(Number);mutate(()=>song=rebar(song,time),{details:true});cursor={bar:0,beat:0,staff:0};selected.pitch=null;renderDetails();renderEditor();});
+for(const [id,field]of [['song-title','title'],['composer','composer']]){let editing=false;$('#'+id).addEventListener('input',e=>{if(!editing){checkpoint();editing=true;}song[field]=e.target.value;queueSave();renderHistory();});$('#'+id).addEventListener('change',()=>{editing=false;changed({editor:false});});}$('#key').addEventListener('change',()=>mutate(()=>song.key=$('#key').value));$('#time').addEventListener('change',()=>{let time=$('#time').value.split('/').map(Number);mutate(()=>song=rebar(song,time),{details:true});cursor={bar:0,beat:0,staff:0};selected.pitch=null;renderDetails();renderEditor();});
 for(let [id,d]of [['transpose-up',1],['transpose-down',-1]])$('#'+id).onclick=()=>{if(song.phrases.some(p=>p.events.some(e=>e.pitches.some(n=>midi(n)+d<21||midi(n)+d>108)))){toast('A note would go beyond the piano range.');return;}mutate(()=>song=transposed(song,d),{details:true});toast(`Transposed to ${keyLabel(song.key)}.`);};
 $('#undo-btn').onclick=()=>history('undo');$('#redo-btn').onclick=()=>history('redo');$('#new-btn').onclick=()=>{$('#file-menu').open=false;newSong();};$('#add-phrase').onclick=addPhrase;$('#help-btn').onclick=()=>{$('#file-menu').open=false;$('#help-dialog').showModal();};$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());$$('dialog').forEach(mountOutsideDismiss);$('#notebook-tab').onclick=()=>{$('#file-menu').open=false;showSongs();};
 $('#create-view').onclick=()=>setView('create');$('#arrange-view').onclick=()=>setView('arrange');
@@ -458,7 +458,7 @@ $('#user-form').onsubmit=e=>{e.preventDefault();clearTimeout(saveTimer);if(!save
  catch(error){profileStore=before;db=activeProfile(profileStore).notebook;toast(error.message||'Could not save this user.');}
 };
 $('#about-btn').onclick=()=>{$('#file-menu').open=false;$('#about-dialog').showModal();};
-$('#keep-btn').onclick=()=>{clearTimeout(saveTimer);if(!song.title.trim()){if(save(true)){toast('Song saved. Give it a name to find it easily.');renameCurrentSong();}}else if(save(true))toast('Saved. You can reopen it in Saved songs.');else toast('Browser saving is unavailable. Use Save a copy to keep your song.');};
+$('#keep-btn').onclick=()=>{clearTimeout(saveTimer);if(!song.title.trim()){if(save(true)){toast('Song saved. Give it a name to find it easily.');$('#song-title').focus();}}else if(save(true))toast('Saved. You can reopen it in Saved songs.');else toast('Browser saving is unavailable. Use Save a copy to keep your song.');};
 $('#play-all').onclick=()=>{
  if(isPlaying){stopPlayback();return;}
  const p=phrase(),range=view==='create'&&p?(selectedPlayback(p,song,selectionItems(),selected.pitch)||cursorPlayback(p,song,cursor)):null;
@@ -667,16 +667,8 @@ mountPracticeGestures($('#papers'),{zoom:()=>zoom,find:id=>song.practiceLayout?.
 
 // A named phrase can occur more than once without moving its printed position.
 function makeVariation(id,index=null){mutate(()=>{const rows=songOrder(song);if(rows.length>=300)throw Error('This song has reached 300 order entries.');const p=duplicatePhrase(song,id);placePhrase(p);const at=index??rows.findIndex(r=>r.phrase===id);rows.splice(at<0?rows.length:at+1,0,{phrase:p.id,times:1});song.playOrder=rows;selected={phrase:p.id,event:null};cursor={bar:0,beat:0,staff:0};clearPianoDraft();});}
-function renameCurrentSong(){
- $('#song-title').value=song.title;$('#song-title-dialog').showModal();$('#song-title').focus();$('#song-title').select();
-}
-$('#song-title-form').onsubmit=e=>{
- e.preventDefault();const title=$('#song-title').value.trim().slice(0,200);
- if(title===song.title||mutate(()=>song.title=title,{editor:false,details:true}))$('#song-title-dialog').close();
-};
-$('#song-title-dialog').addEventListener('close',()=>$('#song-picker').focus({preventScroll:true}));
 $('#song-picker').onchange=e=>{
- const id=e.target.value;if(id===':rename'){renderSongPicker();renameCurrentSong();return;}if(id===songId)return;
+ const id=e.target.value;if(id===songId)return;
  if(pianoNotes.length||explorerSession){toast('Add or clear your chosen notes before switching songs.');renderSongPicker();return;}
  openSong(id);renderSongPicker();
 };
