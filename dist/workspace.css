@@ -22,7 +22,7 @@
 .score-menu .tool-panel>details{display:block;width:100%;margin:5px 0}
 .score-menu .tool-panel>details>summary{display:flex;align-items:center;justify-content:flex-start;width:100%;height:auto;min-height:44px;padding:8px;gap:10px;font-size:14px;list-style:none}
 .score-menu .tool-panel>details>.tool-panel{position:static;width:auto;box-shadow:none;border:0;border-radius:0;padding:8px 6px 16px;max-height:none}
-.score-menu #add-phrase{margin-top:8px;width:100%;font-size:14px}
+
 .piano-chord-menu>.tool-panel{bottom:calc(100% + 8px);top:auto;left:0;right:auto;width:340px;max-width:calc(100vw - 24px);max-height:65dvh;overflow:auto}
 @media screen{
  body:not(.arrange-view) .app-header{min-height:44px;height:44px;padding:2px 10px;gap:8px;flex-wrap:nowrap;max-width:none;width:100%;margin:0}
@@ -155,8 +155,8 @@
  body:not(.arrange-view) #editor .phrase-tabs{flex:1;min-width:100px;margin:0;gap:2px}
  body:not(.arrange-view) #editor .phrase-tabs #phrase-list{display:flex;flex:0 1 auto;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;min-width:0;gap:2px}
  body:not(.arrange-view) #editor .phrase-tabs .phrase-item{height:38px;min-height:38px;max-width:180px;padding:5px 12px;font-size:14px}
- body:not(.arrange-view) #editor .phrase-tabs #add-phrase{flex:none;min-height:38px;height:38px}
- body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor .phrase-tabs .phrase-item,body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor .phrase-tabs #add-phrase{height:44px;min-height:44px}
+
+ body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor .phrase-tabs .phrase-item{height:44px;min-height:44px}
 .score-playback .main-transport #play-all{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:80px;height:38px;min-height:38px;padding:5px 10px;font-size:14px;border:1px solid var(--green);border-radius:7px}
  body:is([data-controls=compact],[data-controls=expanded]) .score-playback .main-transport #play-all{height:44px;min-height:44px;min-width:84px;font-size:15px;padding:5px 10px}
  body:not(.arrange-view) #editor .score-menu{margin-left:0}
@@ -593,7 +593,7 @@
  body[data-controls] .song-line .view-switch .icon-button{width:36px;height:36px;min-height:36px;padding:8px}
  .song-line #practice-tempo{width:56px;height:36px;min-height:36px;font-size:16px}
  body[data-controls]:not(.arrange-view) #editor>.editor-toolbar{min-height:40px;gap:4px;padding:3px 5px}
- body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button,body[data-controls]:not(.arrange-view) #editor .phrase-tabs #add-phrase{width:34px;height:34px;min-height:34px;padding:7px}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button{width:34px;height:34px;min-height:34px;padding:7px}
  body[data-controls]:not(.arrange-view) #editor .phrase-tabs .phrase-item{height:36px;min-height:36px;padding:5px 9px;font-size:14px}
  body[data-controls]:not(.arrange-view) #editor .piano-section{padding:4px 6px;gap:5px 6px;grid-template-rows:auto auto minmax(64px,1fr) 36px}
  body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:5px 4px;margin:0}
@@ -633,7 +633,7 @@
 @media screen{
  .song-line .title-area{display:flex;align-items:center;gap:10px;min-width:0}
  .song-line .title-area #song-title{flex:1;min-width:0;width:0}
- .song-line #save-state{display:inline;position:static;flex:none;margin:0;padding:0;white-space:nowrap;font:13px/20px UI,system-ui,sans-serif;color:var(--muted);max-width:90px}
+ .song-line #save-state{display:inline;position:static;flex:none;margin:0;padding:0;white-space:nowrap;font:15px/20px UI,system-ui,sans-serif;color:var(--muted);max-width:100px}
  .song-line #save-state:empty{display:none}
  #stave-score-options #settings-btn{display:block;width:100%;text-align:left;min-height:40px;font-size:15px}
  #phrase-options-content:empty{display:none}
@@ -816,7 +816,7 @@
  body[data-controls]:not(.arrange-view) #editor .phrase-tabs #phrase-list{flex:1 1 0%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
  #editor .phrase-tabs #phrase-list::-webkit-scrollbar{display:none}
  body[data-controls]:not(.arrange-view) #editor .phrase-tabs .phrase-item{height:36px;min-height:36px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button,body[data-controls]:not(.arrange-view) #editor .phrase-tabs #add-phrase,body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools .icon-button{width:28px;height:36px;min-height:36px;padding:5px;flex-shrink:0}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button,body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools .icon-button{width:28px;height:36px;min-height:36px;padding:5px;flex-shrink:0}
  body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button svg{width:18px;height:18px}
  body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history{display:flex;flex:none;gap:0;margin:0;order:1}
  body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history #redo-btn{display:inline-flex}
@@ -1016,4 +1016,16 @@
 }
 @media screen and (max-width:700px){
  body[data-controls] .song-line .score-playback .main-transport :is(#return-start,#loop-btn){width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;padding:7px}
+}
+
+/* Keep the phrase actions fixed while the tabs scroll independently. */
+@media screen{
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history{display:flex;flex:none;gap:2px;align-items:center}
+ body[data-controls]:not(.arrange-view) #editor .history :is(#add-phrase,#delete-phrase){flex:none}
+ body .song-line .title-area #save-state{font-size:15px}
+}
+@media screen and (max-width:360px){
+ /* On the narrowest screens, Expanded gets a separate stave-tools row so the phrase names remain readable. */
+ body[data-controls=expanded]:not(.arrange-view) #editor>.editor-toolbar{flex-wrap:wrap;height:auto;min-height:42px}
+ body[data-controls=expanded]:not(.arrange-view) #editor .stave-quick-tools{flex-basis:100%;justify-content:flex-end}
 }

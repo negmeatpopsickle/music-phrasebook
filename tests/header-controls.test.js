@@ -29,3 +29,14 @@ test('the first-visit profile picker is hidden and mobile uses a small initial',
  assert.match(html,/<span id="profile-initial"><\/span>/);
  assert.match(html,/<select id="profile-picker"[^>]+hidden><\/select>/);
 });
+
+test('phrase add and delete are fixed beside undo and redo rather than inside the scrolling tab strip',()=>{
+ const tabs=html.match(/<div class="phrase-tabs">.*?<\/div><\/div>/s)[0];
+ assert.doesNotMatch(tabs,/id="(?:add-phrase|delete-phrase)"/);
+ const buttons=html.match(/<div class="history">.*?<\/div>/s)[0];
+ assert.deepEqual([...buttons.matchAll(/id="([^"]+)"/g)].map(m=>m[1]),['undo-btn','redo-btn','add-phrase','delete-phrase']);
+});
+test('song picker renders songs only, leaving New song to its dedicated button',()=>{
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),picker=app.match(/function renderSongPicker\(\)\{.*?\n\}/s)[0];
+ assert.doesNotMatch(picker,/:new|New song|optgroup/);
+});

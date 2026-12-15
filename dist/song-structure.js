@@ -22,3 +22,11 @@ export function validateSongStructure(song){
  if(song.playOrder!=null&&(!Array.isArray(song.playOrder)||song.playOrder.length>300||song.playOrder.some(r=>!r||!song.phrases.some(p=>p.id===r.phrase)||!Number.isInteger(r.times)||r.times<1||r.times>8)))throw Error('Invalid song playing order.');
  for(const p of song.phrases)if(p.reminder!=null&&(typeof p.reminder!=='string'||p.reminder.length>400))throw Error('Invalid phrase reminder.');
 }
+
+// Removing a phrase also removes its occurrences in the playing order.
+export function removePhrase(song,id){
+ const index=song.phrases.findIndex(p=>p.id===id);if(index<0)return null;
+ song.phrases.splice(index,1);
+ if(song.playOrder)song.playOrder=song.playOrder.filter(row=>row.phrase!==id);
+ return song.phrases[Math.min(index,song.phrases.length-1)]?.id??null;
+}
