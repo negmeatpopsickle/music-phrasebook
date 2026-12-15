@@ -1,3 +1,4 @@
+import {songOptions,readSavedSong} from './song-picker.js';
 import {writeChordLabel} from './chord-labels.js';
 import {chordHelp,mountChordHelp} from './chord-help.js';
 import {chordMoveItems,chordDropPosition,moveChord,nextOpenBeat} from './chord-move.js';
@@ -115,7 +116,7 @@ function save(explicit=false){try{
  if(hasContent(song)||explicit||db.songs[songId]){const previous=latest?.profiles?.[profileStore.activeProfile]?.notebook?.songs?.[songId]??latest?.songs?.[songId];db.songs[songId]={song:structuredClone(song),updated:previous&&JSON.stringify(previous.song)===JSON.stringify(song)?previous.updated:Date.now()};db.active=songId;db.draft=null;}else{db.draft=structuredClone(song);db.active=null;}
  if(latest)mergeOtherProfiles(profileStore,latest);activeProfile(profileStore).notebook=db;
  const text=JSON.stringify(profileStore);if(text!==recent)localStorage.setItem(STORAGE,text);
- storedNotebook=JSON.stringify(db);storageOK=true;lastSaveError=null;$('#save-state').dataset.failed='false';$('#save-state').title='';$('#save-state').textContent=hasContent(song)||db.songs[songId]?'Saved':'';sizeSongTitle();return true;
+ storedNotebook=JSON.stringify(db);storageOK=true;lastSaveError=null;$('#save-state').dataset.failed='false';$('#save-state').title='';$('#save-state').textContent=hasContent(song)||db.songs[songId]?'Saved':'';sizeSongTitle();renderSongPicker();return true;
  }catch(error){storageOK=false;$('#save-state').textContent='Not saved';sizeSongTitle();const message=error.message?.startsWith('This notebook changed')?error.message:'Browser saving failed. Use Save a copy to keep your song before leaving.';if(lastSaveError!==message){lastSaveError=message;toast(message);}$('#save-state').dataset.failed='true';$('#save-state').title=message;return false;}}
 function queueSave(){clearTimeout(saveTimer);save();}
 function checkpoint(){stopPlayback();undo.push(musicSnapshot(song));if(undo.length>80)undo.shift();redo=[];}
@@ -129,7 +130,13 @@ function syncScoreActions(){for(const b of $$('[data-toolbar-action]'))b.disable
 function renderHistory(){$('#undo-btn').disabled=!undo.length;$('#redo-btn').disabled=!redo.length;$('#layout-undo').disabled=!layoutUndo.length;$('#layout-redo').disabled=!layoutRedo.length;syncScoreActions();}
 function renderTempo(){const value=song.tempo;$('#practice-tempo').value=value;$('#tempo-slower').disabled=value<=20;$('#tempo-faster').disabled=value>=300;}
 function previewNotes(pitches,options={}){return audition(pitches,{...options,enabled:selectionSound,selectionCount:selectionItems().length});}
-function renderDetails(){$('#song-title').value=song.title;$('#composer').value=song.composer;$('#key').value=song.key;$('#time').value=song.time.join('/');renderTempo();$('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');sizeSongTitle();}
+function renderSongPicker(){
+ const picker=$('#song-picker');if(!picker)return;
+ const options=songOptions(db,songId,song),signature=JSON.stringify(options);
+ if(picker.dataset.options!==signature){picker.innerHTML=options.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('');picker.dataset.options=signature;}
+ picker.value=songId;picker.disabled=options.length<=1;
+}
+function renderDetails(){renderSongPicker();$('#song-title').value=song.title;$('#composer').value=song.composer;$('#key').value=song.key;$('#time').value=song.time.join('/');renderTempo();$('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');sizeSongTitle();}
 function renderList(){const list=$('#phrase-list'),scroll=list.scrollLeft;list.innerHTML=song.phrases.map(p=>`<div class="phrase-tab"><button class="phrase-item ${p.id===selected.phrase?'active':''}" data-select="${p.id}" aria-pressed="${p.id===selected.phrase}" title="Hold and drag to reorder · double-tap to rename">${esc(p.name||'Phrase')}</button></div>`).join('');list.scrollLeft=scroll;}
 let lastPhraseTap=null;
 function renamePhrase(id){renamePhraseId=id;$('#rename-title').value=song.phrases.find(p=>p.id===id)?.name||'';$('#rename-dialog').showModal();$('#rename-title').focus();$('#rename-title').select();}
@@ -381,7 +388,7 @@ async function playPhrases(phrases,range=null){
  playbackSources=new Map(phrases.map(p=>[p.id,p]));const sequence=phrases;try{await playback(song,phrases,()=>{},()=>{if(loop&&isPlaying)playPhrases(sequence,range);else stopPlayback();},{range,onFrame:showPlaybackFrame});}catch{stopPlayback();toast('Audio could not start. Tap Play to try again.');}
 }
 
-function openSong(id){clearTimeout(saveTimer);if(!save())return;clearPianoDraft();moreOpen=false;builderOpen=false;songId=id;song=structuredClone(db.songs[id].song);selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;stopPlayback();renderDetails();changed();$('#songs-dialog').close();}
+function openSong(id){clearTimeout(saveTimer);const next=readSavedSong(db,id,()=>save());if(!next)return false;clearPianoDraft();moreOpen=false;builderOpen=false;songId=id;song=next;selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;stopPlayback();renderDetails();changed();$('#songs-dialog').close();return true;}
 function showSongs(){
   clearTimeout(saveTimer);save();
   const entries=Object.entries(db.songs).sort((a,b)=>b[1].updated-a[1].updated);
@@ -672,6 +679,16 @@ function renderStructure(){
  $('#order-add-phrase').innerHTML=song.phrases.map(p=>`<option value="${p.id}">${esc(p.name||'Phrase')}</option>`).join('');
 }
 $('#song-order-btn').onclick=()=>{renderStructure();$('#structure-dialog').showModal();};
+$('#song-picker').onchange=e=>{
+ const id=e.target.value;if(id===songId)return;
+ if(pianoNotes.length||explorerSession){toast('Add or clear your chosen notes before switching songs.');renderSongPicker();return;}
+ openSong(id);renderSongPicker();
+};
+$('#tuner-link').onclick=e=>{
+ if(pianoNotes.length||explorerSession){e.preventDefault();toast('Add or clear your chosen notes before opening the tuner.');return;}
+ if(!save()){e.preventDefault();return;}
+ stopPlayback();$('#file-menu').open=false;
+};
 $('#structure-rows').onchange=e=>{const t=e.target;if(t.dataset.orderName){mutate(()=>song.phrases.find(p=>p.id===t.dataset.orderName).name=t.value.slice(0,150),{structure:false});for(const input of $$('[data-order-name]'))if(input.dataset.orderName===t.dataset.orderName&&input!==t)input.value=t.value.slice(0,150);}else if(t.dataset.orderTimes!=null){const n=Number(t.value);if(!Number.isInteger(n)||n<1||n>8){toast('Choose 1 to 8 plays.');renderStructure();return;}mutate(()=>{song.playOrder=songOrder(song);song.playOrder[Number(t.dataset.orderTimes)].times=n;},{structure:false});}};
 $('#structure-rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.orderEdit){$('#structure-dialog').close();selectPhrase(d.orderEdit);}

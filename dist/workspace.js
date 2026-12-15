@@ -3,11 +3,12 @@
 export function organiseWorkspace(document,icon){
  const q=s=>document.querySelector(s),header=q('.app-header'),nav=header.querySelector('nav');
  const line=document.createElement('div');line.className='song-line';
- line.append(q('.title-area'),q('.score-playback'),q('.view-switch'));header.after(line);
+ const picker=document.createElement('label');picker.className='song-switcher';picker.innerHTML='<span>Saved songs</span><select id="song-picker" aria-label="Switch saved song"></select>';
+ line.append(q('.title-area'),picker,q('.score-playback'),q('.view-switch'));header.after(line);
  header.insertBefore(q('#controls-mode'),nav);q('#keep-btn').hidden=true;
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
- const files=q('#file-menu .menu');files.append(q('#song-order-btn'));
- q('.title-area').append(q('#save-state'));
+ const order=q('#song-order-btn');order.className='icon-button song-order-title';order.innerHTML=icon('tidy');order.removeAttribute('data-expanded');order.setAttribute('aria-label','Song order');order.title='Song order';
+ q('.title-area').append(order,q('#save-state'));
  for(const [id,name,label] of [['layout-add-phrase','music','Add phrase'],['layout-add-text','text','Add text'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases']]){
   const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
  }
