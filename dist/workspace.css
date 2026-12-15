@@ -962,7 +962,7 @@
 @media screen{
  body .song-line{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;height:auto;min-height:48px}
  body .song-line .title-area{grid-column:1;grid-row:1;display:flex;align-items:center;gap:8px;min-width:0}
- body .song-line .song-title-control{display:flex;flex:1;min-width:0;max-width:480px;height:44px;border:1px solid #bacabc;border-radius:7px;background:white}
+ body .song-line .song-title-control{display:flex;flex:0 1 auto;min-width:0;max-width:100%;width:var(--song-title-width,220px);height:44px;border:1px solid #bacabc;border-radius:7px;background:white}
  body .song-line .song-title-control:focus-within{outline:2px solid #398b76;outline-offset:2px}
  body .song-line .song-title-control #song-title{flex:1;align-self:stretch;min-width:0;max-width:none;width:0;height:100%;min-height:0;margin:0;padding:5px 12px;border:0;border-radius:7px 0 0 7px;background:transparent;color:var(--green);font:24px/1.3 Display,Georgia,serif;box-shadow:none;outline:0}
  .song-picker-arrow{display:flex;position:relative;flex:0 0 40px;align-items:center;justify-content:center;min-width:40px;height:100%;border-left:1px solid #bacabc;border-radius:0 7px 7px 0;background:#f0f5ed;color:var(--green)}
