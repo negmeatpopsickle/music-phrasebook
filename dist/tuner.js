@@ -1,8 +1,9 @@
 import {TUNINGS,PITCH_NAMES,frequencyFor,noteName,centsFrom,tuningState,closestString,detectPitch} from './tuner-model.js';
 import {createTunerMicrophone} from './tuner-microphone.js';
+import {createTunerReference} from './tuner-reference.js';
 const $=s=>document.querySelector(s),storageKey='music-phrasebook-tuning-v1';
 let saved;try{saved=JSON.parse(localStorage.getItem(storageKey));}catch{}
-let tuning=tuningState(saved),selected=null,detected=null,highlight=null,history=[],lastSignal=0;
+let tuning=tuningState(saved),selected=null,detected=null,highlight=null,history=[],lastSignal=0,referenceString=null;
 const preset=$('#tuning-preset');preset.innerHTML=TUNINGS.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')+'<option value="custom">Custom tuning</option>';
 function keepTuning(){
  try{localStorage.setItem(storageKey,JSON.stringify(tuning));$('#tuning-storage').textContent='Your tuning is saved on this browser.';}
@@ -18,7 +19,9 @@ function resetReading(){
  document.querySelectorAll('.in-tune').forEach(el=>el.classList.remove('in-tune'));showSelection();
 }
 function renderTuning(){
+ reference.stop();
  preset.value=tuning.preset;
+ $('#reference-strings').innerHTML=tuning.notes.map((note,index)=>`<button type="button" class="reference-string" data-play-string="${index}" aria-label="Play string ${tuning.notes.length-index}, ${noteName(note)}" style="--string-weight:${(1+3*(tuning.notes.length-index)/tuning.notes.length).toFixed(2)}px"><span class="string-number" aria-hidden="true">${tuning.notes.length-index}</span><span class="reference-note"><strong>${noteName(note)}</strong><small>${frequencyFor(note).toFixed(1)} Hz</small></span><span class="string-line" aria-hidden="true"></span><span class="string-play" aria-hidden="true">▶</span></button>`).join('');
  $('#string-targets').innerHTML=tuning.notes.map((note,index)=>`<button type="button" data-tune-string="${index}" aria-label="Tune string ${tuning.notes.length-index}, ${noteName(note)}" aria-pressed="false"><small>String ${tuning.notes.length-index}</small><strong>${noteName(note)}</strong><small>${frequencyFor(note).toFixed(1)} Hz</small></button>`).join('');
  $('#string-settings').innerHTML=tuning.notes.map((note,index)=>`<div class="string-setting"><span>String ${tuning.notes.length-index}</span><label>Note<select data-string-note="${index}" aria-label="Note for string ${tuning.notes.length-index}">${PITCH_NAMES.map((name,pc)=>`<option value="${pc}" ${pc===note%12?'selected':''} ${12*(Math.floor(note/12))+pc<21?'disabled':''}>${name}</option>`).join('')}</select></label><label>Octave<select data-string-octave="${index}" aria-label="Octave for string ${tuning.notes.length-index}">${Array.from({length:7},(_,octave)=>`<option value="${octave}" ${octave===Math.floor(note/12)-1?'selected':''} ${(octave+1)*12+note%12<21?'disabled':''}>${octave}</option>`).join('')}</select></label><button type="button" data-remove-string="${index}" aria-label="Remove string ${tuning.notes.length-index}" ${tuning.notes.length===1?'disabled':''}>×</button></div>`).join('');
  $('#add-string').disabled=tuning.notes.length>=12;selected=null;resetReading();keepTuning();
@@ -37,10 +40,24 @@ function readPitch(samples,rate){
  $('#tuning-meter').setAttribute('aria-valuenow',String(Math.max(-50,Math.min(50,rounded))));$('#tuning-meter').setAttribute('aria-valuetext',feedback);
  showSelection();document.querySelectorAll('[data-tune-string]').forEach((button,i)=>button.classList.toggle('in-tune',inTune&&i===index));
 }
+const reference=createTunerReference({AudioContext:window.AudioContext||window.webkitAudioContext,onState(state,note){
+ const playing=state==='playing',starting=state==='starting';
+ $('#reference-state').textContent=playing?`Playing string ${tuning.notes.length-referenceString} · ${noteName(note)}`:starting?'Starting sound…':state==='error'?note:'Tap a string to hear its note.';
+ $('#reference-state').classList.toggle('error',state==='error');$('#stop-reference').disabled=!playing&&!starting;
+ document.querySelectorAll('[data-play-string]').forEach((button,index)=>button.classList.toggle('playing',playing&&index===referenceString));
+}});
 const microphone=createTunerMicrophone({mediaDevices:navigator.mediaDevices,AudioContext:window.AudioContext||window.webkitAudioContext,onData:readPitch,requestFrame:fn=>requestAnimationFrame(fn),cancelFrame:id=>cancelAnimationFrame(id),onState(state,message){
  const listening=state==='listening',starting=state==='starting';$('#listen').textContent=listening?'Stop tuner':starting?'Cancel':'Start tuner';$('#mic-state').textContent=message;$('#mic-state').classList.toggle('error',state==='error');
  resetReading();$('#tuning-feedback').textContent=listening?'Play one open string and let it ring.':starting?'Waiting for microphone permission.':state==='error'?message:'Press Start tuner to listen.';
 }});
+function showMode(ear){
+ reference.stop();microphone.stop();
+ $('#ear-view').hidden=!ear;$('#microphone-view').hidden=ear;
+ $('#ear-mode').setAttribute('aria-pressed',String(ear));$('#microphone-mode').setAttribute('aria-pressed',String(!ear));
+}
+$('#ear-mode').onclick=()=>showMode(true);$('#microphone-mode').onclick=()=>showMode(false);
+$('#reference-strings').onclick=e=>{const button=e.target.closest('[data-play-string]');if(!button)return;referenceString=Number(button.dataset.playString);void reference.play(tuning.notes[referenceString]);};
+$('#stop-reference').onclick=()=>reference.stop();
 $('#listen').onclick=()=>microphone.running()?microphone.stop():void microphone.start();
 $('#auto-string').onclick=()=>{selected=null;resetReading();};
 $('#string-targets').onclick=e=>{const button=e.target.closest('[data-tune-string]');if(!button)return;selected=Number(button.dataset.tuneString);resetReading();};
@@ -52,5 +69,6 @@ $('#string-settings').onchange=e=>{
 };
 $('#string-settings').onclick=e=>{const button=e.target.closest('[data-remove-string]');if(!button||tuning.notes.length<=1)return;tuning.notes.splice(Number(button.dataset.removeString),1);tuning.preset='custom';renderTuning();};
 $('#add-string').onclick=()=>{if(tuning.notes.length>=12)return;tuning.notes.push(Math.min(95,tuning.notes.at(-1)+5));tuning.preset='custom';renderTuning();};
-window.addEventListener('pagehide',()=>microphone.stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)microphone.stop();});
+function stopTuner(){reference.stop();microphone.stop();}
+window.addEventListener('pagehide',stopTuner);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTuner();});
 renderTuning();
