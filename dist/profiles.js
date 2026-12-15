@@ -16,15 +16,22 @@ export function prepareProfiles(saved){
  return {format:FORMAT,version:1,activeProfile:id,profiles:{[id]:{id,name:'My notebook',notebook}}};
 }
 export function activeProfile(state){return state.profiles[state.activeProfile];}
+// The initial automatic notebook has no chosen user name. Naming it preserves its music.
+export function profileWelcome(state){
+ const users=Object.values(state.profiles),current=activeProfile(state);
+ const unnamed=users.length===1&&current.name==='My notebook'&&current.named!==true;
+ return {greeting:unnamed?'Welcome':'Welcome, '+current.name,unnamed,users:users.map(({id,name})=>({id,name})),multiple:users.length>1};
+}
+
 function cleanName(state,name,except=null){
  const value=String(name).trim();if(!value||value.length>60)throw Error('Choose a user name of 1 to 60 characters.');
  if(Object.values(state.profiles).some(p=>p.id!==except&&p.name.toLocaleLowerCase()===value.toLocaleLowerCase()))throw Error('That user name already exists.');return value;
 }
 export function addProfile(state,name){
  if(Object.keys(state.profiles).length>=50)throw Error('This browser already has 50 users.');
- const value=cleanName(state,name),id=uid();state.profiles[id]={id,name:value,notebook:emptyNotebook()};return id;
+ const value=cleanName(state,name),id=uid();state.profiles[id]={id,name:value,named:true,notebook:emptyNotebook()};return id;
 }
-export function renameProfile(state,id,name){if(!state.profiles[id])throw Error('Choose a user.');state.profiles[id].name=cleanName(state,name,id);}
+export function renameProfile(state,id,name){if(!state.profiles[id])throw Error('Choose a user.');state.profiles[id].name=cleanName(state,name,id);state.profiles[id].named=true;}
 // Persist the proposed switch before exposing its songs, so a failed write cannot lose a draft.
 export function selectProfile(state,id,persist){
  if(!state.profiles[id])throw Error('Choose a user.');const before=state.activeProfile;state.activeProfile=id;

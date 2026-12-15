@@ -8,7 +8,7 @@ import {stepTempo} from './tempo.js';
 import {withBeatGuides} from './beat-guides.js';
 import {mountOutsideDismiss} from './dialogs.js';
 import {musicSnapshot,restoreMusic,layoutSnapshot,restoreLayout} from './edit-history.js';
-import {prepareProfiles,activeProfile,addProfile,renameProfile,selectProfile,mergeOtherProfiles,removeProfile} from './profiles.js';
+import {prepareProfiles,activeProfile,profileWelcome,addProfile,renameProfile,selectProfile,mergeOtherProfiles,removeProfile} from './profiles.js';
 import {usesTouchControls,withoutShortcutHint} from './device.js';
 import {chordPanelFrame,clampPanelFrame,mountPanelDragging} from './chord-panel.js';
 import {ensurePracticeLayout,fitPracticeItem,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,appendPracticeItem,tidyPracticePhrases,practiceDropPosition} from './practice-layout.js';
@@ -426,14 +426,24 @@ $('#signature-form').onsubmit=e=>{e.preventDefault();const time=$('#signature-ti
 document.addEventListener('keydown',e=>{if(e.target.closest('[data-edit-signature]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();showSignatureMenu(e.target.closest('[data-edit-signature]'));}},true);
 
 
-let editingProfile=null;
+let editingProfile=null,namingCurrent=false;
+function renderProfileWelcome(){
+ const {greeting,users,multiple}=profileWelcome(profileStore),picker=$('#profile-picker');
+ $('#profile-greeting').textContent=greeting;$('#profile-greeting').title=greeting;
+ $('#add-user-quick').hidden=multiple;$('#profile-picker-arrow').hidden=!multiple;
+ const signature=JSON.stringify(users);
+ if(picker.dataset.options!==signature){picker.innerHTML=users.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<optgroup label="Actions"><option value=":new">Create a user</option></optgroup>';picker.dataset.options=signature;}
+ picker.value=profileStore.activeProfile;
+}
 function renderProfiles(){
+ renderProfileWelcome();
  const current=profileStore.activeProfile;
  $('#local-users').innerHTML=Object.values(profileStore.profiles).map(p=>`<div class="local-user"><button type="button" data-local-user="${p.id}" aria-pressed="${p.id===current}"><strong>${esc(p.name)}</strong><small>${Object.keys(p.notebook.songs).length} songs${p.id===current?' · Current':''}</small></button><button type="button" data-rename-user="${p.id}" aria-label="Rename ${esc(p.name)}">Rename</button><button type="button" class="danger" data-remove-user="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('');
  $('#users-btn').textContent='Users · '+activeProfile(profileStore).name;$('#user-view-label').textContent='View for '+activeProfile(profileStore).name;$('#user-controls-mode').value=controlsMode;
 }
 function loadLocalUser(id){
  if(id===profileStore.activeProfile){$('#users-dialog').close();return;}
+ if(pianoNotes.length||explorerSession){toast('Add or clear your chosen notes before switching users.');return;}
  clearTimeout(saveTimer);if(!save()){toast('Save a copy before switching users; browser saving is unavailable.');return;}
  try{db=selectProfile(profileStore,id,text=>localStorage.setItem(STORAGE,text));}catch{toast('Could not switch users. Your current songs are still open.');return;}
  openActiveNotebook();
@@ -445,14 +455,25 @@ function openActiveNotebook(){
  songId=db.active&&db.songs[db.active]?db.active:uid();song=structuredClone(db.songs[songId]?.song||db.draft||freshSong());selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;
  selectionSound=db.preferences?.selectionSound!==false;showBeatGuides=db.preferences?.beatGuides!==false;controlsMode=controlMode(db.preferences?.controlsMode);applyControlMode();preferredPianoShare=db.preferences?.pianoShare??.4;resetPiano();setView('create');renderDetails();renderList();renderHistory();renderEditor();fitPage();save();renderProfiles();$('#users-dialog').close();
 }
-$('#users-btn').onclick=()=>{$('#file-menu').open=false;editingProfile=null;$('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';renderProfiles();$('#users-dialog').showModal();};
-$('#local-users').onclick=e=>{const remove=e.target.closest('[data-remove-user]');if(remove){requestRemoveUser(remove.dataset.removeUser);return;}const choose=e.target.closest('[data-local-user]'),rename=e.target.closest('[data-rename-user]');if(choose){loadLocalUser(choose.dataset.localUser);return;}if(rename){editingProfile=rename.dataset.renameUser;$('#user-name').value=profileStore.profiles[editingProfile].name;$('#user-form-title').textContent='Rename user';$('#user-submit').textContent='Save name';$('#user-name').focus();$('#user-name').select();}};
+function openUsers(nameCurrent=false){
+ $('#file-menu').open=false;namingCurrent=nameCurrent;editingProfile=nameCurrent?profileStore.activeProfile:null;
+ $('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';
+ renderProfiles();$('#users-dialog').showModal();if(nameCurrent)$('#user-name').focus();
+}
+$('#users-btn').onclick=()=>openUsers();
+$('#add-user-quick').onclick=()=>openUsers(profileWelcome(profileStore).unnamed);
+$('#profile-picker').onchange=e=>{
+ const id=e.target.value;renderProfileWelcome();
+ if(id===':new'){openUsers();return;}
+ loadLocalUser(id);
+};
+$('#local-users').onclick=e=>{const remove=e.target.closest('[data-remove-user]');if(remove){requestRemoveUser(remove.dataset.removeUser);return;}const choose=e.target.closest('[data-local-user]'),rename=e.target.closest('[data-rename-user]');if(choose){loadLocalUser(choose.dataset.localUser);return;}if(rename){namingCurrent=false;editingProfile=rename.dataset.renameUser;$('#user-name').value=profileStore.profiles[editingProfile].name;$('#user-form-title').textContent='Rename user';$('#user-submit').textContent='Save name';$('#user-name').focus();$('#user-name').select();}};
 function requestRemoveUser(id){
  clearTimeout(saveTimer);if(!save()){toast('Save a copy first; browser saving is unavailable.');return;}
  const user=profileStore.profiles[id];if(!user)return;const count=Object.keys(user.notebook.songs).length,last=Object.keys(profileStore.profiles).length===1;
  confirmAction('Remove '+user.name+'?',`This removes this user's notebook, including ${count} saved ${count===1?'song':'songs'} and their voicings. Save any songs you want to keep first.${last?' A fresh notebook will open afterwards.':''}`,()=>{
   const wasActive=profileStore.activeProfile===id;
-  try{removeProfile(profileStore,id,text=>localStorage.setItem(STORAGE,text));db=activeProfile(profileStore).notebook;editingProfile=null;$('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';if(wasActive)openActiveNotebook();else renderProfiles();toast('User removed.');}
+  try{removeProfile(profileStore,id,text=>localStorage.setItem(STORAGE,text));db=activeProfile(profileStore).notebook;editingProfile=null;namingCurrent=false;$('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';if(wasActive)openActiveNotebook();else renderProfiles();toast('User removed.');}
   catch{db=activeProfile(profileStore).notebook;toast('Could not remove the user. Their songs are unchanged.');}
  },'Remove user');
 }
@@ -460,9 +481,9 @@ window.addEventListener('storage',e=>{
  if(e.key!==STORAGE||!e.newValue)return;
  try{const latest=prepareProfiles(JSON.parse(e.newValue));if(latest.removedProfiles?.includes(profileStore.activeProfile)){profileStore=latest;openActiveNotebook();toast('This user was removed in another tab.');}else{mergeOtherProfiles(profileStore,latest);renderProfiles();}}catch{}
 });
-$('#user-form').onsubmit=e=>{e.preventDefault();clearTimeout(saveTimer);if(!save()){toast('Browser saving is unavailable. Save a copy first.');return;}
+$('#user-form').onsubmit=e=>{e.preventDefault();if(!editingProfile&&(pianoNotes.length||explorerSession)){toast('Add or clear your chosen notes before creating a user.');return;}clearTimeout(saveTimer);if(!save()){toast('Browser saving is unavailable. Save a copy first.');return;}
  const before=structuredClone(profileStore);
- try{if(editingProfile){renameProfile(profileStore,editingProfile,$('#user-name').value);localStorage.setItem(STORAGE,JSON.stringify(profileStore));editingProfile=null;$('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';renderProfiles();}
+ try{if(editingProfile){renameProfile(profileStore,editingProfile,$('#user-name').value);localStorage.setItem(STORAGE,JSON.stringify(profileStore));editingProfile=null;$('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';renderProfiles();if(namingCurrent)$('#users-dialog').close();namingCurrent=false;}
  else{const id=addProfile(profileStore,$('#user-name').value);localStorage.setItem(STORAGE,JSON.stringify(profileStore));loadLocalUser(id);}}
  catch(error){profileStore=before;db=activeProfile(profileStore).notebook;toast(error.message||'Could not save this user.');}
 };
