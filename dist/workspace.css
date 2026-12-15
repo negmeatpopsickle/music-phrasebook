@@ -958,21 +958,23 @@
  .simple-explorer .chord-education{bottom:154px;max-height:calc(100% - 170px)}
 }
 
-/* The boxed title is the song switcher, with no second title or order control. */
+/* Edit the title on the left; only the attached arrow opens the song list. */
 @media screen{
  body .song-line{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;height:auto;min-height:48px}
  body .song-line .title-area{grid-column:1;grid-row:1;display:flex;align-items:center;gap:8px;min-width:0}
- body .song-line #song-picker{flex:1;min-width:0;max-width:480px;width:100%;height:44px;min-height:44px;margin:0;padding:5px 34px 5px 12px;border:1px solid #bacabc;border-radius:7px;background:white;color:var(--green);font:24px/1.3 Display,Georgia,serif;text-overflow:ellipsis}
- body .song-line #song-picker:focus-visible{outline:2px solid #398b76;outline-offset:2px}
- #song-picker option,#song-picker optgroup{font:16px/1.4 UI,system-ui,sans-serif}
+ body .song-line .song-title-control{display:flex;flex:1;min-width:0;max-width:480px;height:44px;border:1px solid #bacabc;border-radius:7px;background:white}
+ body .song-line .song-title-control:focus-within{outline:2px solid #398b76;outline-offset:2px}
+ body .song-line .song-title-control #song-title{flex:1;align-self:stretch;min-width:0;max-width:none;width:0;height:100%;min-height:0;margin:0;padding:5px 12px;border:0;border-radius:7px 0 0 7px;background:transparent;color:var(--green);font:24px/1.3 Display,Georgia,serif;box-shadow:none;outline:0}
+ .song-picker-arrow{display:flex;position:relative;flex:0 0 40px;align-items:center;justify-content:center;min-width:40px;height:100%;border-left:1px solid #bacabc;border-radius:0 7px 7px 0;background:#f0f5ed;color:var(--green)}
+ .song-picker-arrow>svg{width:20px;height:20px;pointer-events:none}
+ .song-picker-arrow:hover,.song-picker-arrow:focus-within{background:#e2ecdf}
+ body .song-line .song-picker-arrow #song-picker{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;cursor:pointer;font:16px/1.4 UI,system-ui,sans-serif}
+ #song-picker option{color:#293b32;background:white;font:16px/1.4 UI,system-ui,sans-serif}
  body .song-line #save-state{align-self:center}
  body .song-line .score-playback{grid-column:2;grid-row:1}
  body .song-line .view-switch{grid-column:3;grid-row:1}
  #file-menu .menu>a{display:flex;align-items:center;min-height:40px;padding:8px 10px;color:inherit;text-decoration:none;font:14px/1.4 UI,system-ui,sans-serif;border-radius:4px}
  #file-menu .menu>a:hover,#file-menu .menu>a:focus-visible{background:var(--soft)}
- #song-title-dialog{width:min(460px,calc(100vw - 24px));padding:24px}
- #song-title-dialog label{display:grid;gap:7px;font-size:14px}
- #song-title-dialog #song-title{width:100%;height:44px;min-height:44px;font:18px/1.4 UI,system-ui,sans-serif}
 }
 @media screen and (max-width:900px){
  body .song-line{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
@@ -980,5 +982,6 @@
  body .song-line .score-playback{grid-column:1/-1;grid-row:2}
 }
 @media screen and (max-width:700px){
- body .song-line #song-picker{height:40px;min-height:40px;font-size:20px;padding:5px 26px 5px 8px}
+ body .song-line .song-title-control{height:40px}
+ body .song-line .song-title-control #song-title{font-size:20px;padding:5px 8px}
 }
