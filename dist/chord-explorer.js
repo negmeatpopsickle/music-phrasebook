@@ -1,3 +1,4 @@
+import {writeChordLabel} from './chord-labels.js';
 import {builderChord,builderRoot,defaultBuilderState,CHORD_CHOICES} from './chord-builder.js';
 import {midi,spell,uid,invertChord} from './music.js';
 import {chordHarmony} from './chord-harmony.js';
@@ -168,8 +169,6 @@ export function applyExploredChord(p,s,targetId,draft){
   const staff=copy.clef==='grand'?group.staff:0,source=targets.find(e=>(p.clef==='bass'?1:e.staff)===group.staff),id=source?.id||(groups.length===1?target.id:uid()),e={...(source||target),id,staff,pitches:group.pitches,lyric:source?.lyric||(groups.length===1?target.lyric:''),tieFrom:false,tieTo:false};
   delete e.tieGroup;copy.events.push(e);ids.push(id);
  }
- const label=copy.chords.find(c=>c.bar===target.bar&&Math.abs(c.beat-target.beat)<1e-8);
- if(label){label.text=draft.label;}
- else if(draft.label.trim())copy.chords.push({bar:target.bar,beat:target.beat,text:draft.label});
+ writeChordLabel(copy,target,draft.label);
  validateRhythm(copy,s);Object.assign(p,copy);return ids;
 }

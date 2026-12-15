@@ -1,3 +1,4 @@
+import {distinctChordLabels} from './chord-labels.js';
 import {validatePracticeLayout} from './practice-validation.js';
 import {validateSongStructure} from './song-structure.js';
 import {barLyric,lyricFit,phraseLyricsVisible} from './bar-lyrics.js';
@@ -183,7 +184,7 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
       }
     }
     if(staves.length===2)new VF.StaveConnector(staves[0],staves[1]).setType(VF.StaveConnector.type.BRACE).setContext(ctx).draw();
-    for(const c of p.chords.filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt({...g,rows:[row]},p,s,c.bar,c.beat).x,lines=labelLines(c,row,g),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label${selected?.chord?.bar===c.bar&&near(selected.chord.beat,c.beat)?' chord-label-selected':''}" role="button" tabindex="0" aria-label="Edit chord name ${esc(c.text)}" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
+    for(const c of distinctChordLabels(p.chords).filter(c=>row.bars.some(b=>b.bar===c.bar))){const x=positionAt({...g,rows:[row]},p,s,c.bar,c.beat).x,lines=labelLines(c,row,g),y=row.top-25-(lines.length-1)*16;ctx.out.push(`<text x="${x-3}" y="${y}" class="chord-label${selected?.chord?.bar===c.bar&&near(selected.chord.beat,c.beat)?' chord-label-selected':''}" role="button" tabindex="0" aria-label="Edit chord name ${esc(c.text)}" data-chord-bar="${c.bar}" data-chord-beat="${c.beat}">${lines.map((l,i)=>`<tspan x="${x-3}" dy="${i?16:0}">${esc(l)}</tspan>`).join('')}</text>`);}
     row.reminderLines.forEach((text,i)=>ctx.out.push(`<text x="18" y="${row.reminderY+i*16}" class="practice-reminder" font-family="Arial" font-size="12" fill="#56645b">${esc(text)}</text>`));
     for(const bar of row.bars){const text=phraseLyricsVisible(p)?barLyric(p,bar.bar):'';if(text){const width=bar.width-22,fit=lyricFit(text,width);ctx.out.push(`<text x="${bar.x+bar.width/2}" y="${row.lyricY}" text-anchor="middle" class="lyric bar-lyric" data-lyric-bar="${bar.bar}" style="font-size:${fit.fontSize}px;letter-spacing:${fit.spacing}px" ${fit.length>=width-1?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(text)}</text>`);}}
 

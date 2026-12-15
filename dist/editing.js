@@ -15,7 +15,7 @@ export function copyMusic(p,s,ids,pitch=null){
     e.tieTo=Boolean(e.tieTo&&chosen.some(i=>copied.has(i.event.id)&&i.event.tieGroup===e.tieGroup&&i.at===at+item.length));
     if(!e.tieFrom&&!e.tieTo)delete e.tieGroup;
   }
-  const m=measureTicks(s),chords=p.chords.filter(c=>chosen.some(i=>i.event.staff===0&&i.at===c.bar*m+ticks(c.beat))).map(c=>({at:c.bar*m+ticks(c.beat)-from,text:c.text}));
+  const m=measureTicks(s),chords=chosen.length===1&&pitch!=null?[]:p.chords.filter(c=>chosen.some(i=>i.event.staff===0&&i.at===c.bar*m+ticks(c.beat))).map(c=>({at:c.bar*m+ticks(c.beat)-from,text:c.text}));
   return {format:'piano-phrase-selection',version:1,span:end-from,events,chords};
 }
 export function clipboardText(clip){return marker+JSON.stringify(clip);}

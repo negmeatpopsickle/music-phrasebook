@@ -27,7 +27,7 @@ The included `netlify.toml` sets the publish directory and response headers. Cha
 - The single-line piano toolbar puts chord controls on the left, note lengths in the middle and playback/editing on the right. It scrolls sideways on narrow screens.
 - New songs start with one treble-clef bar. Older untouched starter drafts are updated once to the same single-bar start, while saved songs and edited drafts keep their bars. Choose a note length, tap piano keys and press Add. Select a chord to edit it, or double-tap a notehead to edit one note.
 - The editor uses a shared, evenly spaced beat grid across both clefs.
-- Tap a chord name above the stave to edit it or remove it with the trash button. Deleting a written chord also clears its name.
+- Tap a chord name above the stave to edit it or remove it with the trash button. Deleting a written chord also clears its name. Bass accompaniment and individual chord tones do not inherit names when duplicated; names chosen in the builder or entered by you stay above the stave.
 - Faint beat guides mark cursor positions in each editor bar, following the time signature. Switch them off in the stave menu; they never print.
 - Hover over or tap the circled question mark in Build a chord to learn about chord types, voicings and inversions. Compact uses a simpler explanation for a parent and child to read together, with a listening activity; Expanded keeps the fuller explanation. Tap it again, press Escape or tap outside the explanation to close it.
 - Drag the Build a chord window by its header to clear the music. Its position stays put while comparing suggestions.
