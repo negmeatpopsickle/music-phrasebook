@@ -51,6 +51,6 @@ test('playback keeps tempo left of Return to start, Loop and Play, in that order
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
  assert.match(css,/\.song-line \.main-transport\{margin-left:auto;flex:none\}/);
  assert.match(css,/body \.song-line \.score-playback\{grid-column:3;grid-row:1;justify-self:end\}/);
- assert.match(css,/body\[data-controls=compact\] \.song-line \.score-playback\{grid-column:2;grid-row:1\}/);
- assert.match(css,/body\[data-controls=compact\] \.song-line \.score-playback\{grid-column:1\/-1;grid-row:2\}/);
+ assert.match(css,/body \.song-line \.score-playback\{grid-column:1\/-1;grid-row:2\}/);
+ assert.doesNotMatch(css,/body\[data-controls=compact\] \.song-line[^\n]*grid-column:/);
 });

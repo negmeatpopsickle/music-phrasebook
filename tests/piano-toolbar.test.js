@@ -11,7 +11,8 @@ test('successful autosaves leave no label; saving failures remain visible',()=>{
 });
 test('piano controls contain adjacent copy, paste, duplicate and a rightmost sound toggle',()=>{
  const workspace=source('workspace.js'),app=source('app.js');
- assert.match(workspace,/actions\.append\(q\('#copy-notes'\),q\('#paste-notes'\),q\('#duplicate-note'\),q\('#delete-note'\),q\('#selection-sound'\)\)/);
+ assert.match(workspace,/actions\.append\(q\('#delete-note'\),q\('#selection-sound'\)\)/);
+ assert.match(workspace,/q\('#copy-notes'\),q\('#paste-notes'\),q\('#duplicate-note'\)/);
  assert.doesNotMatch(app,/hear-piano|clear-piano/);
  assert.equal((app.match(/data-expanded data-chord-accidental=/g)||[]).length,2);
  const sound={},other={},parent={lastElementChild:other,classList:{contains:()=>true},append(el){assert.equal(el,sound);this.lastElementChild=el;}};
@@ -20,7 +21,20 @@ test('piano controls contain adjacent copy, paste, duplicate and a rightmost sou
 });
 test('compact duration controls have equal-width side columns and remain centered on phones',()=>{
  const css=source('workspace.css');
- assert.match(css,/body\[data-controls=compact\][^\n]*\.piano-entry-toolbar\{grid-template-columns:minmax\(0,1fr\) max-content minmax\(0,1fr\)/);
- assert.match(css,/body\[data-controls=compact\][^\n]*\.piano-toolbar-middle\{justify-self:center\}/);
- assert.match(css,/body\[data-controls=compact\][^\n]*\.piano-toolbar-middle\{grid-column:2;grid-row:2\}/);
+ assert.match(css,/body\[data-controls\][^\n]*\.piano-entry-toolbar\{grid-template-columns:minmax\(0,1fr\) max-content minmax\(0,1fr\)/);
+ assert.match(css,/body\[data-controls\][^\n]*\.piano-toolbar-middle\{justify-self:center\}/);
+ assert.match(css,/body\[data-controls\][^\n]*\.piano-toolbar-middle\{grid-column:2;grid-row:2\}/);
+});
+
+test('mode switching reserves header, stave and piano advanced slots rather than changing the shared grid',()=>{
+ const css=source('workspace.css'),workspace=source('workspace.js');
+ assert.match(css,/\[data-reserve-expanded\]\{visibility:hidden;pointer-events:none\}/);
+ assert.match(css,/\.song-line \.view-switch\{display:flex!important;visibility:hidden;pointer-events:none\}/);
+ assert.match(css,/\[data-chord-accidental\]\{display:inline-flex!important;visibility:hidden;pointer-events:none\}/);
+ assert.match(css,/\.stave-expanded-tools\{--stave-slot:44px;display:grid;grid-template-columns:repeat\(4,var\(--stave-slot\)\);grid-template-rows:44px/);
+ assert.match(css,/\.piano-expanded-tools\{[^}]*height:44px/);
+ assert.match(workspace,/toolbar\.replaceChildren\(left,middle,actions,advanced,parked\)/);
+ assert.match(workspace,/middle\.append\(q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
+ assert.match(workspace,/rhythm\.append\(\.\.\.middle\.querySelectorAll/);
+ assert.equal((workspace.match(/setAttribute\('data-reserve-expanded',''\)/g)||[]).length,2);
 });

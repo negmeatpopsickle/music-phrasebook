@@ -19,7 +19,8 @@ export function organiseWorkspace(document,icon){
  const quick=document.createElement('div');quick.className='stave-quick-tools';quick.setAttribute('role','group');quick.setAttribute('aria-label','Stave display');
  quick.innerHTML=`<button type="button" id="lyrics-toggle" data-expanded class="icon-button" data-icon="lyrics" aria-label="Lyrics" title="Lyrics" aria-pressed="false">${icon('lyrics')}</button><button type="button" id="beat-guides-toggle" data-expanded class="icon-button" data-icon="beats" aria-label="Beat guides" title="Beat guides" aria-pressed="true">${icon('beats')}</button>`;
  const repeat=document.createElement('button');repeat.id='repeat-selection';repeat.className='icon-button';repeat.setAttribute('data-expanded','');repeat.setAttribute('aria-label','Repeat selected bars');repeat.title='Repeat selected bars';repeat.innerHTML=icon('bar-repeat');
- quick.append(q('#spacing-menu'),repeat,more);toolbar.append(quick);
+ const advanced=document.createElement('div');advanced.className='stave-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded stave controls');
+ advanced.append(...quick.children,q('#spacing-menu'),repeat);quick.append(more);toolbar.append(advanced,quick);
  const settings=q('#settings-panel');settings.hidden=false;q('#stave-menu>.tool-panel').prepend(settings);
  const oldRepeat=q('#repeat-menu');q('#stave-menu>.tool-panel').append(q('#copy-bar-next'));oldRepeat.hidden=true;document.body.append(oldRepeat);
  for(const id of ['staff-menu']){
@@ -39,11 +40,17 @@ export function organisePiano(document){
  const scroll=document.createElement('div');scroll.className='piano-toolbar-scroll';scroll.setAttribute('aria-label','Piano controls');toolbar.before(scroll);scroll.append(toolbar);
  const left=document.createElement('div');left.className='piano-chord-column piano-toolbar-left';
  const field=metadata.querySelector('.chord-name-field'),notes=metadata.querySelector('.piano-names');notes.classList.add('piano-inline-notes');left.append(field,tools,notes);tools.classList.add('chord-toolbar-tools');
- const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.append(q('.piano-duration'),q('#insert-rest'),q('#multi-select'));
+ const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.append(q('.piano-duration'),q('#insert-rest'));
  tools.insertBefore(q('#insert-piano'),tools.querySelector('.chord-builder'));
- const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.append(q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'),q('#delete-note'),q('#selection-sound'));
+ const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.append(q('#delete-note'),q('#selection-sound'));
+ const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
+ const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
+ rhythm.append(...middle.querySelectorAll('.duration-tools > [data-expanded],.duration-tools > #triplet-toggle,.duration-tools > #tie-toggle'));
+ const edits=document.createElement('div');edits.className='expanded-edit-tools';
+ edits.append(q('#multi-select'),q('#invert-chord-down'),q('#invert-chord-up'),q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
+ advanced.append(rhythm,edits);
  const parked=q('.edit-end-tools');parked.className='piano-hidden-controls';parked.hidden=true;
- toolbar.replaceChildren(left,middle,actions,parked);metadata.remove();
+ toolbar.replaceChildren(left,middle,actions,advanced,parked);metadata.remove();
  const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(q('#chord-suggestion'),...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
  q('.piano-destination').remove();q('.piano-header').hidden=true;
  const gap=q('.bar-rhythm');if(gap)q('#phrase-options-content').append(gap);
