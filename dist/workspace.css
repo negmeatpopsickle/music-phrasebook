@@ -330,8 +330,9 @@
 
 /* Phrase tabs stay ordinary tap targets until a horizontal drag begins. */
 @media screen{
- body:not(.arrange-view) #editor .phrase-tab{position:relative;touch-action:pan-y;user-select:none}
- body:not(.arrange-view) #editor .phrase-tab .phrase-item{touch-action:pan-y;cursor:grab}
+ body:not(.arrange-view) #editor .phrase-tab{position:relative;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+ body:not(.arrange-view) #editor .phrase-tab .phrase-item{touch-action:manipulation;cursor:grab;-webkit-touch-callout:none}
+ #phrase-list .phrase-tab.hold-ready .phrase-item{outline:1px solid var(--green);outline-offset:-1px;background:var(--soft)}
  #phrase-list.reordering{cursor:grabbing;scroll-behavior:auto}
  #phrase-list .phrase-tab.dragging{z-index:2;opacity:.72;pointer-events:none}
  #phrase-list .phrase-tab.dragging .phrase-item{cursor:grabbing;box-shadow:0 2px 6px #244d4325}
@@ -813,7 +814,7 @@
  .song-line .tempo-stepper #practice-tempo{width:52px;height:36px;min-height:36px;padding:4px 2px}
  body[data-controls]:not(.arrange-view) #editor>.editor-toolbar{flex-wrap:nowrap;gap:3px;height:42px;min-height:42px;padding:3px 4px}
  body[data-controls]:not(.arrange-view) #editor .phrase-tabs{flex:1 1 0%;min-width:0;order:0;padding-right:5px;border-right:1px solid #cbd6cc;gap:0;align-items:center}
- body[data-controls]:not(.arrange-view) #editor .phrase-tabs #phrase-list{flex:1 1 0%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ body[data-controls]:not(.arrange-view) #editor .phrase-tabs #phrase-list{flex:1 1 0%;min-width:0;max-width:none;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:manipulation}
  #editor .phrase-tabs #phrase-list::-webkit-scrollbar{display:none}
  body[data-controls]:not(.arrange-view) #editor .phrase-tabs .phrase-item{height:36px;min-height:36px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body[data-controls]:not(.arrange-view) #editor .editor-toolbar .icon-button,body[data-controls]:not(.arrange-view) #editor .editor-toolbar .stave-quick-tools .icon-button{width:28px;height:36px;min-height:36px;padding:5px;flex-shrink:0}
@@ -879,7 +880,7 @@
 @media screen{
  body.arrange-view #arrangement{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:var(--practice-height,calc(100dvh - 120px));min-height:260px;overflow:visible;position:sticky;top:0;box-sizing:border-box}
  #arrangement .practice-toolbar,#arrangement .layout-inspector{position:relative;top:auto;margin-bottom:0;border-radius:0}
- #arrangement #papers{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 8px 20px;scroll-padding-top:12px;scrollbar-gutter:stable;touch-action:pan-x pan-y}
+ #arrangement #papers{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 8px 20px;scroll-padding-top:12px;scrollbar-gutter:stable;touch-action:manipulation}
  #arrangement .paper-wrap{flex:none}
  #arrangement .practice-add-page{display:block;width:auto;margin:12px auto;min-height:40px;padding:8px 18px;font-size:14px}
  #practice-first-page,#practice-site-top{width:34px;height:34px;min-height:34px;padding:7px;flex:none}
