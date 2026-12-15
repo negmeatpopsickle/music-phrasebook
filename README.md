@@ -2,6 +2,19 @@
 
 A personal music notebook for choosing piano voicings, learning passages and building up a complete song. Compact offers semibreves, minims and crotchets for simple entry. Compact chord building offers Major and Minor types. Expanded adds the full chord-type list, quavers, semiquavers, dotted notes and more notation and voicing tools.
 
+## Licence and commercial enquiries
+
+Copyright (c) 2026 Robert Dempsey. The original project is **source-available**, under the [Music Phrasebook Noncommercial and State-School Licence](LICENSE.txt). It is not offered under MIT, AGPL or another open-source licence.
+
+- Personal learning, noncommercial projects and ordinary state-school teaching are free, including use by salaried state-school teachers.
+- Private institutions and private tuition providers require a separate paid commercial agreement, even when a particular offering is free or the institution is a nonprofit. A learner's own independent personal practice remains free wherever they study.
+- Resale, commercial hosting, rebranding or integration into a commercial course, platform, subscription or service requires a separate paid commercial agreement. Offering the tool free does not make a commercial activity noncommercial.
+- Keep attribution and licence notices when sharing permitted copies or adaptations. Your music and exported practice pages do not become subject to this software licence merely because you made them with the app.
+
+For commercial permission and agreed fees, email [hello@robertdempsey.ie](mailto:hello@robertdempsey.ie). No automatic fee or royalty is imposed by the licence. The full terms in `LICENSE.txt` govern; this paragraph is a summary. Third-party libraries and fonts retain their own licences in `dist/licenses/` and `dist/vendor/README.md`.
+
+The build copies `LICENSE.txt` to `dist/licence.txt` so the same full terms are available from About on the website. Before proposing substantial code contributions, contact Robert to agree the permissions needed for this licensing model; contributors retain their rights unless separately agreed.
+
 ## Run locally
 
 There is no build or dependency installation step. Serve the static app:
