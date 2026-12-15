@@ -322,7 +322,7 @@
  body:not(.arrange-view) #editor .piano-controls{gap:0}
  body:not(.arrange-view) #editor .piano-controls .add-piano{min-width:64px}
  body:not(.arrange-view) #editor .piano-chord-menu>summary,body:not(.arrange-view) #editor .builder-trigger{width:32px;padding:6px}
- body:not(.arrange-view) #editor .piano-controls>#hear-piano{display:none}
+
  .practice-section>.tool-panel{position:fixed;left:8px;top:200px}
  body:not(.arrange-view) #editor .piano-duration>span{display:none}
 }
@@ -616,7 +616,7 @@
  body[data-controls]:not(.arrange-view) #editor .piano-controls>.icon-button,body[data-controls]:not(.arrange-view) #editor #selection-sound{width:34px;height:36px;min-height:36px;padding:7px}
  body[data-controls]:not(.arrange-view) #editor .piano-controls .add-piano{height:36px;min-height:36px;min-width:72px;padding:4px 8px;font-size:14px}
  body[data-controls]:not(.arrange-view) #editor .icon-button svg{width:20px;height:20px}
- body[data-controls]:not(.arrange-view) #editor .piano-controls #hear-piano{display:none}
+
  .overview-octave{font-size:11px}
 }
 
@@ -678,7 +678,7 @@
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-actions>.icon-button,body[data-controls]:not(.arrange-view) #editor #selection-sound{width:34px;height:36px;min-height:36px;padding:7px;flex-shrink:0}
  body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;height:36px;min-height:36px;min-width:68px;width:auto;margin:0 6px 0 0;padding:5px 8px;font-size:14px;white-space:nowrap}
  body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano svg{width:18px;height:18px;flex:none}
- body[data-controls]:not(.arrange-view) #editor #hear-piano,body[data-controls=expanded]:not(.arrange-view) #editor #copy-notes{display:inline-flex!important;align-items:center;justify-content:center}
+ body[data-controls=expanded]:not(.arrange-view) #editor #copy-notes{display:inline-flex!important;align-items:center;justify-content:center}
  body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar .icon-button svg{width:20px;height:20px}
  body[data-controls]:not(.arrange-view) #editor .piano-hidden-controls,body[data-controls]:not(.arrange-view) #editor .piano-header{display:none!important}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-hints{display:block;grid-column:1/-1;grid-row:2;min-width:0;min-height:28px}
@@ -1029,4 +1029,20 @@
  /* On the narrowest screens, Expanded gets a separate stave-tools row so the phrase names remain readable. */
  body[data-controls=expanded]:not(.arrange-view) #editor>.editor-toolbar{flex-wrap:wrap;height:auto;min-height:42px}
  body[data-controls=expanded]:not(.arrange-view) #editor .stave-quick-tools{flex-basis:100%;justify-content:flex-end}
+}
+
+/* Compact keeps the note lengths centred between equally sized side tracks. */
+@media screen{
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-entry-toolbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);min-width:0}
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:0 1 182px;min-width:90px;width:182px}
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-toolbar-middle{justify-self:center}
+ body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{justify-self:end}
+}
+@media screen and (max-width:760px){
+ /* On phones keep compact controls visible, with the chord entry row above the centred durations. */
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-entry-toolbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);row-gap:4px}
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-toolbar-left{grid-column:1/-1;grid-row:1;width:100%;justify-content:space-between}
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:1 1 155px;min-width:0;width:auto}
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-toolbar-middle{grid-column:2;grid-row:2}
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{grid-column:3;grid-row:2;justify-self:end}
 }
