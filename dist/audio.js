@@ -44,7 +44,7 @@ export async function playback(song,phrases,onEvent,onEnd,{onFrame,range}={}){
  const notes=plan.events.filter(e=>!e.tieFrom&&e.pitches.length).map(e=>{
   let end=e.end,next=e,guard=0;
   while(next.tieTo&&guard++<128){next=plan.events.find(n=>n.phrase===e.phrase&&n.tieGroup===e.tieGroup&&n.tieFrom&&near(n.start,end));if(!next)break;end=next.end;}
-  return {event:e,start:e.start,end:e.start+(end-e.start)*.94,handles:null,when:null};
+  return {event:e,start:e.start,end:e.start+(end-e.start)*(e.staccato===true&&!e.tieTo?0.45:0.94),handles:null,when:null};
  });
  const session={clock,revision:0,schedule(){
   for(const timer of timers)clearTimeout(timer);timers=[];
