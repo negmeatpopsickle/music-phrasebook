@@ -103,6 +103,14 @@ function clearSelection(){delete selected.chord;tripletAssist=false;multiSelect=
 function syncSelection(){const items=selectionItems();selected.events=items.map(e=>e.event.id);selected.event=items[0]?.event.id||null;if(items.length!==1)selected.pitch=null;if(items.length){duration=items[0].length/TICKS;}else duration=entryDuration;}
 function setSelection(ids,pitch=null){delete selected.chord;selected.emptyBar=null;selected.events=[...ids];selected.event=ids[0]||null;selected.pitch=pitch;syncSelection();const items=selectionItems();if(items.length>1&&!isPlaying)stop();if(items.length){const lane=items.some(i=>i.event.staff===cursor.staff)?cursor.staff:items[0].event.staff;cursor=snapInsertion(phrase(),song,cursorAt(Math.max(...items.filter(i=>i.event.staff===lane).map(i=>i.at+i.length))/TICKS,song,lane));}}
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3600);}
+function sizeSongTitle(){
+ const input=$('#song-title'),control=input?.closest('.song-title-control');if(!input||!control)return;
+ const style=getComputedStyle(input),box=getComputedStyle(control),mirror=document.createElement('span');
+ mirror.setAttribute('aria-hidden','true');mirror.style.cssText='position:fixed;left:-10000px;top:0;visibility:hidden;white-space:pre;pointer-events:none';mirror.style.font=style.font;mirror.style.letterSpacing=style.letterSpacing;mirror.textContent=input.value||input.placeholder;document.body.append(mirror);
+ const padding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0),border=(parseFloat(box.borderLeftWidth)||0)+(parseFloat(box.borderRightWidth)||0),arrow=control.querySelector('.song-picker-arrow').getBoundingClientRect().width;
+ const width=Math.ceil(mirror.getBoundingClientRect().width+padding+border+arrow+6);mirror.remove();control.style.setProperty('--song-title-width',width+'px');
+}
+$('#song-title').addEventListener('input',sizeSongTitle);window.addEventListener('resize',sizeSongTitle);document.fonts?.ready.then(sizeSongTitle);
 function save(explicit=false){try{
  if(startupStorageError)throw Error('Existing browser storage could not be opened. Save a copy of your song before leaving.');
  const recent=localStorage.getItem(STORAGE),latest=recent?JSON.parse(recent):null;assertCurrentNotebook(latest,profileStore.activeProfile,storedNotebook);
@@ -126,10 +134,10 @@ function previewNotes(pitches,options={}){return audition(pitches,{...options,en
 function renderSongPicker(){
  const picker=$('#song-picker');if(!picker)return;
  const options=songOptions(db,songId,song),signature=JSON.stringify(options);
- if(picker.dataset.options!==signature){picker.innerHTML=options.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('');picker.dataset.options=signature;}
+ if(picker.dataset.options!==signature){picker.innerHTML=options.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('')+'<optgroup label="Actions"><option value=":new">New song</option></optgroup>';picker.dataset.options=signature;}
  picker.value=songId;
 }
-function renderDetails(){renderSongPicker();$('#song-title').value=song.title;$('#composer').value=song.composer;$('#key').value=song.key;$('#time').value=song.time.join('/');renderTempo();$('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');}
+function renderDetails(){renderSongPicker();$('#song-title').value=song.title;$('#composer').value=song.composer;$('#key').value=song.key;$('#time').value=song.time.join('/');renderTempo();$('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');sizeSongTitle();}
 function renderList(){const list=$('#phrase-list'),scroll=list.scrollLeft;list.innerHTML=song.phrases.map(p=>`<div class="phrase-tab"><button class="phrase-item ${p.id===selected.phrase?'active':''}" data-select="${p.id}" aria-pressed="${p.id===selected.phrase}" title="Hold and drag to reorder · double-tap to rename">${esc(p.name||'Phrase')}</button></div>`).join('');list.scrollLeft=scroll;}
 let lastPhraseTap=null;
 function renamePhrase(id){renamePhraseId=id;$('#rename-title').value=song.phrases.find(p=>p.id===id)?.name||'';$('#rename-dialog').showModal();$('#rename-title').focus();$('#rename-title').select();}
@@ -393,7 +401,7 @@ function showSongs(){
 function setView(next){view=next;mountPlayback(document,next==='arrange');document.body.classList.toggle('arrange-view',next==='arrange');window.scrollTo(0,0);$('#editor').hidden=next!=='create';$('#arrangement').hidden=next!=='arrange';$('#create-view').setAttribute('aria-pressed',next==='create');$('#arrange-view').setAttribute('aria-pressed',next==='arrange');if(next==='arrange')fitPage();else requestAnimationFrame(()=>{resizePiano();fitEditorScore(true);});}
 
 function resetPiano(){Object.assign(builderState,defaultBuilderState(song.key));builderKey=song.key;builderSong=songId;duration=entryDuration=1;tripletAssist=false;multiSelect=false;clearPianoDraft();centerPiano=true;}
-function newSong(){clearTimeout(saveTimer);if(!save())return;songId=uid();song=freshSong();selected={phrase:song.phrases[0].id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;resetPiano();stopPlayback();setView('create');renderDetails();changed();}
+function newSong(){clearTimeout(saveTimer);if(!save())return false;songId=uid();song=freshSong();selected={phrase:song.phrases[0].id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;resetPiano();stopPlayback();setView('create');renderDetails();changed();return true;}
 $('#key').innerHTML=['Major','Minor'].map(group=>`<optgroup label="${group}">${Object.keys(KEYS).filter(k=>k.endsWith('m')===(group==='Minor')).map(k=>`<option value="${k}">${keyLabel(k)}</option>`).join('')}</optgroup>`).join('');
 function setClef(clef){if(!phrase())return;const was=phrase().clef;mutate(()=>{phrase().clef=clef;cursor.staff=0;clearSelection();selected.pitch=null;});if(was==='grand'&&clef!=='grand'&&phrase().events.some(e=>e.staff===1))toast('Bass stave hidden. Its notes are kept and return when you select Treble & bass.');}
 function addBar(){if(!phrase()||phrase().bars>=32)return;mutate(()=>{clearPianoDraft();clearSelection();cursor=appendBar(phrase(),cursor.staff);},{followCursor:true});}
@@ -670,6 +678,7 @@ function makeVariation(id,index=null){mutate(()=>{const rows=songOrder(song);if(
 $('#song-picker').onchange=e=>{
  const id=e.target.value;if(id===songId)return;
  if(pianoNotes.length||explorerSession){toast('Add or clear your chosen notes before switching songs.');renderSongPicker();return;}
+ if(id===':new'){renderSongPicker();if(newSong())$('#song-title').focus();renderSongPicker();return;}
  openSong(id);renderSongPicker();
 };
 $('#tuner-link').onclick=e=>{
