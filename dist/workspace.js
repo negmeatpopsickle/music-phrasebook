@@ -21,8 +21,9 @@ export function organiseWorkspace(document,icon){
   }
  },true);
  // The responsive layout depends only on viewport width, never the active mode.
- const widePiano=document.defaultView.matchMedia('(min-width:1250px)');
- widePiano.addEventListener('change',()=>placePianoAdvancedTools(q('.piano-entry-toolbar'),widePiano.matches));
+ const widePiano=document.defaultView.matchMedia('(min-width:1250px)'),phonePiano=document.defaultView.matchMedia('(max-width:700px)');
+ const placeTools=()=>placePianoAdvancedTools(q('.piano-entry-toolbar'),pianoToolbarLayout(document.defaultView.innerWidth));
+ widePiano.addEventListener('change',placeTools);phonePiano.addEventListener('change',placeTools);
  const toolbar=q('.editor-toolbar');
  toolbar.prepend(q('.phrase-tabs'));
  q('.bar-tools').hidden=true;
@@ -64,11 +65,11 @@ export function organisePiano(document){
  const chordTools=document.createElement('div');chordTools.className='expanded-chord-tools';
  // Capture controls from their original containers before detaching anything.
  appendPresent(chordTools,...field.querySelectorAll('[data-chord-accidental]'),tools.querySelector('#invert-chord-down'),tools.querySelector('#invert-chord-up'));
- tools.classList.add('chord-toolbar-tools');tools.append(q('#insert-piano'));placeChordSuggestion(field,tools);
+ tools.classList.add('chord-toolbar-tools');placeChordSuggestion(field,tools);
  notes.classList.add('piano-inline-notes');appendPresent(left,builder,field,tools,notes);
  left.setAttribute('role','group');left.setAttribute('aria-label','Chord entry');
  const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.setAttribute('role','group');middle.setAttribute('aria-label','Note lengths');
- middle.append(q('.piano-duration'),q('#insert-rest'));
+ middle.append(q('#insert-piano'),q('.piano-duration'),q('#insert-rest'));
  const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
  rhythm.append(...middle.querySelectorAll('.duration-tools > [data-expanded],.duration-tools > #triplet-toggle,.duration-tools > #tie-toggle'));
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.setAttribute('role','group');actions.setAttribute('aria-label','Edit and sound');
@@ -82,24 +83,25 @@ export function organisePiano(document){
  advanced.classList.toggle('is-open',false);toggle.setAttribute('aria-expanded',String(false));
  toggle.addEventListener('click',()=>{const open=advanced.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));});
  actions.prepend(toggle);
- // Large screens reveal extra icons in the same row. Smaller screens open a floating panel.
+ // The notes and edit groups share a second row on expanded phones; on desktop
+ // the wrapper is display:contents and preserves the three-column layout.
  const parked=q('.edit-end-tools');parked.className='piano-hidden-controls';parked.hidden=true;
- toolbar.replaceChildren(left,middle,actions,advanced,parked);metadata.remove();
- placePianoAdvancedTools(toolbar,document.defaultView.matchMedia('(min-width:1250px)').matches);
+ const noteRow=document.createElement('div');noteRow.className='piano-note-row';noteRow.append(middle,actions);
+ toolbar.replaceChildren(left,noteRow,advanced,parked);metadata.remove();
+ placePianoAdvancedTools(toolbar,pianoToolbarLayout(document.defaultView.innerWidth));
  const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
  q('.piano-destination').remove();q('.piano-header').hidden=true;
  const gap=q('.bar-rhythm');if(gap)q('#phrase-options-content').append(gap);
 }
-// The three existing sets of advanced buttons are either inserted into their
-// corresponding groups or moved intact to the narrow-screen overlay.
-// Never duplicate a button or change this placement when the mode changes.
-export function placePianoAdvancedTools(toolbar,wide){
- if(!toolbar)return;
- const layout=wide?'inline':'overlay';if(toolbar.dataset.pianoLayout===layout)return;
+// Choose one arrangement per viewport. On phones the same groups are present
+// in both modes; CSS collapses the extras in Compact and reveals them in Expanded.
+export function pianoToolbarLayout(width){return width>=1250?'inline':width<=700?'stacked':'overlay';}
+export function placePianoAdvancedTools(toolbar,layout){
+ if(!toolbar||toolbar.dataset.pianoLayout===layout)return;
  const q=s=>toolbar.querySelector(s),left=q('.piano-toolbar-left'),middle=q('.piano-toolbar-middle'),actions=q('.piano-toolbar-actions'),panel=q('.piano-expanded-tools');
  const chord=q('.expanded-chord-tools'),rhythm=q('.expanded-duration-tools'),edits=q('.expanded-edit-tools'),toggle=q('#piano-tools-toggle');
  if(!left||!middle||!actions||!panel||!chord||!rhythm||!edits||!toggle)return;
- if(wide){
+ if(layout!=='overlay'){
   left.insertBefore(chord,q('.chord-toolbar-tools'));
   middle.append(rhythm);
   actions.prepend(edits);
