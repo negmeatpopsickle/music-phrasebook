@@ -903,15 +903,20 @@
 @media screen{
  .app-header nav>.profile-welcome{display:flex;position:relative;align-items:center;gap:3px;min-width:0;max-width:min(320px,32vw);flex:0 1 auto;color:var(--green);font:24px/1.3 Georgia,"Times New Roman",serif}
  #profile-greeting{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
- .profile-welcome>.profile-quick-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:4px;margin:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
- .profile-welcome>.profile-quick-button[hidden]{display:none}
+ .profile-trigger>.profile-quick-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:4px;margin:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+ .profile-trigger>.profile-quick-button[hidden]{display:none}
  .profile-quick-button>svg{width:20px;height:20px;pointer-events:none}
  .profile-welcome[data-user-switch="true"]{border-radius:5px;cursor:pointer}
  .profile-welcome[data-user-switch="true"]:hover{background:#e2ecdf}
  .profile-welcome:focus-within{outline:2px solid #398b76;outline-offset:1px}
  #profile-initial{display:none}
- #profile-picker{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;cursor:pointer;font:16px/1.4 Georgia,"Times New Roman",serif}
- #profile-picker option{color:#293b32;background:white}
+ .profile-trigger{display:flex;align-items:center;gap:3px;min-width:0;max-width:100%;padding:0;cursor:pointer;list-style:none}
+ .profile-trigger::-webkit-details-marker{display:none}
+ .profile-welcome>.profile-picker-menu{top:calc(100% + 6px);right:0;min-width:210px;max-width:calc(100vw - 24px);width:max-content;max-height:min(65vh,480px);overflow-y:auto}
+ .profile-picker-menu button{font:14px/1.3 Georgia,"Times New Roman",serif;min-height:40px;padding:8px 14px;white-space:normal;overflow-wrap:anywhere;color:var(--ink)}
+ .profile-picker-menu button[aria-current=true]{background:var(--soft);color:var(--green);font-weight:600}
+ .profile-picker-menu #create-user-quick{margin-top:5px;border-top:1px solid var(--line);border-radius:0 0 4px 4px}
+ body[data-controls=compact] .profile-picker-menu button{font-size:16px;min-height:44px}
  body .song-line .title-area :is(#new-btn,#delete-song-btn,#open-btn,#save-btn){flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;margin:0;padding:8px;color:var(--green)}
  body .song-line .title-area #save-state{align-self:flex-end;margin-bottom:5px}
 }
@@ -919,7 +924,7 @@
  .app-header nav>.profile-welcome[data-user-switch="false"]{display:none}
  .app-header nav>.profile-welcome[data-user-switch="true"]{display:flex;max-width:none;flex:none}
  .profile-welcome #profile-greeting{display:none}
- .profile-welcome>.profile-quick-button{gap:0;flex:0 0 38px;width:38px;height:36px;min-height:36px;padding:3px}
+ .profile-trigger>.profile-quick-button{gap:0;flex:0 0 38px;width:38px;height:36px;min-height:36px;padding:3px}
  #profile-initial{display:block;max-width:22px;overflow:hidden;font:19px/1 Georgia,"Times New Roman",serif}
  .profile-quick-button>svg{width:14px;height:14px;flex:none}
  body .song-line .title-area{gap:4px}
@@ -1365,11 +1370,19 @@
  .practice-order-row.order-before{box-shadow:inset 0 3px 0 var(--green)}
  .practice-order-row.order-after{box-shadow:inset 0 -3px 0 var(--green)}
 }
-@media screen and (min-width:410px) and (max-width:900px){
- body .song-line .title-area{grid-column:1/-1;grid-row:1}
- body .song-line{grid-template-columns:auto minmax(0,1fr)}
- body .song-line .view-switch{grid-column:1;grid-row:2}
- body .song-line .score-playback{grid-column:2;grid-row:2}
+@media screen and (max-width:1100px), screen and (max-width:1366px) and (any-pointer:coarse){
+ body .song-line{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+ body .song-line .title-area{grid-column:1;grid-row:1}
+ body .song-line .view-switch{grid-column:2;grid-row:1;justify-self:end}
+ body .song-line .score-playback{grid-column:1/-1;grid-row:2;justify-self:stretch}
+ body[data-controls] .song-line .score-playback{width:100%;justify-content:space-between}
+ body[data-controls] .song-line .score-playback .practice-play-tools{width:auto;justify-content:flex-start}
+}
+@media screen{
+ body[data-controls=compact] .song-line .title-area :is(#open-btn,#save-btn){display:none}
+ /* Keep a visible emergency download if browser storage fails. The normal
+    compact toolbar has neither transfer icon. */
+ body[data-controls=compact] .song-line .title-area:has(#save-state[data-failed=true]) #save-btn{display:inline-flex}
 }
 @media screen and (max-width:700px){
  body[data-controls] .song-line .view-switch{width:112px;height:42px;min-height:42px}
@@ -1381,3 +1394,12 @@
  body .song-line .title-area :is(#new-btn,#delete-song-btn,#open-btn,#save-btn){width:28px;padding:3px}
 }
 @media(prefers-reduced-motion:reduce){.song-line .view-switch::before{transition:none!important}}
+
+/* Only the learner's annotations appear on the score. No permanent entry row. */
+@media screen{
+ #stave-menu #roman-numeral-btn{width:100%;margin-top:12px;text-align:left;font:14px/1.3 Georgia,"Times New Roman",serif}
+ .editor-stave .roman-label{cursor:pointer;touch-action:manipulation}
+ .editor-stave .roman-label:hover,.editor-stave .roman-label:focus-visible{fill:var(--green);text-decoration:underline}
+ #roman-dialog #roman-value{font-size:20px;letter-spacing:0}
+}
+.profile-welcome:not([open])>.profile-picker-menu{display:none}
