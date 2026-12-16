@@ -34,9 +34,11 @@ const paths={
  undo:'<path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12" transform="translate(0 -1)"/>',
  redo:'<path d="m16 5 5 5-5 5M21 10H10a6 6 0 0 0 0 12" transform="translate(0 -1)"/>',
  piano:'<rect x="3" y="5" width="18" height="14"/><path d="M9 5v14m6-14v14"/><path d="M7.5 5h3v8h-3zm6 0h3v8h-3z" fill="currentColor" stroke="none"/>',
- // Original practice glyphs: two staff measures with an add mark, and a
- // framed type symbol with short text lines.
- 'add-phrase':'<path d="M3 5h18M3 8.5h18M3 12h18M3 15.5h18M3 19h18" stroke-width="1.15"/>',
+ // A five-line stave with barlines and a hanging whole-measure rest.
+ 'add-phrase':'<path d="M3 5h18M3 8.5h18M3 12h18M3 15.5h18M3 19h18" stroke-width="1"/><path d="M3 5v14M21 5v14"/><rect x="9" y="8.5" width="6" height="3" fill="currentColor" stroke="none"/>',
+ 'reorder-phrases':'<path d="M3 7h10M3 12h10M3 17h10M17 8V3m-3 3 3-3 3 3M17 16v5m-3-3 3 3 3-3"/>',
+ 'drag-handle':'<path d="M5 8h14M5 12h14M5 16h14"/>',
+ 'page-heading':'<rect x="4" y="3" width="16" height="18"/><path d="M7 7h10M7 10h6" stroke-width="1.8"/><path d="M7 14h10M7 17h10" stroke-opacity=".5"/>',
  'text-box':'<rect x="3" y="5" width="18" height="14"/><path d="m6 15 3-7 3 7M7 12.5h4M14.5 9h3.5m-3.5 3.5h3.5m-3.5 3.5h3.5"/>',
  text:'<path d="M4 6h16M4 10h12M4 14h16M4 18h10"/>',
  eye:'<path d="M2 12Q12-2 22 12 12 26 2 12z"/><circle cx="12" cy="12" r="3"/>',
