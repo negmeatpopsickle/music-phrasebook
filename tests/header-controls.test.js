@@ -111,7 +111,7 @@ test('menu file actions are Upload and Download; PDF belongs to the practice too
  assert.equal((html.match(/id="pdf-btn"/g)||[]).length,1);
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
  assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn\)\{flex:none/);
- assert.match(css,/\.practice-toolbar\{grid-template-columns:repeat\(10,minmax\(0,1fr\)\)\}/);
+ assert.match(css,/\.practice-toolbar\{grid-template-columns:repeat\(9,minmax\(0,1fr\)\)\}/);
 });
 
 
@@ -121,4 +121,16 @@ test('the Instrument tuner link shares the menu button typography in both modes'
  assert.match(css,/#file-menu \.menu>:is\(button,a\)\{font:14px\/1\.3 Georgia,"Times New Roman",serif\}/);
  assert.match(css,/body\[data-controls=compact\] #file-menu \.menu>:is\(button,a\)\{font-size:16px;min-height:44px\}/);
  assert.doesNotMatch(css,/#file-menu \.menu>a\{[^}]*font:/);
+});
+
+
+test('practice toolbar no longer offers bar excerpts and page guides are screen only',()=>{
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8'),app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/layout-excerpts-menu|layout-excerpt-add/);
+ assert.doesNotMatch(app,/renderExcerptPanel|#layout-excerpt/);
+ assert.match(css,/#papers \.phrase-layer\{top:130px;height:900px\}/);
+ assert.match(css,/#papers \.paper::before\{top:130px\}/);
+ assert.match(css,/#papers \.paper::after\{top:1030px\}/);
+ assert.match(app,/data-layout-resize="x"/);
+ assert.match(app,/data-layout-resize="y"/);
 });
