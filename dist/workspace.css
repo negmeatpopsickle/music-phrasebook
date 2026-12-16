@@ -1189,3 +1189,24 @@
  body[data-controls] .icon-button svg {width:var(--tool-icon-size,22px);height:var(--tool-icon-size,22px);flex:none}
  body[data-controls] .main-transport .icon-button svg {width:var(--tool-icon-size,22px);height:var(--tool-icon-size,22px)}
 }
+
+/* Chord is a shared control, not an Expanded-only tool. Keep its anchor
+   and Add/Done's suggestion slot in the same position in both modes. */
+@media screen {
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-builder-main{flex:none}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .builder-trigger{width:60px;height:36px;min-height:36px;padding:4px 6px;border-radius:4px}
+ body:not(.arrange-view) #editor .explorer-panel.simple-explorer{grid-template-rows:24px 62px 42px 44px}
+}
+@media screen and (min-width:1250px) {
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left{max-width:calc(100% - 150px)}
+}
+@media screen and (max-width:700px) {
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:0 1 98px;width:98px;min-width:68px}
+ body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .builder-trigger{width:54px;font-size:14px}
+}
+@media screen and (max-width:620px) {
+ body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left{grid-column:1/-1;grid-row:1;width:100%;justify-content:flex-start}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle{grid-column:2;grid-row:2}
+ body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{grid-column:3;grid-row:2}
+}
