@@ -27,26 +27,34 @@ test('entry, playback and history shortcuts have explicit scopes and consistent 
  assert.equal(key('t'),'triplet');assert.equal(key('l'),'tie');
 });
 
-test('two octaves fill the piano viewport on desktop and tablet without a maximum width',()=>{
- for(const width of [700,720,768,1024,1366,1920,2560]){
+test('a wider keyboard viewport reveals extra keys at the previous key spacing',()=>{
+ for(const width of [700,720,768,1024,1366,1920]){
   for(let height=64;height<=180;height+=4){
    const size=pianoKeyWidth(height,width);
-   assert.equal(size,width);
-   assert.ok(Math.abs(pianoViewport(0,width,size*52/15).size-15/52)<1e-9);
+   assert.equal(size,Math.round(Math.min(980,width,660+Math.max(0,height-96)*3.2)));
+   assert.ok(pianoViewport(0,width,size*52/15).size>=15/52-1e-9);
   }
  }
+ assert.equal(pianoKeyWidth(96,1200),660);
+ assert.equal(pianoKeyWidth(96,1920),660);
+ assert.ok(pianoViewport(0,1920,660*52/15).size>pianoViewport(0,1200,660*52/15).size);
 });
-test('phones retain playable keys and a full-width scrolling viewport at any height',()=>{
+test('phones retain the original playable key spacing as the piano grows',()=>{
  for(const width of [320,360,540,650,699]){
   let previous=0;
   for(let height=64;height<=180;height+=4){
    const size=pianoKeyWidth(height,width);
-   assert.ok(size>=width&&size>=previous&&size<=790);
-   assert.ok(pianoViewport(0,width,size*52/15).size<=15/52+1e-9);
+   assert.equal(size,Math.round(Math.min(790,540+Math.max(0,height-80)*2.5)));
+   assert.ok(size>=previous&&size<=790);
    previous=size;
   }
  }
  assert.equal(pianoKeyWidth(80,360),540);assert.ok(pianoKeyWidth(180,360)>540);
+});
+test('on an exceptionally wide viewport the full instrument spans the screen',()=>{
+ const width=4000,size=pianoKeyWidth(96,width);
+ assert.ok(size*52/15>=width);
+ assert.ok(size*52/15-width<52/15);
 });
 
 test('compact note entry exposes only whole, half and quarter lengths through shortcuts',()=>{
