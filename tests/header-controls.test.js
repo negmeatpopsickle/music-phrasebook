@@ -8,7 +8,7 @@ test('the header keeps welcome beside the file menu and New Song then Delete Son
  assert.match(header,/<div class="profile-welcome" data-user-switch="false">.*?Welcome!.*?<\/div><details class="file-menu"/s);
  assert.doesNotMatch(header,/id="(?:new-btn|add-user-quick|mobile-new|mobile-songs)"/);
  assert.match(header,/<div class="menu"><button id="notebook-tab">Manage saved songs/);
- assert.match(html,/<\/span><\/div><button id="new-btn".*?<\/button><button id="delete-song-btn"[^>]*data-icon="trash"[^>]*aria-label="Delete song"[^>]*disabled><\/button><span id="save-state"/);
+ assert.match(html,/<\/span><\/div><button id="new-btn".*?<\/button><button id="delete-song-btn"[^>]*data-icon="trash"[^>]*aria-label="Delete song"[^>]*disabled><\/button><button id="open-btn"[^>]*data-icon="upload"[^>]*><\/button><button id="save-btn"[^>]*data-icon="download"[^>]*><\/button><span id="save-state"/);
  assert.match(html,/<div class="view-switch"[^>]*role="group"/);
  const workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
  assert.match(workspace,/q\('\.view-switch'\)\.removeAttribute\('data-expanded'\)/);
@@ -102,15 +102,22 @@ test('the title trash and saved-song trash share a confirmation and a recoverabl
  assert.match(app,/if\(!committed\)\{songId=previousId;song=previousSong;renderSongPicker\(\);\}/);
  assert.match(app,/remove\.disabled=!db\.songs\[songId\]&&!hasContent\(song\)/);
 });
-test('menu file actions are Upload and Download; PDF belongs to the practice toolbar in both modes',()=>{
+test('song file actions sit after the title trash and in the saved-song manager; PDF stays in practice',()=>{
  const menu=html.match(/<details class="file-menu"[^>]*>[\s\S]*?<\/details>/)[0];
- assert.match(menu,/<button id="open-btn">Upload file<\/button><button id="save-btn">Download file<\/button>/);
+ assert.doesNotMatch(menu,/id="(?:open-btn|save-btn)"/);
+ const manager=html.match(/<dialog id="songs-dialog">.*?<\/dialog>/s)[0];
+ assert.match(manager,/<button id="manage-upload-btn"[^>]*data-icon="upload"[^>]*aria-label="Upload file"/);
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ assert.match(app,/data-download-song=/);
+ assert.match(app,/if\(b\?\.dataset\.downloadSong\)\{const entry=db\.songs\[b\.dataset\.downloadSong\];if\(entry\)downloadSong\(entry\.song\);return;/);
+ assert.match(app,/#open-btn'\)\.onclick=\$\('#manage-upload-btn'\)\.onclick/);
+ assert.notEqual(icon('upload'),icon('download'));
  assert.doesNotMatch(menu,/pdf-btn|Export PDF/);
  const practice=html.slice(html.indexOf('class="arrange-toolbar practice-toolbar"'),html.indexOf('id="papers"'));
  assert.match(practice,/<button id="pdf-btn" type="button" aria-label="Export to PDF" title="Export to PDF">PDF<\/button>/);
  assert.equal((html.match(/id="pdf-btn"/g)||[]).length,1);
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
- assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn\)\{flex:none/);
+ assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn,#open-btn,#save-btn\)\{flex:none/);
  assert.match(css,/\.practice-edit-controls\{gap:12px;flex:none\}/);
 });
 
