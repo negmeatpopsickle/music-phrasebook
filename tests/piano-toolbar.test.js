@@ -182,11 +182,22 @@ test('the phone, tablet and desktop breakpoints select the appropriate tool plac
  assert.match(css,/\[data-piano-layout=stacked\] \.chord-toolbar-tools \.chord-suggestion\{flex:0 0 34px;width:34px;min-width:34px\}/);
 });
 
-test('expanded phones put clipboard controls at the right of the chord row and reserve a responsive suggestion slot',()=>{
+test('expanded phones keep a non-scrolling chord grid with the clipboard controls at the right and a flexible suggestion slot',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js'),app=source('app.js');
  assert.match(workspace,/if\(layout==='stacked'\)left\.append\(edits\);\s*else actions\.prepend\(edits\)/);
- assert.match(css,/\[data-piano-layout=stacked\] \.piano-toolbar-left>\.expanded-edit-tools\{margin-left:auto;justify-content:flex-end;flex:none\}/);
- assert.match(css,/--piano-phone-suggestion-width:clamp\(36px,calc\(100vw - 335px\),84px\)/);
- assert.match(css,/\[data-piano-layout=stacked\] \.chord-toolbar-tools \.chord-suggestion\{flex:0 0 var\(--piano-phone-suggestion-width\)/);
- assert.match(app,/\$\('\.piano-toolbar-left'\)\.scrollLeft=chordRowScroll/);
+ assert.match(css,/\[data-piano-layout=stacked\] \.piano-toolbar-left>\.expanded-edit-tools\{grid-column:5;grid-row:1;justify-self:end/);
+ assert.match(css,/--piano-phone-icon-width:clamp\(22px,6\.6vw,32px\);--piano-phone-icon-padding:1px;display:grid;grid-template-columns:48px 64px max-content minmax\(0,1fr\) max-content/);
+ assert.match(css,/\[data-piano-layout=stacked\] \.piano-toolbar-left\{[^}]*overflow:visible/);
+ assert.match(css,/\.piano-toolbar-scroll:has\(\[data-piano-layout=stacked\]\)\{overflow:visible/);
+ assert.match(css,/\[data-piano-layout=stacked\] \.chord-toolbar-tools \.chord-suggestion\{flex:1 1 0;width:100%;min-width:0/);
+ assert.doesNotMatch(app,/chordRowScroll/);
+});
+
+test('the non-scrolling upper-row sizing budget leaves room for a suggestion at common phone widths',()=>{
+ // 48px Chord, 64px Name, four accidental/inversion icons and three clipboard
+ // icons, four 2px grid gaps, and five 1px gaps inside the icon groups.
+ for(const viewport of [320,360,375,393,430,700]){
+  const available=viewport-28,iconWidth=Math.max(22,Math.min(32,viewport*.066));
+  assert.ok(available-48-64-7*iconWidth-13>0,`upper row has no room for its suggestion at ${viewport}px`);
+ }
 });
