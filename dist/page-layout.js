@@ -1,7 +1,7 @@
-import {practiceSource,practiceMetrics} from './practice-layout.js';
+import {practiceSource,practiceMetrics,PRACTICE_HEIGHT} from './practice-layout.js';
 import {geometry,phraseSVG} from './music.js';
-export const PAGE_CONTENT_HEIGHT=850;
-export const PAGE_CONTENT_TOP=148;
+export const PAGE_CONTENT_HEIGHT=PRACTICE_HEIGHT;
+export const PAGE_CONTENT_TOP=130;
 export const PAGE_CONTENT_LEFT=47;
 export const CARD_HEADER_HEIGHT=35;
 // A practice box determines wrapping. Old music-size and
@@ -22,6 +22,12 @@ export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-b
  const source=practiceSource(box,song);if(!source)return null;
  const {phrase:p,score}=source,spec=pageNotation(p,score),g=spec.geometry,scale=spec.scale;
  const start=g.rows[rowStart];if(!start)return null;
+ // A manually sized box is a viewport onto the original engraving, not a
+ // wrapping request. Cropped systems are not emitted again on later sheets.
+ if(box.manualSize){
+  const displayBox={...box},rowEnd=g.rows.length,notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y;
+  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,continuation:false,cropped:true};
+ }
  // A box can continue on another sheet; spacing never rescales the symbols.
  let rowEnd=rowStart+1;
  while(rowEnd<g.rows.length&&CARD_HEADER_HEIGHT+(g.rows[rowEnd].y+g.rows[rowEnd].height-start.y)*scale<=capacity+.001)rowEnd++;
@@ -33,16 +39,16 @@ function practicePages(song){
  const layout=song.practiceLayout,pages=Array.from({length:layout.pages},(_,logical)=>({logical,texts:layout.items.filter(i=>i.type==='text'&&i.page===logical),pieces:[]})),continuations=[];
  for(const box of layout.items.filter(i=>i.type==='phrase')){
   const piece=practicePiece(box,song,0,PAGE_CONTENT_HEIGHT-box.y);if(!piece)continue;
-  pages[box.page].pieces.push(piece);if(piece.rowEnd<piece.spec.geometry.rows.length)continuations.push({box,next:piece.rowEnd});
+  pages[box.page].pieces.push(piece);if(!box.manualSize&&piece.rowEnd<piece.spec.geometry.rows.length)continuations.push({box,next:piece.rowEnd});
  }
  for(const {box,next} of continuations){let start=next,page=box.page+1,part=1;const rows=practicePiece(box,song).spec.geometry.rows.length;
   while(start<rows){
    if(!pages[page])pages[page]={logical:page,texts:[],pieces:[]};
    const occupied=pages[page].pieces.filter(p=>p.x<box.x+box.width&&p.x+p.width>box.x).sort((a,b)=>a.y-b.y);
-   const row=practicePiece(box,song,start,850),minimum=35+(row.spec.geometry.rows[start].height)*row.scale;let y=0;
+   const row=practicePiece(box,song,start,PAGE_CONTENT_HEIGHT),minimum=35+(row.spec.geometry.rows[start].height)*row.scale;let y=0;
    for(const p of occupied){if(y+minimum<=p.y)break;y=Math.max(y,p.y+p.height+18);}
-   if(y+minimum>850){page++;continue;}
-   const following=occupied.find(p=>p.y>y),capacity=(following?following.y-18:850)-y;
+   if(y+minimum>PAGE_CONTENT_HEIGHT){page++;continue;}
+   const following=occupied.find(p=>p.y>y),capacity=(following?following.y-18:PAGE_CONTENT_HEIGHT)-y;
    const display={...box,id:box.id+'-continued-'+part,continuationOf:box.id,page,y,height:capacity},piece=practicePiece(display,song,start,capacity);
    piece.sourceBoxId=box.id;piece.box.height=piece.height=35+piece.notationHeight*piece.scale;
    pages[page].pieces.push(piece);start=piece.rowEnd;page++;part++;

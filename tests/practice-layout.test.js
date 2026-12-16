@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {freshSong,hasContent} from '../dist/notebook.js';
 import {makePhrase,validateSong,spell,geometry} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
-import {ensurePracticeLayout,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
+import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
 import {pageLayout,pagePhraseSVG} from '../dist/page-layout.js';
 import {playbackPlan,playbackFrame} from '../dist/playback-state.js';
 const add=(p,s,at,length=1,n=60)=>insertEvent(p,s,cursorAt(at,s),[spell(n,s.key)],length).id;
@@ -20,7 +20,7 @@ test('small practice boxes continue on later sheets without shrinking or losing 
  const box=ensurePracticeLayout(s).items[0];Object.assign(box,{x:0,y:0,width:300,height:180,barsPerLine:4,spacing:.7,musicSize:1.4});
  const pieces=pageLayout(s).flatMap(page=>page.pieces),rows=pieces.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(r=>r.bars.map(b=>b.bar)));
  assert.deepEqual(rows,Array.from({length:16},(_,i)=>i));assert.ok(pieces.length>1);
- for(const piece of pieces){assert.ok(piece.notationWidth<=box.width+.001);assert.ok(piece.y+piece.height<=850.001);assert.equal(piece.scale,.72);assert.match(pagePhraseSVG(piece,s),/data-phrase=/);}validateSong(s);
+ for(const piece of pieces){assert.ok(piece.notationWidth<=box.width+.001);assert.ok(piece.y+piece.height<=PRACTICE_HEIGHT+.001);assert.equal(piece.scale,.72);assert.match(pagePhraseSVG(piece,s),/data-phrase=/);}validateSong(s);
 });
 
 test('removing a box keeps its original phrase and does not silently re-add it, while deliberate copies remain independent',()=>{
@@ -58,7 +58,7 @@ test('text boxes overlay music, wrap text without losing line breaks or spacing 
 });
 
 test('bounds and imported practice data are checked without rejecting valid legacy songs',()=>{
- const s=freshSong();validateSong(s);const item=ensurePracticeLayout(s).items[0];movePracticeItem(item,9999,9999);assert.ok(item.x+item.width<=700);assert.ok(item.y+item.height<=850);resizePracticeItem(item,9999,9999);validateSong(s);
+ const s=freshSong();validateSong(s);const item=ensurePracticeLayout(s).items[0];movePracticeItem(item,9999,9999);assert.ok(item.x+item.width<=700);assert.ok(item.y+item.height<=PRACTICE_HEIGHT);resizePracticeItem(item,9999,9999);validateSong(s);
  const good=structuredClone(s);for(const [field,value] of [['width',0],['height',9999],['barsPerLine',99],['musicSize',0]]){const bad=structuredClone(good);bad.practiceLayout.items[0][field]=value;assert.throws(()=>validateSong(bad),/practice|phrase box/);}
  const t=addPracticeText(s);t.text='<b>plain text</b>';validateSong(s);t.fontSize=900;assert.throws(()=>validateSong(s),/practice text/);
 });
@@ -100,7 +100,7 @@ test('Tidy packs phrase boxes onto consecutive sheets and preserves every text o
 });
 
 test('appending phrases continues underneath existing boxes and allocates another page instead of overlapping',()=>{
- const s=freshSong(),p=s.phrases[0];const a=ensurePracticeLayout(s).items[0];a.height=700;
+ const s=freshSong(),p=s.phrases[0];const a=ensurePracticeLayout(s).items[0];a.height=PRACTICE_HEIGHT-80;
  const overlay=addPracticeText(s);overlay.height=800;const b=addPracticePhrase(s,s,p);assert.equal(b.page,1);assert.equal(b.y,0);
  const c=addPracticePhrase(s,s,p);assert.equal(c.page,1);assert.equal(c.y,b.height+18);validateSong(s);
 });
@@ -124,7 +124,47 @@ test('spacing keeps printed note size fixed, fits eight sparse bars, and never b
 test('page drop geometry permits right-aligned placement and crossing pages at any zoom',async()=>{
  const {practiceDropPosition}=await import('../dist/practice-layout.js');
  const box={id:'small',type:'phrase',page:0,x:0,y:0,width:200,height:150};
- for(const scale of [.25,.85,1.5]){const pages=[0,1].map(page=>({page,left:20,top:50+page*1000*scale,right:20+700*scale,bottom:50+page*1000*scale+850*scale}));
+ for(const scale of [.25,.85,1.5]){const pages=[0,1].map(page=>({page,left:20,top:50+page*1000*scale,right:20+700*scale,bottom:50+page*1000*scale+PRACTICE_HEIGHT*scale}));
   const at=practiceDropPosition(box,{x:20+480*scale,y:pages[1].top+160*scale},pages,scale);assert.equal(at.page,1);assert.ok(Math.abs(at.x-480)<.001);assert.ok(Math.abs(at.y-160)<.001);assert.equal(box.page,0);
  }
+});
+
+
+test('new practice pages initially follow edit order, then preserve independently arranged positions through reload and editor reordering',()=>{
+ const s=freshSong(),a=s.phrases[0],b=makePhrase(),c=makePhrase();a.name='A';b.name='B';c.name='C';
+ // Legacy editor positions intentionally disagree with tab order.
+ Object.assign(a,{page:0,y:500});Object.assign(b,{page:0,y:0});Object.assign(c,{page:0,y:250});s.phrases.push(b,c);
+ ensurePracticeLayout(s);assert.deepEqual(practiceSequence(s).map(p=>p.name),['A','B','C']);
+ s.phrases=[c,a,b];ensurePracticeLayout(s,true);assert.deepEqual(practiceSequence(s).map(p=>p.name),['C','A','B']);
+ const layout=lockPracticeOrder(s),boxes=layout.items.filter(i=>i.type==='phrase'),first=boxes.find(i=>i.phraseId===c.id),last=boxes.find(i=>i.phraseId===b.id);
+ [first.y,last.y]=[last.y,first.y];
+ const order=practiceSequence(s).map(p=>p.name),positions=structuredClone(layout.items);
+ assert.deepEqual(order,['B','A','C']);
+ s.phrases=[a,b,c];ensurePracticeLayout(s,true);assert.deepEqual(layout.items,positions);
+ const reopened=validateSong(JSON.parse(JSON.stringify(s)));assert.deepEqual(practiceSequence(reopened).map(p=>p.name),order);
+ assert.deepEqual(reopened.phrases.map(p=>p.name),['A','B','C']);
+});
+
+test('older saved practice layouts keep their positions and independent order',()=>{
+ const s=freshSong(),p=makePhrase();s.phrases.push(p);const layout=ensurePracticeLayout(s);delete layout.editorOrder;
+ layout.items[0].y=300;layout.items[1].y=0;const before=structuredClone(layout);
+ s.phrases.reverse();ensurePracticeLayout(s,true);assert.deepEqual(layout,before);
+});
+
+test('horizontal and vertical crop dimensions are independent of wrapping, spacing and the score, survive reopen and are respected by Tidy',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=16;for(let i=0;i<64;i++)add(p,s,i,1,60+i%5);
+ const layout=lockPracticeOrder(s),box=layout.items[0];fitPracticeItem(box,s);const original=pageLayout(s)[0].pieces[0],music=structuredClone(s.phrases),wrap=box.wrapWidth;
+ const oldWidth=box.width,oldHeight=box.height;
+ resizePracticeItem(box,220,oldHeight);fitPracticeItem(box,s);
+ assert.equal(box.width,220);assert.equal(box.height,oldHeight);assert.equal(box.wrapWidth,wrap);
+ resizePracticeItem(box,box.width,140);fitPracticeItem(box,s);
+ let pieces=pageLayout(s).flatMap(page=>page.pieces);
+ assert.equal(pieces.length,1);const piece=pieces[0];assert.equal(piece.width,220);assert.equal(piece.height,140);
+ assert.equal(piece.scale,original.scale);assert.deepEqual(piece.spec.geometry,original.spec.geometry);
+ assert.ok(piece.notationWidth>piece.width);assert.ok(piece.notationHeight*piece.scale>piece.height-35);
+ assert.deepEqual(s.phrases,music);
+ const reopened=validateSong(JSON.parse(JSON.stringify(s)));tidyPracticePhrases(reopened);
+ const saved=reopened.practiceLayout.items[0];assert.equal(saved.width,220);assert.equal(saved.height,140);assert.equal(saved.wrapWidth,wrap);
+ resizePracticeItem(saved,oldWidth,oldHeight);fitPracticeItem(saved,reopened);assert.equal(saved.width,oldWidth);assert.equal(saved.height,oldHeight);
+ assert.deepEqual(reopened.phrases,music);
 });

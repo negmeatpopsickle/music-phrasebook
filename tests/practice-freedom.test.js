@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {freshSong,deleteNotebookSong,commitSongDeletion,restoreNotebookSong} from '../dist/notebook.js';
 import {spell,midi,phraseSVG,validateSong} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
-import {ensurePracticeLayout,fitPracticeItem,practiceDropPosition,tidyPracticePhrases,addPracticePhrase,addPracticeText,resizePracticeItem} from '../dist/practice-layout.js';
+import {ensurePracticeLayout,fitPracticeItem,practiceDropPosition,tidyPracticePhrases,PRACTICE_HEIGHT,addPracticePhrase,addPracticeText,resizePracticeItem} from '../dist/practice-layout.js';
 import {pageLayout,practicePiece} from '../dist/page-layout.js';
 import {rotateChord,toggleChordPitch} from '../dist/editor-view.js';
 import {selectedBarRange,setRepeat,barOrder} from '../dist/repeats.js';
@@ -27,11 +27,11 @@ test('Tidy fits two phrases and preserves overlays; a long phrase continues befo
  assert.deepEqual(s.practiceLayout.items.find(i=>i.id===overlay.id),original);assert.deepEqual(s.phrases,music);validateSong(s);
 });
 test('a phrase can start low on a page, cross sheets, and move right using its actual width',()=>{
- const s=score(),box=ensurePracticeLayout(s).items[0];resizePracticeItem(box,300,700);fitPracticeItem(box,s);
- const moved=practiceDropPosition(box,{x:380,y:600},[{page:0,left:0,top:0,right:700,bottom:850}],1);fitPracticeItem(moved,s);Object.assign(box,moved);
- const pieces=pageLayout(s).flatMap(p=>p.pieces);assert.ok(box.x>0);assert.ok(box.y>400);assert.ok(pieces.length>1);for(const p of pieces)assert.ok(p.y+p.height<=850.001);validateSong(s);
+ const s=score(),box=ensurePracticeLayout(s).items[0];box.wrapWidth=300;fitPracticeItem(box,s);
+ const moved=practiceDropPosition(box,{x:380,y:600},[{page:0,left:0,top:0,right:700,bottom:PRACTICE_HEIGHT}],1);fitPracticeItem(moved,s);Object.assign(box,moved);
+ const pieces=pageLayout(s).flatMap(p=>p.pieces);assert.ok(box.x>0);assert.ok(box.y>400);assert.ok(pieces.length>1);for(const p of pieces)assert.ok(p.y+p.height<=PRACTICE_HEIGHT+.001);validateSong(s);
 });
-test('bar excerpts show an editable alternative ending aligned right without changing music or playback',()=>{
+test('legacy saved bar excerpts remain readable without changing music or playback',()=>{
  const s=score(),box=ensurePracticeLayout(s).items[0],original=structuredClone(s.phrases[0]);box.ranges=[{from:0,to:7,align:'left',label:'1.'},{from:14,to:15,align:'right',label:'2.'}];fitPracticeItem(box,s);
  const piece=practicePiece(box,s),g=piece.spec.geometry,ending=g.rows.at(-1);
  assert.deepEqual(g.rows.flatMap(r=>r.bars.map(b=>b.bar)),[0,1,2,3,4,5,6,7,14,15]);assert.ok(ending.startX>0);assert.equal(ending.width,Math.max(...g.rows.map(r=>r.width)));

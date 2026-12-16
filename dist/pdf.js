@@ -16,10 +16,11 @@ export async function exportPDF(song){
     ctx.font='10px UI';ctx.textAlign='right';ctx.fillText(`${keyLabel(song.key)} · ${song.time.join('/')} · ♩ = ${song.tempo}`,747,103);ctx.textAlign='left';
     for(const piece of pages[page].pieces){
       const p=piece.phrase,x=PAGE_CONTENT_LEFT+piece.x,y=PAGE_CONTENT_TOP+piece.y;
+      ctx.save();ctx.beginPath();ctx.rect(x,y,piece.width,piece.height);ctx.clip();
       ctx.fillStyle='#8a9981';ctx.font='12px UI';ctx.fillText(p.name+(piece.continuation?' (continued)':''),x+8,y+20);
       let svg=pagePhraseSVG(piece,song).replace('<style>',`<style>@font-face{font-family:Music;src:url(data:font/ttf;base64,${font})}`);
       const image=await loadImage('data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))));
-      ctx.drawImage(image,x,y+35,piece.notationWidth??piece.width,piece.notationHeight*piece.scale);
+      ctx.drawImage(image,x,y+35,piece.notationWidth??piece.width,piece.notationHeight*piece.scale);ctx.restore();
     }
     for(const text of pages[page].texts||[]){
       const x=PAGE_CONTENT_LEFT+text.x,y=PAGE_CONTENT_TOP+text.y;ctx.save();ctx.beginPath();ctx.rect(x,y,text.width,text.height);ctx.clip();ctx.fillStyle='#243b31';ctx.font=`${text.bold?'600 ':''}${text.fontSize}px UI`;ctx.textAlign=text.align;

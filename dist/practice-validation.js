@@ -1,13 +1,16 @@
+import {PRACTICE_HEIGHT} from './practice-layout.js';
 export function validatePracticeLayout(song,validateSong){
  const layout=song.practiceLayout;if(layout==null)return;
  const id=v=>typeof v==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(v),number=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
  if(!layout||layout.version!==1||!Number.isInteger(layout.pages)||layout.pages<1||layout.pages>30||!Array.isArray(layout.items)||layout.items.length>300||!Array.isArray(layout.omitted)||layout.omitted.length>150||layout.omitted.some(v=>!song.phrases.some(p=>p.id===v)))throw Error('Invalid practice layout.');
+ if(layout.editorOrder!=null&&(!Array.isArray(layout.editorOrder)||layout.editorOrder.length>150||layout.editorOrder.some(v=>!id(v))||new Set(layout.editorOrder).size!==layout.editorOrder.length))throw Error('Invalid practice order.');
  const seen=new Set();for(const item of layout.items){
-  if(!item||!id(item.id)||seen.has(item.id)||!['text','phrase'].includes(item.type)||!Number.isInteger(item.page)||item.page<0||item.page>=layout.pages||!number(item.x,0,700)||!number(item.y,0,850)||!number(item.width,item.type==='text'?80:160,700)||!number(item.height,item.type==='text'?32:90,850)||item.x+item.width>700.01||item.y+item.height>850.01)throw Error('Invalid practice object.');seen.add(item.id);
+  if(!item||!id(item.id)||seen.has(item.id)||!['text','phrase'].includes(item.type)||!Number.isInteger(item.page)||item.page<0||item.page>=layout.pages||!number(item.x,0,700)||!number(item.y,0,PRACTICE_HEIGHT)||!number(item.width,item.type==='text'?80:160,700)||!number(item.height,item.type==='text'?32:90,PRACTICE_HEIGHT)||item.x+item.width>700.01||item.y+item.height>PRACTICE_HEIGHT+.01)throw Error('Invalid practice object.');seen.add(item.id);
   if(item.type==='text'){
    if(typeof item.text!=='string'||item.text.length>4000||!number(item.fontSize,8,72)||typeof item.bold!=='boolean'||!['left','center','right'].includes(item.align))throw Error('Invalid practice text.');
   }else{
    if(!number(item.musicSize,.3,1.8)||!number(item.spacing,.25,1.4)||!Number.isInteger(item.barsPerLine)||item.barsPerLine<0||item.barsPerLine>8)throw Error('Invalid phrase box settings.');
+   if(item.manualSize!=null&&typeof item.manualSize!=='boolean')throw Error('Invalid manual phrase size.');
    if(item.wrapWidth!=null&&!number(item.wrapWidth,160,700))throw Error('Invalid wrapping width.');
    const bars=item.source?.phrase.bars??song.phrases.find(p=>p.id===item.phraseId)?.bars;
    if(item.ranges!=null&&(!Array.isArray(item.ranges)||!item.ranges.length||item.ranges.length>8||item.ranges.some(r=>!r||!Number.isInteger(r.from)||!Number.isInteger(r.to)||r.from<0||r.to<r.from||r.to>=bars||!['left','right'].includes(r.align)||typeof r.label!=='string'||r.label.length>40)))throw Error('Invalid practice bar excerpts.');

@@ -2,7 +2,7 @@ export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,c
  let drag=null,suppress=false,animation=null;
  function paint(e){
   const dx=(e.clientX-drag.x)/zoom(),dy=(e.clientY-drag.y)/zoom();
-  drag.next=drop&&!drag.resize?drop(structuredClone(drag.origin),{x:e.clientX-drag.grab.x,y:e.clientY-drag.grab.y}):preview(structuredClone(drag.origin),dx,dy,drag.resize);
+  drag.next=drop&&!drag.resize?drop(structuredClone(drag.origin),{x:e.clientX-drag.grab.x,y:e.clientY-drag.grab.y}):preview(structuredClone(drag.origin),drag.axis==='y'?0:dx,drag.axis==='x'?0:dy,drag.resize);
   if(drag.ghost){Object.assign(drag.ghost.style,{left:(e.clientX-drag.grab.x)+'px',top:(e.clientY-drag.grab.y)+'px'});}
   else Object.assign(drag.node.style,{left:drag.next.x+'px',top:drag.next.y+'px',width:drag.next.width+'px',height:drag.next.height+'px'});
   onPreview?.(drag.next,drag.ghost||drag.node);
@@ -20,7 +20,7 @@ export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,c
   const node=control.closest('[data-layout-item]'),item=find(node?.dataset.layoutItem);if(!item)return;
   e.preventDefault();select(item.id,false);control.setPointerCapture(e.pointerId);
   const r=node.getBoundingClientRect?.();
-  drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,grab:{x:r?e.clientX-r.left:0,y:r?e.clientY-r.top:0},origin:structuredClone(item),node,control,resize:control.hasAttribute('data-layout-resize'),moved:false};
+  drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,grab:{x:r?e.clientX-r.left:0,y:r?e.clientY-r.top:0},origin:structuredClone(item),node,control,resize:control.hasAttribute('data-layout-resize'),axis:control.getAttribute?.('data-layout-resize')||'both',moved:false};
  });
  surface.addEventListener('pointermove',e=>{
   if(!drag||drag.pointer!==e.pointerId)return;const dx=(e.clientX-drag.x)/zoom(),dy=(e.clientY-drag.y)/zoom();
