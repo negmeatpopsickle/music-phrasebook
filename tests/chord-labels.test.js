@@ -54,3 +54,39 @@ test('builder application replaces all competing labels at its onset with exactl
  assert.deepEqual(p.chords.filter(c=>c.bar===1),[{bar:1,beat:0,text:'F9'}]);assert.deepEqual(p.events.find(e=>e.id===bass).pitches.map(midi),notes);
  writeChordLabel(p,{bar:1,beat:0},'');assert.deepEqual(p.chords.filter(c=>c.bar===1),[]);validateSong(s);
 });
+
+test('manual Roman numerals are optional, editable annotations, not automatically inferred from names or notes',async()=>{
+ const {writeRomanNumeral,namedChordAt}=await import('../dist/chord-labels.js');
+ const {geometry,transposed}=await import('../dist/music.js');
+ const {s,p}=turnaround(),music=structuredClone(p.events),before=geometry(p,s),svg=phraseSVG(p,s);
+ assert.ok(!svg.includes('class="roman-label"'));assert.equal(namedChordAt(p,{bar:0,beat:0}).text,'Cm7');
+ writeRomanNumeral(p,{bar:0,beat:0},' ii ');writeRomanNumeral(p,{bar:1,beat:0},'V7/V');
+ const annotated=phraseSVG(p,s);
+ assert.match(annotated,/<text [^>]+class="roman-label"[^>]+data-roman-bar="0"[^>]*>ii<\/text>/);
+ assert.match(annotated,/<text [^>]+class="roman-label"[^>]+data-roman-bar="1"[^>]*>V7\/V<\/text>/);
+ assert.equal((annotated.match(/class="roman-label"/g)||[]).length,2);
+ const {ensurePracticeLayout}=await import('../dist/practice-layout.js'),{pageLayout,pagePhraseSVG}=await import('../dist/page-layout.js');
+ const practice=structuredClone(s);ensurePracticeLayout(practice);
+ const printed=pageLayout(practice).flatMap(page=>page.pieces).map(piece=>pagePhraseSVG(piece,practice)).join('');
+ assert.match(printed,/class="roman-label"[^>]*>ii<\/text>/);assert.match(printed,/class="roman-label"[^>]*>V7\/V<\/text>/);
+
+ assert.ok(geometry(p,s).rows[0].top>=before.rows[0].top+14);
+ assert.deepEqual(p.events,music);assert.equal(p.chords[0].text,'Cm7');assert.equal(p.chords[2].roman,undefined);
+ const uploaded=validateSong(JSON.parse(JSON.stringify(s)));assert.equal(uploaded.phrases[0].chords[0].roman,'ii');
+ const shifted=transposed(s,2);assert.equal(shifted.phrases[0].chords[0].roman,'ii');
+ writeChordLabel(p,{bar:0,beat:0},'Cm9');assert.equal(namedChordAt(p,{bar:0,beat:0}).roman,'ii');
+ writeRomanNumeral(p,{bar:0,beat:0},'');assert.equal(namedChordAt(p,{bar:0,beat:0}).roman,undefined);
+ assert.throws(()=>writeRomanNumeral(p,{bar:0,beat:1},'ii'),/Select a named chord/);
+ const bad=structuredClone(s);bad.phrases[0].chords[0].roman=42;assert.throws(()=>validateSong(bad),/Invalid chord label/);
+});
+test('a manually entered Roman numeral moves, duplicates and copies with its chord label',async()=>{
+ const {writeRomanNumeral}=await import('../dist/chord-labels.js');
+ const {moveChord}=await import('../dist/chord-move.js');
+ const s=freshSong(),p=s.phrases[0];p.bars=4;const id=add(p,s,0,[60,64,67],0,1);
+ writeChordLabel(p,{bar:0,beat:0},'C');writeRomanNumeral(p,{bar:0,beat:0},'I');
+ const moved=moveChord(p,s,id,{bar:1,beat:0,staff:0});
+ assert.deepEqual(p.chords,[{bar:1,beat:0,text:'C',roman:'I'}]);
+ const clip=copyMusic(p,s,moved.ids);assert.equal(clip.chords[0].roman,'I');
+ pasteMusic(p,s,{bar:2,beat:0,staff:0},clip);assert.ok(p.chords.some(c=>c.bar===2&&c.roman==='I'));
+ duplicateEvents(p,s,moved.ids);assert.equal(p.chords.filter(c=>c.roman==='I').length,3);validateSong(s);
+});
