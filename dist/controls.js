@@ -6,12 +6,12 @@ export function pianoKeyHeight(request,{bodyHeight=900,pianoChrome=180,minimumSc
  const ceiling=Math.max(64,Math.min(180,bodyHeight-pianoChrome-minimumScore-16));
  return Math.round(Math.max(64,Math.min(ceiling,Number.isFinite(request)?request:96)));
 }
-// Two octaves keep their proportions as key height grows. A small screen
-// scrolls the larger keys horizontally; larger screens use spare side space.
+// Two octaves fill the available width on larger screens; smaller screens
+// retain playable key sizes and scroll along the full 88-key instrument.
 export function pianoKeyWidth(height,availableWidth){
- const narrow=availableWidth<700,base=narrow?540:660,start=narrow?80:96;
- const desired=base+Math.max(0,height-start)*(narrow?2.5:3.2);
- return Math.round(narrow?Math.min(790,desired):Math.min(980,availableWidth,desired));
+ if(availableWidth>=700)return Math.round(availableWidth);
+ const desired=540+Math.max(0,height-80)*2.5;
+ return Math.round(Math.max(availableWidth,Math.min(790,desired)));
 }
 export const SHORTCUTS=[
  ['Enter','Add chosen note / chord, or finish editing'],
