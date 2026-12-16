@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {stepTempo,beatClock,compactTempoPosition,COMPACT_TEMPO_MIN,COMPACT_TEMPO_MAX,COMPACT_TEMPO_STEP} from '../dist/tempo.js';
+import {stepTempo,beatClock} from '../dist/tempo.js';
 
 test('tempo buttons make reversible five BPM changes without rounding a saved tempo',()=>{
  for(const tempo of [62,80,127,202]){
@@ -30,7 +30,12 @@ test('changing tempo before the first note preserves the start lead',()=>{
  assert.equal(clock.timeAt(0),.08);assert.equal(clock.timeAt(1),.58);
 });
 
-test('compact tempo slider uses 40–180 BPM in five-beat steps without changing exact saved tempo',()=>{
- assert.deepEqual([COMPACT_TEMPO_MIN,COMPACT_TEMPO_MAX,COMPACT_TEMPO_STEP],[40,180,5]);
- assert.deepEqual([20,40,62,80,127,180,300].map(compactTempoPosition),[40,40,60,80,125,180,180]);
+test('the same editable number and step buttons serve both modes, without a second active slider',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8'),workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8'),app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(html,/<button id="tempo-slower".*?<input id="practice-tempo" type="number" min="20" max="300".*?<button id="tempo-faster"/s);
+ assert.match(workspace,/q\('\.tempo-compact'\)\?\.remove\(\)/);
+ assert.match(css,/body\[data-controls\] \.song-line \.tempo-control\{display:flex\}/);
+ assert.doesNotMatch(app,/compact-tempo|tempoSliderEditing/);
+ assert.match(app,/#practice-tempo'\)\.onchange/);
 });

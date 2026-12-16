@@ -4,7 +4,7 @@ import {chordHelp,mountChordHelp} from './chord-help.js';
 import {chordMoveItems,chordDropPosition,moveChord,nextOpenBeat} from './chord-move.js';
 import {assertCurrentNotebook,mountSaveLifecycle} from './autosave.js';
 import {mountUpdateNotice} from './update-notice.js';
-import {stepTempo,compactTempoPosition} from './tempo.js';
+import {stepTempo} from './tempo.js';
 import {withBeatGuides} from './beat-guides.js';
 import {mountOutsideDismiss} from './dialogs.js';
 import {musicSnapshot,restoreMusic,layoutSnapshot,restoreLayout} from './edit-history.js';
@@ -73,7 +73,6 @@ function applyControlMode(){
 
  button.title=controlsMode==='compact'?'Show expanded controls':'Use compact controls';
  if(controlsMode==='compact'){
-  if(view==='arrange'){stopPlayback();setView('create');}
   entryDuration=[4,2,1].includes(entryDuration)?entryDuration:1;if(!selectionItems().length)duration=entryDuration;
   builderOpen=moreOpen=false;
   for(const menu of $$('details[open]'))menu.open=false;
@@ -130,7 +129,7 @@ function mutateLayout(fn,options={editor:false}){const before=structuredClone(so
 function layoutHistory(dir){const from=dir==='undo'?layoutUndo:layoutRedo,to=dir==='undo'?layoutRedo:layoutUndo;if(!from.length)return;stopPlayback();to.push(layoutSnapshot(song));restoreLayout(song,from.pop());textLayoutEdit=null;layoutControlEdit=null;changed({editor:false});}
 function syncScoreActions(){for(const b of $$('[data-toolbar-action]'))b.disabled=$('#'+b.dataset.toolbarAction).disabled;}
 function renderHistory(){$('#undo-btn').disabled=!undo.length;$('#redo-btn').disabled=!redo.length;$('#layout-undo').disabled=!layoutUndo.length;$('#layout-redo').disabled=!layoutRedo.length;syncScoreActions();}
-function renderTempo(){const value=song.tempo;$('#compact-tempo').value=compactTempoPosition(value);$('#compact-tempo-value').textContent=value;$('#compact-tempo').setAttribute('aria-valuetext',value+' beats per minute');$('#practice-tempo').value=value;$('#tempo-slower').disabled=value<=20;$('#tempo-faster').disabled=value>=300;}
+function renderTempo(){const value=song.tempo;$('#practice-tempo').value=value;$('#tempo-slower').disabled=value<=20;$('#tempo-faster').disabled=value>=300;}
 function previewNotes(pitches,options={}){return audition(pitches,{...options,enabled:selectionSound,selectionCount:selectionItems().length});}
 function renderSongPicker(){
  const picker=$('#song-picker');if(!picker)return;
@@ -714,9 +713,6 @@ function changeTempo(value,checkpoint=true){
  song.tempo=value;setPlaybackTempo(value);queueSave();renderTempo();renderHistory();
  for(const meta of $$('.paper-meta'))meta.innerHTML=`${esc(keyLabel(song.key))} · ${song.time.join('/')}<br>♩ = ${song.tempo}`;
 }
-let tempoSliderEditing=false;
-$('#compact-tempo').oninput=e=>{const value=Number(e.target.value);if(value===song.tempo)return;changeTempo(value,!tempoSliderEditing);tempoSliderEditing=true;};
-$('#compact-tempo').onchange=$('#compact-tempo').onblur=()=>{tempoSliderEditing=false;};
 for(const [id,direction] of [['tempo-slower',-1],['tempo-faster',1]])$('#'+id).onclick=()=>changeTempo(stepTempo(song.tempo,direction));
 $('#practice-tempo').onchange=e=>{const v=Number(e.target.value);if(!Number.isFinite(v)||v<20||v>300){e.target.value=song.tempo;toast('Choose 20 to 300 BPM.');return;}changeTempo(v);};
 

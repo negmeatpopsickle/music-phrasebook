@@ -29,7 +29,7 @@ test('compact duration controls have equal-width side columns and remain centere
 test('mode switching reserves header and stave slots, with piano extras in the same row or an overlay',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js');
  assert.match(css,/\[data-reserve-expanded\]\{visibility:hidden;pointer-events:none\}/);
- assert.match(css,/\.song-line \.view-switch\{display:flex!important;visibility:hidden;pointer-events:none\}/);
+ assert.match(css,/\.song-line \.view-switch\{display:flex;visibility:visible;pointer-events:auto\}/);
  assert.match(css,/\[data-chord-accidental\]\{display:inline-flex!important;visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.stave-expanded-tools\{--stave-slot:44px;display:grid;grid-template-columns:repeat\(4,var\(--stave-slot\)\);grid-template-rows:44px/);
  assert.match(css,/\.piano-expanded-tools\{display:none;position:fixed/);
