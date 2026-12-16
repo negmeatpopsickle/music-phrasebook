@@ -142,3 +142,14 @@ test('three groups keep their common control order and move existing advanced no
  assert.equal(toolbar.querySelector('.expanded-edit-tools'),edits);
  assert.equal(toolbar.dataset.pianoLayout,'inline');
 });
+
+test('the separate multi-select mode and its height-changing hint are removed',()=>{
+ const app=source('app.js'),workspace=source('workspace.js');
+ assert.doesNotMatch(app,/multiSelect|multi-select|finish-selecting|Selecting several|tripletAssist/);
+ assert.doesNotMatch(workspace,/#multi-select/);
+ assert.match(workspace,/appendPresent\(edits,q\('#copy-notes'\),q\('#paste-notes'\),q\('#duplicate-note'\)\)/);
+ // Existing direct score-selection gestures still support ties, triplets and editing.
+ assert.match(app,/add=e\.ctrlKey\|\|e\.metaKey\|\|e\.shiftKey,range=e\.shiftKey/);
+ assert.match(app,/if\(a\.ids\.length\)setSelection\(a\.ids\)/);
+ assert.match(app,/if\(!status\.ok\)\{toast\(status\.message\);return;\}/);
+});
