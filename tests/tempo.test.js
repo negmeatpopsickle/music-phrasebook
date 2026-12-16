@@ -34,6 +34,7 @@ test('the same editable number and step buttons serve both modes, without a seco
  const {readFileSync}=await import('node:fs');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8'),workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8'),app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
  assert.match(html,/<button id="tempo-slower".*?<input id="practice-tempo" type="number" min="20" max="300".*?<button id="tempo-faster"/s);
+ assert.doesNotMatch(html,/tempo-compact|compact-tempo/);
  assert.match(workspace,/q\('\.tempo-compact'\)\?\.remove\(\)/);
  assert.match(css,/body\[data-controls\] \.song-line \.tempo-control\{display:flex\}/);
  assert.doesNotMatch(app,/compact-tempo|tempoSliderEditing/);
