@@ -1,4 +1,10 @@
 import {PRACTICE_HEIGHT,PRACTICE_WIDTH} from './practice-layout.js';
+// Old percentage sliders multiplied by .01, so 140% became 1.4000000000000001.
+const legacyMaximumSpacing=140*.01;
+export function hasLegacyPracticeSpacing(song){
+ const items=song?.practiceLayout?.items;
+ return Array.isArray(items)&&items.some(item=>item?.type==='phrase'&&item.spacing===legacyMaximumSpacing);
+}
 export function validatePracticeLayout(song,validateSong){
  const layout=song.practiceLayout;if(layout==null)return;
  const id=v=>typeof v==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(v),number=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
@@ -9,7 +15,7 @@ export function validatePracticeLayout(song,validateSong){
   if(item.type==='text'){
    if(typeof item.text!=='string'||item.text.length>4000||!number(item.fontSize,8,72)||typeof item.bold!=='boolean'||!['left','center','right'].includes(item.align))throw Error('Invalid practice text.');
   }else{
-   if(!number(item.musicSize,.3,1.8)||!number(item.spacing,.25,1.4)||!Number.isInteger(item.barsPerLine)||item.barsPerLine<0||item.barsPerLine>8)throw Error('Invalid phrase box settings.');
+   if(!number(item.musicSize,.3,1.8)||(!number(item.spacing,.25,1.4)&&item.spacing!==legacyMaximumSpacing)||!Number.isInteger(item.barsPerLine)||item.barsPerLine<0||item.barsPerLine>8)throw Error('Invalid phrase box settings.');
    if(item.manualSize!=null&&typeof item.manualSize!=='boolean')throw Error('Invalid manual phrase size.');
    if(item.flowHeight!=null&&!number(item.flowHeight,90,PRACTICE_HEIGHT))throw Error('Invalid reflow height.');
    if(item.cropX!=null&&!number(item.cropX,-PRACTICE_WIDTH,PRACTICE_WIDTH)||item.cropY!=null&&!number(item.cropY,-PRACTICE_HEIGHT,PRACTICE_HEIGHT))throw Error('Invalid phrase crop offset.');
@@ -21,4 +27,6 @@ export function validatePracticeLayout(song,validateSong){
    }else if(!song.phrases.some(p=>p.id===item.phraseId))throw Error('A practice phrase is missing.');
   }
  }
+ // Only repair the exact old slider result, after the entire layout validates.
+ for(const item of layout.items)if(item.type==='phrase'&&item.spacing===legacyMaximumSpacing)item.spacing=1.4;
 }
