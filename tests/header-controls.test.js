@@ -106,12 +106,12 @@ test('menu file actions are Upload and Download; PDF belongs to the practice too
  const menu=html.match(/<details class="file-menu"[^>]*>[\s\S]*?<\/details>/)[0];
  assert.match(menu,/<button id="open-btn">Upload file<\/button><button id="save-btn">Download file<\/button>/);
  assert.doesNotMatch(menu,/pdf-btn|Export PDF/);
- const practice=html.slice(html.indexOf('class="arrange-toolbar practice-toolbar"'),html.indexOf('id="layout-inspector"'));
+ const practice=html.slice(html.indexOf('class="arrange-toolbar practice-toolbar"'),html.indexOf('id="papers"'));
  assert.match(practice,/<button id="pdf-btn" type="button" aria-label="Export to PDF" title="Export to PDF">PDF<\/button>/);
  assert.equal((html.match(/id="pdf-btn"/g)||[]).length,1);
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
  assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn\)\{flex:none/);
- assert.match(css,/\.practice-toolbar\{grid-template-columns:repeat\(9,minmax\(0,1fr\)\)\}/);
+ assert.match(css,/\.practice-toolbar\{grid-template-columns:repeat\(9,minmax\(0,1fr\)\) minmax\(43px,1.35fr\)\}/);
 });
 
 
@@ -131,6 +131,10 @@ test('practice toolbar no longer offers bar excerpts and page guides are screen 
  assert.match(css,/#papers \.phrase-layer\{top:130px;height:900px\}/);
  assert.match(css,/#papers \.paper::before\{top:130px\}/);
  assert.match(css,/#papers \.paper::after\{top:1030px\}/);
- assert.match(app,/data-layout-resize="x"/);
- assert.match(app,/data-layout-resize="y"/);
+ assert.match(app,/\['left','right','top','bottom'\]/);
+ assert.match(app,/data-layout-resize="\$\{edge\}"/);
+ assert.match(app,/data-layout-resize="flow"/);
+ assert.match(css,/\.layout-resize-left/);assert.match(css,/\.layout-resize-top/);
+ assert.doesNotMatch(html,/id="layout-inspector"/);
+ assert.match(html,/<button id="layout-add-text">Add text box<\/button><input id="layout-size" type="number"[^>]+><div class="practice-zoom-controls"/);
 });

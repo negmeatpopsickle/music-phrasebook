@@ -61,7 +61,8 @@ export function fitPracticeItem(item,song){
  const spec=practiceMetrics(item,song);if(!spec)return item;
  const {geometry:g,scale}=spec,minimum=35+g.rows[0].height*scale;
  item.width=Math.max(160,g.width*scale);item.x=clamp(item.x,0,700-item.width);item.y=clamp(item.y,0,PRACTICE_HEIGHT-minimum);
- let end=1;while(end<g.rows.length&&35+(g.rows[end].y+g.rows[end].height)*scale<=PRACTICE_HEIGHT-item.y+.001)end++;
+ const capacity=Math.min(PRACTICE_HEIGHT-item.y,item.flowHeight??PRACTICE_HEIGHT);
+ let end=1;while(end<g.rows.length&&35+(g.rows[end].y+g.rows[end].height)*scale<=capacity+.001)end++;
  item.height=35+(g.rows[end-1].y+g.rows[end-1].height)*scale;return item;
 }
 function packPracticeItems(phrases,song){
@@ -76,7 +77,7 @@ function packPracticeItems(phrases,song){
   if(y&&y+35+rows[0].height*scale>PRACTICE_HEIGHT){page++;y=0;}
   Object.assign(item,{page,x:0,y});fitPracticeItem(item,song);
   let start=0;
-  while(start<rows.length){let end=start+1;while(end<rows.length&&y+35+(rows[end].y+rows[end].height-rows[start].y)*scale<=PRACTICE_HEIGHT+.001)end++;
+  while(start<rows.length){const capacity=Math.min(PRACTICE_HEIGHT-y,start===0?(item.flowHeight??PRACTICE_HEIGHT):PRACTICE_HEIGHT);let end=start+1;while(end<rows.length&&35+(rows[end].y+rows[end].height-rows[start].y)*scale<=capacity+.001)end++;
    y+=35+(rows[end-1].y+rows[end-1].height-rows[start].y)*scale+18;start=end;if(start<rows.length){page++;y=0;}
   }
   if(page>=30)throw Error('These phrases need more than 30 pages.');
@@ -104,6 +105,34 @@ export function removePracticeItem(song,id){
 }
 export function movePracticeItem(item,x,y){item.x=clamp(x,0,700-item.width);item.y=clamp(y,0,PRACTICE_HEIGHT-item.height);return item;}
 export function resizePracticeItem(item,width,height){if(item.type==='phrase'){item.wrapWidth??=item.width;item.manualSize=true;}item.width=clamp(width,item.type==='text'?80:160,700-item.x);item.height=clamp(height,item.type==='text'?32:90,PRACTICE_HEIGHT-item.y);return item;}
+
+// The middle handles resize the viewport without changing any musical wrapping.
+// Left/top move the window over the same engraving; right/bottom keep its origin.
+export function resizePracticeEdge(item,edge,dx,dy){
+ const minWidth=item.type==='text'?80:160,minHeight=item.type==='text'?32:90;
+ if(item.type==='phrase'){item.wrapWidth??=item.width;item.manualSize=true;item.flowHeight=null;}
+ if(edge==='left'){
+  const right=item.x+item.width,x=clamp(item.x+dx,0,right-minWidth);
+  if(item.type==='phrase')item.cropX=clamp((item.cropX??0)+x-item.x,-PRACTICE_WIDTH,PRACTICE_WIDTH);
+  item.x=x;item.width=right-x;
+ }else if(edge==='top'){
+  const bottom=item.y+item.height,y=clamp(item.y+dy,0,bottom-minHeight);
+  if(item.type==='phrase')item.cropY=clamp((item.cropY??0)+y-item.y,-PRACTICE_HEIGHT,PRACTICE_HEIGHT);
+  item.y=y;item.height=bottom-y;
+ }else if(edge==='right')item.width=clamp(item.width+dx,minWidth,PRACTICE_WIDTH-item.x);
+ else if(edge==='bottom')item.height=clamp(item.height+dy,minHeight,PRACTICE_HEIGHT-item.y);
+ return item;
+}
+
+// A corner drag changes the wrapping limit and requested height. Fit to complete
+// musical systems, allowing overflow to continue rather than clipping notation.
+export function reflowPracticeItem(item,width,height,song){
+ if(item.type!=='phrase')return resizePracticeItem(item,width,height);
+ item.wrapWidth=clamp(width,160,PRACTICE_WIDTH-item.x);item.flowHeight=clamp(height,90,PRACTICE_HEIGHT-item.y);
+ item.manualSize=false;item.cropX=0;item.cropY=0;
+ return fitPracticeItem(item,song);
+}
+
 
 export function wrapPracticeText(text,width,measure){
  const lines=[];for(const paragraph of String(text).split('\n')){

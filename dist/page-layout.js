@@ -26,9 +26,10 @@ export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-b
  // wrapping request. Cropped systems are not emitted again on later sheets.
  if(box.manualSize){
   const displayBox={...box},rowEnd=g.rows.length,notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y;
-  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,continuation:false,cropped:true};
+  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,continuation:false,cropped:true,cropX:box.cropX??0,cropY:box.cropY??0};
  }
  // A box can continue on another sheet; spacing never rescales the symbols.
+ if(rowStart===0)capacity=Math.min(capacity,box.flowHeight??capacity);
  let rowEnd=rowStart+1;
  while(rowEnd<g.rows.length&&CARD_HEADER_HEIGHT+(g.rows[rowEnd].y+g.rows[rowEnd].height-start.y)*scale<=capacity+.001)rowEnd++;
  const notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y,height=CARD_HEADER_HEIGHT+notationHeight*scale;

@@ -443,18 +443,10 @@
  body.arrange-view #notebook-main{width:100%;max-width:none;padding:0 12px;margin:6px 0 24px}
  #arrangement{overflow:auto;background:#edf1ea;padding:12px;border:1px solid var(--line);border-radius:4px;min-width:0}
  .practice-toolbar{position:sticky;left:0;top:0;z-index:45;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px;background:#f8faf6;border-bottom:1px solid var(--line);border-radius:5px}
- .practice-toolbar button,.layout-inspector button{min-height:38px;padding:6px 10px;font-size:14px}
+ .practice-toolbar button{min-height:38px;padding:6px 10px;font-size:14px}
  .page-zoom{display:flex;align-items:center;gap:6px;font-size:14px;margin-left:auto;white-space:nowrap}
  #page-zoom{width:130px;min-height:28px;height:28px;margin:0;padding:0;accent-color:var(--green)}
  #page-zoom-value{min-width:43px;text-align:right;font-size:14px}
- .layout-inspector{position:sticky;left:0;top:60px;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px;margin-bottom:12px;background:white;border:1px solid var(--line);border-radius:5px}
- .layout-inspector[hidden],.layout-inspector [hidden]{display:none!important}
- #layout-selection-name{font-size:14px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .layout-inspector label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);margin:0}
- .layout-inspector input,.layout-inspector select{min-height:32px;height:32px;font-size:14px;width:110px;margin:0;padding:3px 7px}
- .layout-inspector input[type=range]{padding:0;accent-color:var(--green)}
- .layout-inspector #layout-item-page{width:60px}
- .layout-inspector #layout-text-size{width:65px}
  .practice-phrase{outline:1px solid #d5dfd450;outline-offset:0;border-radius:0;z-index:1;overflow:hidden}
  .practice-phrase.active{outline:1px solid #769f86;z-index:2}
  .practice-phrase .card-header{height:35px;padding:0 8px;cursor:grab;touch-action:none}
@@ -484,10 +476,9 @@
  #arrangement{padding:6px}
  .practice-toolbar{gap:5px;padding:6px}
  .page-zoom{margin-left:0}
- .layout-inspector{top:100px;gap:8px}
 }
 @media print{
- .practice-toolbar,.layout-inspector,.layout-resize,.text-box-handle,.practice-phrase .card-play,.practice-text,#add-page{display:none!important}
+ .practice-toolbar,.layout-resize,.text-box-handle,.practice-phrase .card-play,.practice-text,#add-page{display:none!important}
  .practice-phrase,.practice-phrase.active,.page-text-box,.page-text-box.active{border:0!important;outline:0!important;box-shadow:none!important;background:transparent}
  .page-text-box{position:absolute;z-index:3}
  .practice-text-print{display:block;box-sizing:border-box;width:100%;height:100%;overflow:hidden;margin:0;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;line-height:1.35;color:#243b31}
@@ -720,7 +711,7 @@
  .practice-phrase.active .layout-resize,.page-text-box.active .layout-resize{background:#326b61;border-color:#fff;opacity:1}
 }
 
-@media screen{.layout-inspector #layout-text-size{width:140px}.practice-phrase.active .layout-resize::after,.page-text-box.active .layout-resize::after{border-color:white}}
+@media screen{.practice-phrase.active .layout-resize::after,.page-text-box.active .layout-resize::after{border-color:white}}
 
 @media screen{
  .practice-zoom-controls{display:contents}
@@ -734,7 +725,6 @@
  #arrangement .practice-toolbar{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));flex-direction:row;gap:6px;padding:5px;margin-bottom:8px}
  #arrangement .practice-toolbar>button{width:100%;height:44px;min-height:44px;padding:10px}
  #arrangement .practice-action-label{display:none}
- #arrangement .layout-inspector{top:60px}
  #arrangement .practice-zoom-controls{position:fixed;inset:auto 0 0;z-index:55;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#f8faf6;border-top:1px solid var(--line);box-shadow:0 -3px 12px #243b3110}
  #arrangement .page-zoom{flex:1;min-width:0;display:flex;gap:6px;margin:0;font-size:13px}
  #arrangement #page-zoom{flex:1;min-width:40px;width:auto;height:40px;min-height:40px}
@@ -746,23 +736,6 @@
 @media print{.practice-zoom-controls{display:none!important}}
 
 /* Formatting stays on the page; selection changes values, never the strip height. */
-@media screen{
- #arrangement .layout-inspector{display:flex;flex-wrap:nowrap;align-items:center;height:78px;min-height:78px;gap:12px;padding:8px;margin-bottom:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#f8faf6;box-shadow:none}
- #layout-inspector #layout-selection-name{flex:0 0 90px;width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
- #layout-inspector>label{flex:none;white-space:nowrap}
- #layout-inspector .layout-size-control>span{display:flex;justify-content:space-between;gap:10px}
- #layout-size-value{font-size:12px;font-variant-numeric:tabular-nums}
- #layout-inspector #layout-size{width:120px}
- #layout-inspector #layout-bars-per-line{width:90px}
- #layout-inspector #layout-duplicate,#layout-inspector #layout-remove{flex:0 0 40px;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:10px}
- #layout-inspector button>svg{width:20px;height:20px}
- #layout-inspector .is-inactive{opacity:.45}
-}
-@media screen and (max-width:700px){
- #arrangement .layout-inspector{gap:10px}
- #layout-inspector #layout-selection-name{flex-basis:74px;width:74px;font-size:12px}
- #layout-inspector #layout-size{width:110px}
-}
 
 @media screen{
  body:not(.arrange-view) #editor .explorer-panel.compact-explorer{grid-template-rows:24px 62px 62px 42px 22px 40px 44px}
@@ -858,10 +831,6 @@
  #layout-spacing-menu summary[aria-disabled=true]{opacity:.4;cursor:default}
  #arrangement .practice-toolbar .has-selection{background:#e5eee7;border-radius:5px;color:#2d6555}
  #arrangement #layout-spacing-menu[open]>summary,#arrangement .practice-toolbar>button:active{background:#c9dfd4;color:#244d43}
- #arrangement .layout-inspector{height:58px;min-height:58px;padding:4px 8px;top:56px;gap:16px;overflow:visible}
- #layout-inspector #layout-selection-name{flex:1;max-width:none;width:auto;font-size:14px}
- #layout-inspector .layout-size-control{flex:none;flex-direction:row;align-items:center;gap:10px}
- #layout-inspector #layout-size{width:120px}
  #arrangement .practice-zoom-controls{margin-left:auto}
  #papers .paper-wrap{margin-bottom:20px}
 }
@@ -871,16 +840,12 @@
  #arrangement #layout-spacing-menu{width:100%}
  #arrangement .practice-toolbar svg{width:18px;height:18px}
  #arrangement #layout-spacing-menu>.tool-panel{position:fixed;left:8px;right:8px;top:auto;width:auto;margin-top:8px}
- #arrangement .layout-inspector{top:48px;height:54px;min-height:54px;gap:8px;padding:4px}
- #layout-inspector #layout-selection-name{font-size:12px;flex-basis:70px}
- #layout-inspector .layout-size-control{gap:6px;font-size:12px}
- #layout-inspector #layout-size{width:100px}
 }
 
 /* One vertical music scroller keeps the controls reachable on touch devices. */
 @media screen{
- body.arrange-view #arrangement{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:var(--practice-height,calc(100dvh - 120px));min-height:260px;overflow:visible;position:sticky;top:0;box-sizing:border-box}
- #arrangement .practice-toolbar,#arrangement .layout-inspector{position:relative;top:auto;margin-bottom:0;border-radius:0}
+ body.arrange-view #arrangement{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--practice-height,calc(100dvh - 120px));min-height:260px;overflow:visible;position:sticky;top:0;box-sizing:border-box}
+ #arrangement .practice-toolbar{position:relative;top:auto;margin-bottom:0;border-radius:0}
  #arrangement #papers{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 8px 20px;scroll-padding-top:12px;scrollbar-gutter:stable;touch-action:manipulation}
  #arrangement .paper-wrap{flex:none}
  #arrangement .practice-add-page{display:block;width:auto;margin:12px auto;min-height:40px;padding:8px 18px;font-size:14px}
@@ -1308,7 +1273,7 @@
  #arrangement .practice-toolbar>#pdf-btn .practice-pdf-label{font:13px/1 Georgia,"Times New Roman",serif}
 }
 @media screen and (max-width:700px) {
- #arrangement .practice-toolbar{grid-template-columns:repeat(9,minmax(0,1fr))}
+ #arrangement .practice-toolbar{grid-template-columns:repeat(9,minmax(0,1fr)) minmax(43px,1.35fr)}
  #arrangement .practice-toolbar>button,#arrangement #layout-spacing-menu>summary{padding:4px}
  #arrangement .practice-toolbar>#pdf-btn{width:100%;min-width:0;padding:2px}
  #arrangement .practice-toolbar>#pdf-btn>svg{display:none}
@@ -1316,17 +1281,48 @@
 }
 
 
-/* Practice-area guides are screen-only; both print and PDF use the same
-   larger content rectangle. The handles crop, rather than wrap or scale. */
+/* Practice-area guides are screen-only. Edge grips crop; the diagonal
+   corner handle reflows complete systems. */
 #papers .phrase-layer{top:130px;height:900px}
 #papers .practice-phrase{overflow:hidden}
 @media screen{
  #papers .paper::before,#papers .paper::after{content:'';position:absolute;left:47px;right:47px;height:1px;background:#d7d9d7;z-index:5;pointer-events:none}
  #papers .paper::before{top:130px}
  #papers .paper::after{top:1030px}
- #papers .layout-resize-x{right:0;top:50%;bottom:auto;transform:translateY(-50%);width:18px;height:34px;min-height:34px;cursor:ew-resize}
- #papers .layout-resize-y{bottom:0;left:50%;right:auto;transform:translateX(-50%);width:34px;height:18px;min-height:18px;cursor:ns-resize}
- #papers .layout-resize-x::after{right:5px;bottom:7px;width:0;height:20px;border:0;border-left:2px solid #648a72}
- #papers .layout-resize-y::after{right:7px;bottom:5px;width:20px;height:0;border:0;border-top:2px solid #648a72}
- #papers .practice-phrase.active :is(.layout-resize-x,.layout-resize-y)::after{border-color:white}
+ #papers :is(.layout-resize-left,.layout-resize-right){top:50%;bottom:auto;transform:translateY(-50%);width:18px;height:34px;min-height:34px;cursor:ew-resize}
+ #papers .layout-resize-left{left:0;right:auto}
+ #papers .layout-resize-right{right:0;left:auto}
+ #papers :is(.layout-resize-top,.layout-resize-bottom){left:50%;right:auto;transform:translateX(-50%);width:34px;height:18px;min-height:18px;cursor:ns-resize}
+ #papers .layout-resize-top{top:0;bottom:auto}
+ #papers .layout-resize-bottom{bottom:0;top:auto}
+ #papers :is(.layout-resize-left,.layout-resize-right)::after{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:0;height:20px;border:0;border-left:2px solid #648a72}
+ #papers :is(.layout-resize-top,.layout-resize-bottom)::after{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:20px;height:0;border:0;border-top:2px solid #648a72}
+ #papers .practice-phrase.active :is(.layout-resize-left,.layout-resize-right,.layout-resize-top,.layout-resize-bottom)::after{border-color:white}
+ #papers .layout-resize-flow::after{width:11px;height:11px;right:3px;bottom:3px}
+ #papers .layout-resize-flow::before{content:'';position:absolute;right:6px;bottom:6px;width:13px;border-top:2px solid #648a72;transform:rotate(45deg);transform-origin:right center}
+ #papers .practice-phrase.active .layout-resize-flow::before{border-color:white}
+}
+
+/* Text formatting shares the fixed practice tools row, with no inspector. */
+#papers .practice-engraving{transform-origin:top left}
+@media screen{
+ #arrangement .practice-toolbar #layout-size{flex:0 0 58px;width:58px;min-width:0;height:38px;min-height:38px;padding:4px 5px;text-align:center;font:14px/1.3 Georgia,"Times New Roman",serif;margin:0}
+}
+@media screen and (max-width:850px){
+ #arrangement .practice-toolbar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) minmax(43px,1.35fr);gap:2px;padding:4px}
+ #arrangement .practice-toolbar>button,#arrangement #layout-spacing-menu>summary{width:100%;height:34px;min-height:34px;padding:4px}
+ #arrangement .practice-toolbar svg{width:18px;height:18px}
+ #arrangement #layout-spacing-menu{width:100%}
+ #arrangement #layout-spacing-menu>.tool-panel{position:fixed;left:8px;right:8px;top:auto;width:auto;margin-top:8px}
+ #arrangement .practice-toolbar>#pdf-btn{width:100%;min-width:0;padding:2px}
+ #arrangement .practice-toolbar>#pdf-btn>svg{display:none}
+ #arrangement .practice-toolbar>#pdf-btn .practice-pdf-label{font-size:11px}
+ #arrangement .practice-toolbar #layout-size{width:100%;height:34px;min-height:34px;padding:1px;font-size:13px;appearance:textfield}
+ #arrangement #layout-size::-webkit-inner-spin-button,#arrangement #layout-size::-webkit-outer-spin-button{appearance:none;margin:0}
+ #arrangement .practice-zoom-controls{position:fixed;inset:auto 0 0;z-index:55;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#f8faf6;border-top:1px solid var(--line);box-shadow:0 -3px 12px #243b3110}
+ #arrangement .page-zoom{flex:1;min-width:0;display:flex;gap:6px;margin:0;font-size:13px}
+ #arrangement #page-zoom{flex:1;min-width:25px;width:auto;height:40px;min-height:40px}
+ #arrangement #page-zoom-fit{flex:none;min-height:36px;padding:6px;white-space:nowrap;font-size:12px}
+ body.arrange-view #arrangement{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+ body.arrange-view .corner-help{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
