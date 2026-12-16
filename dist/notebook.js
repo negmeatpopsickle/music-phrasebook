@@ -45,6 +45,16 @@ export function deleteNotebookSong(db,id){
  db.deletedSong={id,entry:structuredClone(db.songs[id])};delete db.songs[id];
  if(db.active===id){db.active=null;db.draft=null;}
 }
+// Roll back the active notebook in place if its deletion cannot be persisted.
+export function commitSongDeletion(db,id,persist){
+ const before=structuredClone(db);
+ deleteNotebookSong(db,id);
+ let committed=false;
+ try{committed=persist()===true;return committed;}
+ finally{
+  if(!committed){for(const key of Object.keys(db))delete db[key];Object.assign(db,before);}
+ }
+}
 export function restoreNotebookSong(db){
  const deleted=db.deletedSong;if(!deleted)return null;
  const id=db.songs[deleted.id]?uid():deleted.id;db.songs[id]=deleted.entry;delete db.deletedSong;return id;
