@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {placeSelectionSound,placeChordSuggestion} from '../dist/workspace.js';
+import {placeSelectionSound,placeChordSuggestion,appendPresent} from '../dist/workspace.js';
 const source=name=>readFileSync(new URL('../dist/'+name,import.meta.url),'utf8');
 test('successful autosaves leave no label; saving failures remain visible',()=>{
  const app=source('app.js'),index=source('index.html');
@@ -26,19 +26,20 @@ test('compact duration controls have equal-width side columns and remain centere
  assert.match(css,/body\[data-controls\][^\n]*\.piano-toolbar-middle\{grid-column:2;grid-row:2\}/);
 });
 
-test('mode switching reserves header and stave slots, with piano extras in a separate score-side strip',()=>{
+test('mode switching reserves header and stave slots, with piano extras in the same row or an overlay',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js');
  assert.match(css,/\[data-reserve-expanded\]\{visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.song-line \.view-switch\{display:flex!important;visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\[data-chord-accidental\]\{display:inline-flex!important;visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.stave-expanded-tools\{--stave-slot:44px;display:grid;grid-template-columns:repeat\(4,var\(--stave-slot\)\);grid-template-rows:44px/);
- assert.match(css,/\.piano-expanded-tools\{[^}]*height:44px/);
- assert.match(workspace,/toolbar\.replaceChildren\(left,middle,actions,parked\)/);
- assert.match(workspace,/q\('#piano-resize'\)\.before\(advanced\)/);
- assert.match(workspace,/chordTools\.append\(\.\.\.field\.querySelectorAll\('\[data-chord-accidental\]'\),tools\.querySelector\('\.chord-builder'\)\)/);
+ assert.match(css,/\.piano-expanded-tools\{display:none;position:fixed/);
+ assert.match(css,/\.piano-expanded-tools\.is-open\{display:contents;position:static/);
+ assert.match(workspace,/toolbar\.replaceChildren\(left,middle,advanced,actions,parked\)/);
+ assert.doesNotMatch(workspace,/q\('#piano-resize'\)\.before\(advanced\)/);
+ assert.match(workspace,/appendPresent\(chordTools,\.\.\.field\.querySelectorAll\('\[data-chord-accidental\]'\),tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\),builder\)/);
  assert.match(workspace,/middle\.append\(q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
  assert.match(workspace,/rhythm\.append\(\.\.\.middle\.querySelectorAll/);
- assert.equal((workspace.match(/setAttribute\('data-reserve-expanded',''\)/g)||[]).length,1);
+ assert.equal((workspace.match(/setAttribute\('data-reserve-expanded',''\)/g)||[]).length,2);
 });
 
 test('mobile has a shared single-row piano toolbar, no empty suggestion height and a usable resize handle',()=>{
@@ -48,7 +49,7 @@ test('mobile has a shared single-row piano toolbar, no empty suggestion height a
  assert.match(css,/\.piano-resize\{flex:0 0 24px;min-height:24px;touch-action:none\}/);
  assert.match(app,/maxShare:narrow\?\.75:\.6/);
  assert.match(app,/if\(controlsMode==='compact'&&explorerSession\)cancelExplorer\(false\)/);
- assert.match(js,/advanced\.setAttribute\('data-expanded',''\)/);
+ assert.match(js,/advanced\.setAttribute\('data-reserve-expanded',''\)/);
 });
 
 test('possible chord names are placed in a non-collapsing slot to the right of Add/Done',()=>{
@@ -77,4 +78,19 @@ test('chord suggestion moves from the detached field, and a missing node never b
  assert.equal(suggestion.textContent,'');
  placeChordSuggestion({querySelector:()=>null},tools);
  assert.deepEqual(children,[add,suggestion]);
+});
+
+test('missing optional controls never get appended as null text',()=>{
+ const children=[],parent={append(...nodes){children.push(...nodes)}},a={id:'invert-chord-down'},b={id:'invert-chord-up'};
+ appendPresent(parent,a,null,undefined,b);
+ assert.deepEqual(children,[a,b]);
+});
+test('classic headings share a size and font and compact/expanded piano controls share their row',()=>{
+ const css=source('workspace.css'),workspace=source('workspace.js');
+ assert.match(css,/--heading-size:26px/);
+ assert.match(css,/font-family:Display,Georgia,serif;font-size:var\(--heading-size\);font-weight:400;line-height:1.2;letter-spacing:0/);
+ assert.match(css,/\.piano-expanded-tools \.expanded-chord-tools\{grid-column:1;grid-row:1;justify-self:end/);
+ assert.match(css,/\.piano-expanded-tools \.expanded-right-tools\{grid-column:3;grid-row:1;justify-self:start/);
+ assert.match(css,/#piano-tools-toggle\{visibility:hidden;pointer-events:none\}/);
+ assert.match(workspace,/tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\)/);
 });

@@ -11,6 +11,12 @@ export function organiseWorkspace(document,icon){
   const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
  }
  for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
+ document.addEventListener('pointerdown',event=>{
+  const panel=q('.piano-expanded-tools'),toggle=q('#piano-tools-toggle');
+  if(panel?.classList.contains('is-open')&&!panel.contains(event.target)&&!toggle?.contains(event.target)&&!panel.querySelector('.chord-builder[open]')){
+   panel.classList.remove('is-open');toggle?.setAttribute('aria-expanded','false');
+  }
+ },true);
  const toolbar=q('.editor-toolbar');
  toolbar.prepend(q('.phrase-tabs'));
  q('.bar-tools').hidden=true;
@@ -43,24 +49,31 @@ export function organisePiano(document){
  const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.append(q('.piano-duration'),q('#insert-rest'));
  tools.append(q('#insert-piano'));placeChordSuggestion(field,tools);
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.append(q('#delete-note'),q('#selection-sound'));
- const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
+ const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
  const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
  rhythm.append(...middle.querySelectorAll('.duration-tools > [data-expanded],.duration-tools > #triplet-toggle,.duration-tools > #tie-toggle'));
  const edits=document.createElement('div');edits.className='expanded-edit-tools';
- edits.append(q('#multi-select'),q('#invert-chord-down'),q('#invert-chord-up'),q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
+ // The chord controls are already detached from document; find them in their own container.
  const chordTools=document.createElement('div');chordTools.className='expanded-chord-tools';
- chordTools.append(...field.querySelectorAll('[data-chord-accidental]'),tools.querySelector('.chord-builder'));
- advanced.append(chordTools,rhythm,edits);
- // Advanced controls occupy the bottom of the score area, never a blank row above the keys.
- q('#piano-resize').before(advanced);
+ const builder=tools.querySelector('.chord-builder');
+ appendPresent(chordTools,...field.querySelectorAll('[data-chord-accidental]'),tools.querySelector('#invert-chord-down'),tools.querySelector('#invert-chord-up'),builder);
+ appendPresent(edits,q('#multi-select'),q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
+ const right=document.createElement('div');right.className='expanded-right-tools';right.append(rhythm,edits);
+ advanced.append(chordTools,right);
+ const toggle=document.createElement('button');toggle.type='button';toggle.id='piano-tools-toggle';toggle.className='icon-button';toggle.dataset.icon='settings';toggle.setAttribute('aria-label','More piano tools');toggle.title='More piano tools';toggle.setAttribute('aria-controls','piano-advanced-panel');advanced.id='piano-advanced-panel';
+ advanced.classList.toggle('is-open',Boolean(builder?.open));toggle.setAttribute('aria-expanded',String(Boolean(builder?.open)));
+ toggle.addEventListener('click',()=>{const open=advanced.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));});
+ actions.prepend(toggle);
+ // Large screens reveal extra icons in the same row. Smaller screens open a floating panel.
  const parked=q('.edit-end-tools');parked.className='piano-hidden-controls';parked.hidden=true;
- toolbar.replaceChildren(left,middle,actions,parked);metadata.remove();
+ toolbar.replaceChildren(left,middle,advanced,actions,parked);metadata.remove();
  const hints=document.createElement('div');hints.className='piano-toolbar-hints';hints.append(...section.querySelectorAll(':scope>.selection-hint'));section.append(hints);
  q('.piano-destination').remove();q('.piano-header').hidden=true;
  const gap=q('.bar-rhythm');if(gap)q('#phrase-options-content').append(gap);
 }
 // The chord field is detached while its controls are reorganised, so a
 // document-wide lookup would return null and append() would print "null".
+export function appendPresent(parent,...nodes){parent.append(...nodes.filter(node=>node!=null));}
 export function placeChordSuggestion(field,tools){
  const suggestion=field.querySelector('#chord-suggestion');
  if(suggestion)tools.append(suggestion);
