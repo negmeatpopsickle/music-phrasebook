@@ -111,7 +111,7 @@ test('menu file actions are Upload and Download; PDF belongs to the practice too
  assert.equal((html.match(/id="pdf-btn"/g)||[]).length,1);
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
  assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn\)\{flex:none/);
- assert.match(css,/\.practice-toolbar\{grid-template-columns:repeat\(9,minmax\(0,1fr\)\) minmax\(43px,1.35fr\)\}/);
+ assert.match(css,/\.practice-edit-controls\{gap:12px;flex:none\}/);
 });
 
 
@@ -136,5 +136,21 @@ test('practice toolbar no longer offers bar excerpts and page guides are screen 
  assert.match(app,/data-layout-resize="flow"/);
  assert.match(css,/\.layout-resize-left/);assert.match(css,/\.layout-resize-top/);
  assert.doesNotMatch(html,/id="layout-inspector"/);
- assert.match(html,/<button id="layout-add-text">Add text box<\/button><input id="layout-size" type="number"[^>]+><div class="practice-zoom-controls"/);
+ assert.match(html,/<button id="layout-add-text">Add text box<\/button><input id="layout-size" type="number"[^>]+><input id="layout-size-slider" type="range"/);
+});
+
+test('practice toolbar groups left actions, zoom and PDF; the phrase glyph is just five horizontal lines',()=>{
+ const practice=html.slice(html.indexOf('class="arrange-toolbar practice-toolbar"'),html.indexOf('id="papers"'));
+ const ids=[...practice.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(ids.filter(id=>!['layout-bar-spacing','layout-spacing-value','page-zoom-value'].includes(id)),['layout-add-phrase','layout-duplicate','layout-remove','layout-add-text','layout-size','layout-size-slider','layout-spacing-menu','layout-tidy','layout-undo','layout-redo','page-zoom','page-zoom-fit','page-zoom-width','pdf-btn']);
+ assert.match(practice,/aria-label="Phrase boxes"/);assert.match(practice,/aria-label="Text boxes"/);assert.match(practice,/aria-label="Music layout"/);assert.match(practice,/aria-label="Page history"/);
+ assert.doesNotMatch(html,/practice-first-page|practice-site-top/);
+ const path=icon('add-phrase').match(/<path d="([^"]+)"/)[1];assert.equal((path.match(/M/g)||[]).length,5);assert.match(path,/^(?:M[\d.]+ [\d.]+h[\d.]+){5}$/);
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
+ assert.match(workspace,/q\('\.practice-zoom-controls'\)\.append\(pdf\)/);
+ assert.match(app,/if\(view==='arrange'\)\{const phrases=practicePlaybackSelection\(song,selectedPractice\);if\(phrases.length\)playPhrases\(phrases\);return;/);
+ assert.match(app,/if\(view==='arrange'&&isPlaying\)stopPlayback\(\)/);
+ assert.match(app,/selectPracticeItem\(play.dataset.practicePlay\)/);
+ assert.match(app,/pageFitMode='width';fitPage\(\)/);
+ assert.match(app,/textSizeSlider.oninput=updatePracticeTextSize/);
 });

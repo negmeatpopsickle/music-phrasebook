@@ -38,6 +38,20 @@ export function practiceSequence(song,page=null){
  const items=ensurePracticeLayout(song).items.filter(i=>i.type==='phrase'&&(page==null||i.page===page)).sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  return items.flatMap(i=>{const source=practiceSource(i,song);return source?[source.phrase]:[];});
 }
+// The practice transport targets a layout box, not the editor selection or page order.
+export function practicePlaybackSelection(song,id){
+ const item=song.practiceLayout?.items.find(i=>i.id===id&&i.type==='phrase');
+ const source=item&&practiceSource(item,song);return source?[source.phrase]:[];
+}
+export function initialPracticeSelection(song,currentId,editorPhraseId){
+ const phrases=ensurePracticeLayout(song).items.filter(i=>i.type==='phrase');
+ return (phrases.find(i=>i.id===currentId)||phrases.find(i=>i.phraseId===editorPhraseId)||phrases.slice().sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x)[0])?.id??null;
+}
+// Fit uses available content dimensions; the same bounds apply to manual zoom.
+export function practiceZoom(width,height,mode='page'){
+ const w=width/794,h=height/1123;
+ return clamp(mode==='width'?w:Math.min(w,h),.25,2);
+}
 export function appendPracticeItem(song,item){return placeAtEnd(lockPracticeOrder(song),item);}
 function placeAtEnd(layout,item){
  const phrases=layout.items.filter(i=>i.type==='phrase'&&i.id!==item.id),last=phrases.slice().sort((a,b)=>a.page-b.page||a.y-b.y).at(-1);

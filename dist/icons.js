@@ -36,7 +36,7 @@ const paths={
  piano:'<rect x="3" y="5" width="18" height="14"/><path d="M9 5v14m6-14v14"/><path d="M7.5 5h3v8h-3zm6 0h3v8h-3z" fill="currentColor" stroke="none"/>',
  // Original practice glyphs: two staff measures with an add mark, and a
  // framed type symbol with short text lines.
- 'add-phrase':'<path d="M2.5 4h15M2.5 7h15M2.5 10h15M2.5 13h15M2.5 16h15" stroke-width=".8"/><path d="M2.5 4v12M10 4v12M17.5 4v9M19 15v7m-3.5-3.5h7"/>',
+ 'add-phrase':'<path d="M3 5h18M3 8.5h18M3 12h18M3 15.5h18M3 19h18" stroke-width="1.15"/>',
  'text-box':'<rect x="3" y="5" width="18" height="14"/><path d="m6 15 3-7 3 7M7 12.5h4M14.5 9h3.5m-3.5 3.5h3.5m-3.5 3.5h3.5"/>',
  text:'<path d="M4 6h16M4 10h12M4 14h16M4 18h10"/>',
  eye:'<path d="M2 12Q12-2 22 12 12 26 2 12z"/><circle cx="12" cy="12" r="3"/>',

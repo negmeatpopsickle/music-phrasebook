@@ -13,13 +13,13 @@ export function organiseWorkspace(document,icon){
   const button=document.createElement('button');button.id='delete-song-btn';button.type='button';button.className='icon-button';button.dataset.icon='trash';button.setAttribute('aria-label','Delete song');button.title='Delete song';button.disabled=true;q('#new-btn').after(button);
  }
  q('#open-btn').textContent='Upload file';q('#save-btn').textContent='Download file';
- const pdf=q('#pdf-btn');q('#layout-tidy').after(pdf);pdf.removeAttribute('data-expanded');pdf.setAttribute('aria-label','Export to PDF');pdf.title='Export to PDF';pdf.innerHTML=icon('download')+'<span class="practice-pdf-label">PDF</span>';
+ const pdf=q('#pdf-btn');q('.practice-zoom-controls').append(pdf);pdf.removeAttribute('data-expanded');pdf.setAttribute('aria-label','Export to PDF');pdf.title='Export to PDF';pdf.innerHTML=icon('download')+'<span class="practice-pdf-label">PDF</span>';
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
 
  for(const [id,name,label] of [['layout-add-phrase','add-phrase','Add phrase'],['layout-add-text','text-box','Add text box'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases']]){
   const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
  }
- for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
+ for(const [id,name,label] of [['layout-duplicate','copy','Duplicate phrase'],['layout-remove','trash','Delete from practice page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
  document.addEventListener('pointerdown',event=>{
   const panel=q('.piano-expanded-tools'),toggle=q('#piano-tools-toggle');
   if(panel?.classList.contains('is-open')&&!panel.contains(event.target)&&!toggle?.contains(event.target)){

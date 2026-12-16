@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {freshSong,hasContent} from '../dist/notebook.js';
 import {makePhrase,validateSong,spell,geometry} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
-import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
+import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,practicePlaybackSelection,initialPracticeSelection,practiceZoom,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
 import {pageLayout,pagePhraseSVG} from '../dist/page-layout.js';
 import {playbackPlan,playbackFrame} from '../dist/playback-state.js';
 const add=(p,s,at,length=1,n=60)=>insertEvent(p,s,cursorAt(at,s),[spell(n,s.key)],length).id;
@@ -192,4 +192,21 @@ test('diagonal reflow changes wrapping, clears cropping and retains every bar in
  assert.deepEqual(pieces.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(row=>row.bars.map(b=>b.bar))),Array.from({length:16},(_,i)=>i));
  assert.deepEqual(s.phrases[0],music);
  const saved=validateSong(JSON.parse(JSON.stringify(s)));assert.equal(saved.practiceLayout.items[0].flowHeight,250);tidyPracticePhrases(saved);assert.equal(saved.practiceLayout.items[0].flowHeight,250);
+});
+
+test('practice play selects exactly one layout phrase, including a copied song or duplicate, never text or an empty selection',()=>{
+ const s=freshSong(),p=s.phrases[0];add(p,s,0);const own=ensurePracticeLayout(s).items[0];
+ const other=freshSong();other.time=[3,4];other.key='Db';other.phrases[0].bars=2;add(other.phrases[0],other,3,1,65);
+ const imported=addPracticePhrase(s,other,other.phrases[0]),duplicate=addPracticePhrase(s,s,p),text=addPracticeText(s);
+ for(const item of [own,duplicate,imported]){
+  const sequence=practicePlaybackSelection(s,item.id);assert.equal(sequence.length,1);assert.equal(sequence[0].id,item.id);
+  const plan=playbackPlan(s,sequence);assert.ok(plan.segments.every(segment=>segment.phrase===item.id));assert.ok(plan.events.every(event=>event.phrase===item.id));
+ }
+ assert.deepEqual(practicePlaybackSelection(s,text.id),[]);assert.deepEqual(practicePlaybackSelection(s,null),[]);assert.deepEqual(practicePlaybackSelection(s,'missing'),[]);
+ assert.equal(playbackPlan(s,practicePlaybackSelection(s,imported.id)).length,6);
+ assert.equal(initialPracticeSelection(s,null,p.id),own.id);assert.equal(initialPracticeSelection(s,duplicate.id,p.id),duplicate.id);assert.equal(initialPracticeSelection(s,text.id,p.id),own.id);
+});
+test('fit width uses the full available page width, fit page also respects height and both respect zoom limits',()=>{
+ assert.equal(practiceZoom(794,1123,'page'),1);assert.equal(practiceZoom(794,561.5,'page'),.5);assert.equal(practiceZoom(794,561.5,'width'),1);
+ assert.equal(practiceZoom(397,1123,'width'),.5);assert.equal(practiceZoom(50,50,'page'),.25);assert.equal(practiceZoom(3000,1123,'width'),2);
 });
