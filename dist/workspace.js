@@ -5,6 +5,7 @@ export function organiseWorkspace(document,icon){
  const line=document.createElement('div');line.className='song-line';
  // Practice is a shared view, and both modes use the same editable tempo.
  q('.view-switch').removeAttribute('data-expanded');
+ for(const [id,glyph,label] of [['create-view','music','Edit'],['arrange-view','page','Practice']])q('#'+id).innerHTML=icon(glyph)+'<span>'+label+'</span>';
  q('.tempo-compact')?.remove();
  line.append(q('.title-area'),q('.view-switch'),q('.score-playback'));header.after(line);
  header.insertBefore(q('#controls-mode'),nav);q('#keep-btn').hidden=true;
@@ -12,11 +13,10 @@ export function organiseWorkspace(document,icon){
  if(!q('#delete-song-btn')){
   const button=document.createElement('button');button.id='delete-song-btn';button.type='button';button.className='icon-button';button.dataset.icon='trash';button.setAttribute('aria-label','Delete song');button.title='Delete song';button.disabled=true;q('#new-btn').after(button);
  }
- q('#open-btn').textContent='Upload file';q('#save-btn').textContent='Download file';
  const pdf=q('#pdf-btn');q('.practice-zoom-controls').append(pdf);pdf.removeAttribute('data-expanded');pdf.setAttribute('aria-label','Export to PDF');pdf.title='Export to PDF';pdf.innerHTML=icon('download')+'<span class="practice-pdf-label">PDF</span>';
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
 
- for(const [id,name,label] of [['layout-add-phrase','add-phrase','Add phrase'],['layout-add-text','text-box','Add text box'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases']]){
+ for(const [id,name,label] of [['layout-add-phrase','add-phrase','Add phrase'],['layout-add-text','text-box','Add text box'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases'],['layout-reorder','reorder-phrases','Reorder practice phrases']]){
   const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
  }
  for(const [id,name,label] of [['layout-duplicate','copy','Duplicate phrase'],['layout-remove','trash','Delete from practice page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
