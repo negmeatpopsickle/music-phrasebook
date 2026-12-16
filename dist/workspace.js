@@ -16,7 +16,7 @@ export function organiseWorkspace(document,icon){
  const pdf=q('#pdf-btn');q('#layout-tidy').after(pdf);pdf.removeAttribute('data-expanded');pdf.setAttribute('aria-label','Export to PDF');pdf.title='Export to PDF';pdf.innerHTML=icon('download')+'<span class="practice-pdf-label">PDF</span>';
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
 
- for(const [id,name,label] of [['layout-add-phrase','music','Add phrase'],['layout-add-text','text','Add text'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases']]){
+ for(const [id,name,label] of [['layout-add-phrase','add-phrase','Add phrase'],['layout-add-text','text-box','Add text box'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases']]){
   const button=q('#'+id),caption=button.textContent;button.innerHTML=icon(name)+`<span class="practice-action-label">${caption}</span>`;button.setAttribute('aria-label',label);button.title=label;
  }
  for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
