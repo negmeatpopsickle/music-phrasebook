@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {freshSong,hasContent} from '../dist/notebook.js';
 import {makePhrase,validateSong,spell,geometry} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
-import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
+import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
 import {pageLayout,pagePhraseSVG} from '../dist/page-layout.js';
 import {playbackPlan,playbackFrame} from '../dist/playback-state.js';
 const add=(p,s,at,length=1,n=60)=>insertEvent(p,s,cursorAt(at,s),[spell(n,s.key)],length).id;
@@ -167,4 +167,29 @@ test('horizontal and vertical crop dimensions are independent of wrapping, spaci
  const saved=reopened.practiceLayout.items[0];assert.equal(saved.width,220);assert.equal(saved.height,140);assert.equal(saved.wrapWidth,wrap);
  resizePracticeItem(saved,oldWidth,oldHeight);fitPracticeItem(saved,reopened);assert.equal(saved.width,oldWidth);assert.equal(saved.height,oldHeight);
  assert.deepEqual(reopened.phrases,music);
+});
+
+test('four edge grips preserve engraving and source music while clipping from the chosen edge',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=8;for(let i=0;i<32;i++)add(p,s,i);
+ const box=ensurePracticeLayout(s).items[0];Object.assign(box,{x:40,y:40,width:500,height:300,wrapWidth:500});const music=structuredClone(p);
+ resizePracticeItem(box,500,300);const original=pageLayout(s)[0].pieces[0];
+ for(const [edge,dx,dy,x,y,width,height,cropX,cropY] of [['left',50,0,90,40,450,300,50,0],['right',50,0,40,40,550,300,0,0],['top',0,50,40,90,500,250,0,50],['bottom',0,50,40,40,500,350,0,0]]){
+  const copy=structuredClone(s),item=copy.practiceLayout.items[0];resizePracticeEdge(item,edge,dx,dy);fitPracticeItem(item,copy);
+  const piece=pageLayout(copy)[0].pieces[0];assert.deepEqual([piece.x,piece.y,piece.width,piece.height,piece.cropX,piece.cropY],[x,y,width,height,cropX,cropY]);
+  assert.deepEqual(piece.spec.geometry,original.spec.geometry);assert.equal(piece.scale,original.scale);assert.deepEqual(copy.phrases[0],music);
+  const reopened=validateSong(JSON.parse(JSON.stringify(copy)));assert.equal(pageLayout(reopened)[0].pieces[0].cropX,cropX);assert.equal(pageLayout(reopened)[0].pieces[0].cropY,cropY);
+  resizePracticeEdge(item,edge,-dx,-dy);assert.deepEqual([item.x,item.y,item.width,item.height,item.cropX??0,item.cropY??0],[40,40,500,300,0,0]);
+ }
+});
+test('diagonal reflow changes wrapping, clears cropping and retains every bar in complete systems',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=16;for(let i=0;i<64;i++)add(p,s,i);
+ const box=ensurePracticeLayout(s).items[0];lockPracticeOrder(s);reflowPracticeItem(box,700,900,s);
+ const wide=pageLayout(s)[0].pieces[0],music=structuredClone(p);
+ resizePracticeEdge(box,'left',25,0);assert.equal(box.cropX,25);
+ reflowPracticeItem(box,350,250,s);assert.equal(box.manualSize,false);assert.equal(box.cropX,0);assert.equal(box.cropY,0);assert.equal(box.wrapWidth,350);assert.equal(box.flowHeight,250);
+ const pages=pageLayout(s),pieces=pages.flatMap(page=>page.pieces);
+ assert.ok(pieces[0].spec.geometry.rows[0].bars.length<wide.spec.geometry.rows[0].bars.length);assert.equal(pieces[0].scale,wide.scale);assert.ok(pieces.length>1);
+ assert.deepEqual(pieces.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(row=>row.bars.map(b=>b.bar))),Array.from({length:16},(_,i)=>i));
+ assert.deepEqual(s.phrases[0],music);
+ const saved=validateSong(JSON.parse(JSON.stringify(s)));assert.equal(saved.practiceLayout.items[0].flowHeight,250);tidyPracticePhrases(saved);assert.equal(saved.practiceLayout.items[0].flowHeight,250);
 });
