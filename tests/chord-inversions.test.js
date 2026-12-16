@@ -8,12 +8,12 @@ import {validateRhythm} from '../dist/score-model.js';
 const written={written:true};
 const add=(p,s,at,notes,length=1,staff=0)=>insertEvent(p,s,cursorAt(at,s,staff),notes.map(n=>spell(n)),length).id;
 
-test('a selected progression inverts each chord independently while leaving singles, rests and unselected chords alone',()=>{
+test('a selected progression inverts each chord independently and moves single notes by an octave while leaving rests and unselected chords alone',()=>{
  const s=freshSong(),p=s.phrases[0];p.bars=2;
  const c=add(p,s,0,[60,64,67]),f=add(p,s,1,[65,69,72]),single=add(p,s,2,[74]),rest=add(p,s,3,[]),untouched=add(p,s,4,[67,71,74]);
  const before=structuredClone(p),items=selectedItems(p,s,[c,f,single,rest],written),up=chordInversions(p,items,1),down=chordInversions(p,items,-1);
- assert.deepEqual(up.map(c=>c.pitches.map(midi)),[[64,67,72],[69,72,77]]);assert.deepEqual(down.map(c=>c.pitches.map(midi)),[[55,60,64],[60,65,69]]);
- assert.deepEqual(up.flatMap(c=>c.ids),[c,f]);assert.ok(!up.some(c=>c.ids.includes(untouched)));assert.deepEqual(p,before);
+ assert.deepEqual(up.map(c=>c.pitches.map(midi)),[[64,67,72],[69,72,77],[86]]);assert.deepEqual(down.map(c=>c.pitches.map(midi)),[[55,60,64],[60,65,69],[62]]);
+ assert.deepEqual(up.flatMap(c=>c.ids),[c,f,single]);assert.ok(!up.some(c=>c.ids.includes(untouched)));assert.deepEqual(p,before);
 });
 test('selecting one written segment also inverts its tied continuation without changing rhythm or the other stave',()=>{
  const s=freshSong(),p=s.phrases[0];p.bars=3;p.clef='grand';const id=add(p,s,3,[60,64,67],2),bass=add(p,s,3,[48],2,1),other=add(p,s,8,[62,65,69]);
@@ -26,4 +26,29 @@ test('one out-of-range inversion rejects the entire selection without changing a
  const s=freshSong(),p=s.phrases[0],a=add(p,s,0,[60,64,67]),b=add(p,s,1,[102,108]),before=structuredClone(p);
  assert.throws(()=>chordInversions(p,selectedItems(p,s,[a,b],written),1),/88-key/);assert.deepEqual(p,before);
  assert.deepEqual(chordInversions(p,[],1),[]);
+});
+
+
+test('a single written note moves an octave and retains its spelling across tied segments',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=2;
+ const id=add(p,s,3,[61],2),items=selectedItems(p,s,[id],written),note=items[0].event.pitches[0];
+ const change=chordInversions(p,items,1)[0];
+ assert.deepEqual(change.pitches,[{...note,step:note.step+7}]);
+ assert.equal(change.ids.length,2);
+ assert.deepEqual(chordInversions(p,items,-1)[0].pitches,[{...note,step:note.step-7}]);
+});
+
+test('moving an individually selected chord tone preserves the other notes and selects its new position',()=>{
+ const s=freshSong(),p=s.phrases[0],id=add(p,s,0,[60,64,67]),items=selectedItems(p,s,[id],written),before=structuredClone(p);
+ const up=chordInversions(p,items,1,1)[0],down=chordInversions(p,items,-1,1)[0];
+ assert.deepEqual(up.pitches.map(midi),[60,67,76]);assert.equal(up.selectedPitch,2);
+ assert.deepEqual(down.pitches.map(midi),[52,60,67]);assert.equal(down.selectedPitch,0);
+ assert.deepEqual(p,before);
+});
+
+test('out-of-range single notes and octave collisions reject the whole edit',()=>{
+ const s=freshSong(),p=s.phrases[0],a=add(p,s,0,[60,72]),b=add(p,s,1,[108]),before=structuredClone(p);
+ assert.throws(()=>chordInversions(p,selectedItems(p,s,[a],written),1,0),/already occupies/);
+ assert.throws(()=>chordInversions(p,selectedItems(p,s,[a,b],written),1),/88-key/);
+ assert.deepEqual(p,before);
 });
