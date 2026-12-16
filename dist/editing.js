@@ -1,4 +1,5 @@
 import {TICKS,ticks,eventTicks,measureTicks,validateRhythm,validDuration} from './score-model.js';
+import {validRomanNumeral} from './chord-labels.js';
 import {logicalEvents,selectedItems,writeTimeline,cursorAt} from './rhythm.js';
 
 export function selectionBox(a,b){return {x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y)};}
@@ -15,7 +16,7 @@ export function copyMusic(p,s,ids,pitch=null){
     e.tieTo=Boolean(e.tieTo&&chosen.some(i=>copied.has(i.event.id)&&i.event.tieGroup===e.tieGroup&&i.at===at+item.length));
     if(!e.tieFrom&&!e.tieTo)delete e.tieGroup;
   }
-  const m=measureTicks(s),chords=chosen.length===1&&pitch!=null?[]:p.chords.filter(c=>chosen.some(i=>i.event.staff===0&&i.at===c.bar*m+ticks(c.beat))).map(c=>({at:c.bar*m+ticks(c.beat)-from,text:c.text}));
+  const m=measureTicks(s),chords=chosen.length===1&&pitch!=null?[]:p.chords.filter(c=>chosen.some(i=>i.event.staff===0&&i.at===c.bar*m+ticks(c.beat))).map(c=>({at:c.bar*m+ticks(c.beat)-from,text:c.text,...(c.roman!==undefined?{roman:c.roman}:{})}));
   return {format:'piano-phrase-selection',version:1,span:end-from,events,chords};
 }
 export function clipboardText(clip){return marker+JSON.stringify(clip);}
@@ -25,7 +26,7 @@ export function parseMusicClipboard(text){
     for(const e of c.events){if(!Number.isInteger(e.at)||e.at<0||![0,1].includes(e.staff)||!validDuration(e.duration)||eventTicks(e)<=0||e.at+eventTicks(e)>c.span||!Array.isArray(e.pitches)||e.pitches.length>16||typeof e.lyric!=='string'||e.lyric.length>200)return null;
       for(const n of e.pitches){if(!Number.isInteger(n.step)||n.step<0||n.step>63||!Number.isInteger(n.alter)||Math.abs(n.alter)>2)return null;const midi=(Math.floor(n.step/7)+1)*12+[0,2,4,5,7,9,11][n.step%7]+n.alter;if(midi<21||midi>108)return null;}
     }
-    for(const label of c.chords)if(!Number.isInteger(label.at)||label.at<0||label.at>=c.span||typeof label.text!=='string'||label.text.length>100)return null;
+    for(const label of c.chords)if(!Number.isInteger(label.at)||label.at<0||label.at>=c.span||typeof label.text!=='string'||label.text.length>100||!validRomanNumeral(label.roman))return null;
     return c;
   }catch{return null;}
 }
@@ -45,7 +46,7 @@ export function pasteMusic(p,s,cursor,clip){
     Object.assign(e,cursorAt(pos/TICKS,s,e.staff));items.push({at:pos,length:eventTicks(e),ids:[e.id],segments:[structuredClone(e)],event:e});
   }
   const chords=p.chords.map(c=>{let pos=c.bar*m+ticks(c.beat);if(pos>=at)pos+=deltas.get(0)||0;const {bar,beat}=cursorAt(pos/TICKS,s,0);return {...c,bar,beat};});
-  for(const c of clip.chords)if(baseStaff===0){const {bar,beat}=cursorAt((at+c.at)/TICKS,s,0);chords.push({bar,beat,text:c.text});};
+  for(const c of clip.chords)if(baseStaff===0){const {bar,beat}=cursorAt((at+c.at)/TICKS,s,0);chords.push({bar,beat,text:c.text,...(c.roman!==undefined?{roman:c.roman}:{})});};
   const draft=structuredClone(p);writeTimeline(draft,s,items,chords);validateRhythm(draft,s);
   const ids=draft.events.filter(e=>e.pasteBatch===batch).map(e=>e.id);for(const e of draft.events)delete e.pasteBatch;
   p.events=draft.events;p.chords=draft.chords;p.bars=draft.bars;return {ids,end:(at+clip.span)/TICKS};
