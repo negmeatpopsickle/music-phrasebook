@@ -9,7 +9,9 @@ test('the header keeps welcome beside the file menu and the new song button besi
  assert.doesNotMatch(header,/id="(?:new-btn|add-user-quick|mobile-new|mobile-songs)"/);
  assert.match(header,/<div class="menu"><button id="notebook-tab">Manage saved songs/);
  assert.match(html,/<\/span><\/div><button id="new-btn".*?<\/button><span id="save-state"/);
- assert.match(html,/<div class="view-switch" data-expanded/);
+ assert.match(html,/<div class="view-switch"[^>]*role="group"/);
+ const workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
+ assert.match(workspace,/q\('\.view-switch'\)\.removeAttribute\('data-expanded'\)/);
 });
 test('printed bar repeats use a single end repeat sign, not the playback loop arrows',()=>{
  const repeat=icon('bar-repeat');
@@ -68,4 +70,18 @@ test('Return to start is permanently filled green, while Loop fills only when ac
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
  assert.match(css,/#return-start,body\[data-controls\] \.song-line \.score-playback \.main-transport #loop-btn\[aria-pressed=true\]\{background:var\(--green\);color:white\}/);
  assert.match(css,/#return-start:hover\{background:#244d43;color:white\}/);
+});
+
+test('practice navigation stays visible and mode switching no longer forces the editor',()=>{
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ const modeFunction=app.match(/function applyControlMode\(\)\{.*?\n\}/s)[0];
+ assert.doesNotMatch(modeFunction,/setView\('create'\)/);
+ assert.doesNotMatch(css,/body\[data-controls=compact\] \.song-line \.view-switch/);
+});
+
+test('lyrics and bar spacing have square, non-shrinking art at desktop and mobile sizes',()=>{
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ for(const name of ['lyrics','spacing'])assert.match(icon(name),/viewBox="0 0 24 24"/);
+ assert.match(css,/#spacing-menu>summary\) svg,[\s\S]*?#layout-spacing-menu>summary svg\{width:26px;height:26px;aspect-ratio:1;flex:none/);
+ assert.match(css,/#layout-spacing-menu>summary svg\{width:22px;height:22px\}/);
 });
