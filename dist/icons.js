@@ -5,7 +5,8 @@ const dot=(x,y,r=1.15)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor
 const note=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.1" ry="1.85" transform="rotate(-20 ${x} ${y})" fill="currentColor" stroke="none"/>`;
 const paths={
  restart:'<path d="M5 5v14"/><path d="M19 5 8 12l11 7z"/>',
- lyrics:'<ellipse cx="9" cy="11.5" rx="3.6" ry="2.35" transform="rotate(-20 9 11.5)" fill="currentColor" stroke="none"/><path d="M12.1 10.8V2.5c0 3.2 5.2 3.2 5.2 6.8" stroke-width="1.3"/><path d="M3 17h8m3 0h7M3 21h5m3 0h10"/>',
+ // A speech bubble containing a single typographic apostrophe for lyrics.
+ lyrics:'<path d="M4 4.5h16v12H10l-5 4v-4H4z"/><path d="M11 7h3v2.4c0 1.8-1 3.2-2.7 4.1l-.7-1.1c1-.6 1.5-1.3 1.5-2H11z" fill="currentColor" stroke="none"/>',
  beats:'<path d="M6 3v18M12 3v18M18 3v18" stroke-dasharray="3 3"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 0 1 6 1c0 2-3 2-3 4"/>'+dot(12,17,.8),
  muted:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>',
