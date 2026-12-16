@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {prepareRelease,prepareStartupMarkup} from '../scripts/prepare-release.mjs';
+import {prepareRelease,prepareStartupMarkup,prepareSongActionsMarkup} from '../scripts/prepare-release.mjs';
 import {revealWorkspaceWhenReady} from '../dist/workspace.js';
 
 test('release fingerprints are stable across builds and change with deployed content without a version bump',()=>{
@@ -57,4 +57,15 @@ test('the published transport swaps Loop and Return without modifying their mark
  const expected='<button id="loop-btn" aria-pressed="false"></button><button id="return-start" data-icon="restart"></button><button id="play-all">Play</button>';
  assert.equal(prepareStartupMarkup(original),expected);
  assert.equal(prepareStartupMarkup(expected),expected);
+});
+
+test('the published song actions are relabelled and relocated exactly once on repeated builds',()=>{
+ const original='<button id="open-btn">Open a saved song</button><button id="save-btn">Save a copy</button><button id="pdf-btn" data-expanded>Export PDF</button><button id="new-btn"></button><span id="save-state"></span><button id="layout-tidy">Tidy phrases</button>';
+ const prepared=prepareSongActionsMarkup(original);
+ assert.match(prepared,/<button id="open-btn">Upload file<\/button><button id="save-btn">Download file<\/button>/);
+ assert.match(prepared,/<button id="new-btn"><\/button><button id="delete-song-btn"[^>]*disabled><\/button><span id="save-state"/);
+ assert.match(prepared,/<button id="layout-tidy">Tidy phrases<\/button><button id="pdf-btn"[^>]*>PDF<\/button>/);
+ assert.equal((prepared.match(/id="pdf-btn"/g)||[]).length,1);
+ assert.equal((prepared.match(/id="delete-song-btn"/g)||[]).length,1);
+ assert.equal(prepareSongActionsMarkup(prepared),prepared);
 });

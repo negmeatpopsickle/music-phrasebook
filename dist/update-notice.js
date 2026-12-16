@@ -31,8 +31,8 @@ export function mountUpdateNotice({document,window,beforeReload,reload=()=>windo
   try{
    const saved=await beforeReload();
    if(saved===true)reload();
-   else message.textContent=typeof saved==='string'?saved:'Your song could not be saved. Save a copy before refreshing.';
-  }catch{message.textContent='Your song could not be saved. Save a copy before refreshing.';}
+   else message.textContent=typeof saved==='string'?saved:'Your song could not be saved. Use Download file before refreshing.';
+  }catch{message.textContent='Your song could not be saved. Use Download file before refreshing.';}
   finally{refresh.disabled=false;}
  };
  const postpone=()=>{checker.dismiss();notice.hidden=true;};

@@ -8,6 +8,12 @@ export function organiseWorkspace(document,icon){
  q('.tempo-compact')?.remove();
  line.append(q('.title-area'),q('.view-switch'),q('.score-playback'));header.after(line);
  header.insertBefore(q('#controls-mode'),nav);q('#keep-btn').hidden=true;
+ // The build writes the final markup; keep the unbuilt development shell usable too.
+ if(!q('#delete-song-btn')){
+  const button=document.createElement('button');button.id='delete-song-btn';button.type='button';button.className='icon-button';button.dataset.icon='trash';button.setAttribute('aria-label','Delete song');button.title='Delete song';button.disabled=true;q('#new-btn').after(button);
+ }
+ q('#open-btn').textContent='Upload file';q('#save-btn').textContent='Download file';
+ const pdf=q('#pdf-btn');q('#layout-tidy').after(pdf);pdf.removeAttribute('data-expanded');pdf.setAttribute('aria-label','Export to PDF');pdf.title='Export to PDF';pdf.innerHTML=icon('download')+'<span class="practice-pdf-label">PDF</span>';
  const help=q('#shortcuts-btn');help.dataset.icon='help';help.classList.add('corner-help');help.setAttribute('aria-label','Help and keyboard shortcuts');help.title='Help and keyboard shortcuts';document.body.append(help);
 
  for(const [id,name,label] of [['layout-add-phrase','music','Add phrase'],['layout-add-text','text','Add text'],['layout-undo','undo','Undo page formatting'],['layout-redo','redo','Redo page formatting'],['layout-tidy','tidy','Tidy phrases']]){

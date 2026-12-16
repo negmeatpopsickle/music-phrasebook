@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {icon} from '../dist/icons.js';
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
-test('the header keeps welcome beside the file menu and the new song button beside the title',()=>{
+test('the header keeps welcome beside the file menu and New Song then Delete Song beside the title',()=>{
  const header=html.match(/<header class="app-header">.*?<\/header>/s)[0];
  assert.match(header,/<div class="profile-welcome" data-user-switch="false">.*?Welcome!.*?<\/div><details class="file-menu"/s);
  assert.doesNotMatch(header,/id="(?:new-btn|add-user-quick|mobile-new|mobile-songs)"/);
  assert.match(header,/<div class="menu"><button id="notebook-tab">Manage saved songs/);
- assert.match(html,/<\/span><\/div><button id="new-btn".*?<\/button><span id="save-state"/);
+ assert.match(html,/<\/span><\/div><button id="new-btn".*?<\/button><button id="delete-song-btn"[^>]*data-icon="trash"[^>]*aria-label="Delete song"[^>]*disabled><\/button><span id="save-state"/);
  assert.match(html,/<div class="view-switch"[^>]*role="group"/);
  const workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
  assert.match(workspace,/q\('\.view-switch'\)\.removeAttribute\('data-expanded'\)/);
@@ -89,4 +89,26 @@ test('lyrics and bar spacing have square, non-shrinking art at desktop and mobil
  for(const name of ['lyrics','spacing'])assert.match(icon(name),/viewBox="0 0 24 24"/);
  assert.match(css,/#spacing-menu>summary\) svg,[\s\S]*?#layout-spacing-menu>summary svg\{width:26px;height:26px;aspect-ratio:1;flex:none/);
  assert.match(css,/#layout-spacing-menu>summary svg\{width:22px;height:22px\}/);
+});
+
+test('the title trash and saved-song trash share a confirmation and a recoverable deletion',()=>{
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ assert.match(app,/#delete-song-btn'\)\.onclick=\(\)=>\{[^}]*requestSongDeletion\(songId\)/);
+ assert.match(app,/if\(b\?\.dataset\.deleteSong\)\{requestSongDeletion\(b\.dataset\.deleteSong,true\)/);
+ assert.match(app,/confirmAction\('Delete this song\?',[^\n]*Manage saved songs[^\n]*deleteSavedSong\(id,fromList\)/);
+ assert.match(app,/if\(!save\(\)\|\|!db\.songs\[id\]\)return false;/);
+ assert.match(app,/commitSongDeletion\(db,id,\(\)=>save\(\)\)/);
+ assert.match(app,/if\(!committed\)\{songId=previousId;song=previousSong;renderSongPicker\(\);\}/);
+ assert.match(app,/remove\.disabled=!db\.songs\[songId\]&&!hasContent\(song\)/);
+});
+test('menu file actions are Upload and Download; PDF belongs to the practice toolbar in both modes',()=>{
+ const menu=html.match(/<details class="file-menu"[^>]*>[\s\S]*?<\/details>/)[0];
+ assert.match(menu,/<button id="open-btn">Upload file<\/button><button id="save-btn">Download file<\/button>/);
+ assert.doesNotMatch(menu,/pdf-btn|Export PDF/);
+ const practice=html.slice(html.indexOf('class="arrange-toolbar practice-toolbar"'),html.indexOf('id="layout-inspector"'));
+ assert.match(practice,/<button id="pdf-btn" type="button" aria-label="Export to PDF" title="Export to PDF">PDF<\/button>/);
+ assert.equal((html.match(/id="pdf-btn"/g)||[]).length,1);
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn\)\{flex:none/);
+ assert.match(css,/\.practice-toolbar\{grid-template-columns:repeat\(10,minmax\(0,1fr\)\)\}/);
 });

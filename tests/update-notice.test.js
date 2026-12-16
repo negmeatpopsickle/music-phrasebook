@@ -32,7 +32,7 @@ test('Refresh waits for a successful save, and errors leave the page and noteboo
  let result='Stop playback before refreshing.',saves=0;
  const h=fixture(()=>{saves++;if(result instanceof Error)throw result;return result;});await settle();assert.equal(h.notice.hidden,false);
  await h.refresh.fire('click');assert.equal(h.reloads(),0);assert.equal(h.message.textContent,result);
- result=false;await h.refresh.fire('click');assert.equal(h.reloads(),0);assert.match(h.message.textContent,/Save a copy/);
+ result=false;await h.refresh.fire('click');assert.equal(h.reloads(),0);assert.match(h.message.textContent,/Download file/);
  result=new Error('storage full');await h.refresh.fire('click');assert.equal(h.reloads(),0);assert.equal(h.refresh.disabled,false);
  result=true;await h.refresh.fire('click');assert.equal(h.reloads(),1);assert.equal(saves,4);h.dispose();
 });
