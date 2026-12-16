@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mountPracticeGestures} from '../dist/practice-gestures.js';
-import {movePracticeItem,resizePracticeItem} from '../dist/practice-layout.js';
+import {movePracticeItem,resizePracticeItem,resizePracticeEdge} from '../dist/practice-layout.js';
 function setup(resize=false,axis='both'){
  const handlers=new Map(),item={id:'box',type:'phrase',x:20,y:20,width:320,height:160},node={dataset:{layoutItem:'box'},style:{}},captures=new Set(),control={closest:()=>node,hasAttribute:()=>resize,getAttribute:()=>axis,setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)},surface={addEventListener:(name,fn)=>handlers.set(name,fn)};let cancelled=0,commits=0,previews=[];
- mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview:(original,dx,dy,isResize)=>isResize?resizePracticeItem(original,original.width+dx,original.height+dy):movePracticeItem(original,original.x+dx,original.y+dy),commit:(id,next)=>{Object.assign(item,next);commits++;},onPreview:(next)=>previews.push(structuredClone(next)),cancel:()=>cancelled++});
+ mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview:(original,dx,dy,isResize,axis)=>isResize?(['left','right','top','bottom'].includes(axis)?resizePracticeEdge(original,axis,dx,dy):resizePracticeItem(original,original.width+dx,original.height+dy)):movePracticeItem(original,original.x+dx,original.y+dy),commit:(id,next)=>{Object.assign(item,next);commits++;},onPreview:(next)=>previews.push(structuredClone(next)),cancel:()=>cancelled++});
  const send=(type,x=0,y=0)=>handlers.get(type)?.({button:0,isPrimary:true,pointerId:1,clientX:x,clientY:y,target:{closest:selector=>selector.startsWith('[data-layout')?control:null},preventDefault(){},stopImmediatePropagation(){}});
  return {item,send,previews,cancelled:()=>cancelled,commits:()=>commits};
 }
@@ -38,5 +38,12 @@ test('horizontal and vertical handles change only their own axis at any zoom',()
   assert.equal(h.item.width,axis==='x'?420:320);
   assert.equal(h.item.height,axis==='y'?220:160);
   assert.equal(h.item.wrapWidth,320);assert.equal(h.item.manualSize,true);
+ }
+});
+
+test('all four edge gestures are routed in page coordinates, keeping the opposite edge fixed',()=>{
+ for(const [axis,x,y,w,h,cx,cy] of [['left',120,20,220,160,100,0],['right',20,20,420,160,0,0],['top',20,80,320,100,0,60],['bottom',20,20,320,220,0,0]]){
+  const hnd=setup(true,axis);hnd.send('pointerdown');hnd.send('pointermove',50,30);hnd.send('pointerup',50,30);
+  const item=hnd.item;assert.deepEqual([item.x,item.y,item.width,item.height,item.cropX??0,item.cropY??0],[x,y,w,h,cx,cy]);assert.equal(item.wrapWidth,320);
  }
 });
