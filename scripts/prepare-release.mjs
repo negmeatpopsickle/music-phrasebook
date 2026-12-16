@@ -7,6 +7,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 // shell is also used for development, so make this build transform idempotent.
 export function prepareStartupMarkup(html){
  html=html.replace(/<div class="tempo-compact">[\s\S]*?<\/div>/g,'');
+ // The shared transport uses actual DOM/tab order: Loop, Return, Play.
+ html=html.replace(/(<button id="return-start"[^>]*>[\s\S]*?<\/button>)(\s*)(<button id="loop-btn"[^>]*>[\s\S]*?<\/button>)/,'$3$2$1');
  if(!html.includes('<script type="module" src="app.js"></script>')||html.includes('id="app-startup-style"'))return html;
  const style=`<style id="app-startup-style">
 body[data-app-startup]>:not(#app-startup-status){visibility:hidden!important;opacity:0!important;pointer-events:none!important}

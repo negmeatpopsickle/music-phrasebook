@@ -48,10 +48,10 @@ test('song picker renders songs only, leaving New song to its dedicated button',
  assert.doesNotMatch(picker,/:new|New song|optgroup/);
 });
 
-test('playback keeps tempo left of Return to start, Loop and Play, in that order',()=>{
+test('playback keeps tempo left of Loop, Return to start and Play, in that order',()=>{
  const line=html.match(/<div class="score-playback".*?\n/s)[0];
  assert.ok(line.indexOf('class="practice-play-tools"')<line.indexOf('class="transport main-transport"'));
- assert.deepEqual([...line.matchAll(/id="(return-start|loop-btn|play-all)"/g)].map(m=>m[1]),['return-start','loop-btn','play-all']);
+ assert.deepEqual([...line.matchAll(/id="(return-start|loop-btn|play-all)"/g)].map(m=>m[1]),['loop-btn','return-start','play-all']);
  const workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
  assert.match(workspace,/line\.append\(q\('\.title-area'\),q\('\.view-switch'\),q\('\.score-playback'\)\)/);
  assert.doesNotMatch(workspace,/main-transport[^\n]*insertBefore/);
