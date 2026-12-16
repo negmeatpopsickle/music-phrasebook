@@ -1,5 +1,5 @@
 import {writeChordLabel} from './chord-labels.js';
-import {builderChord,builderRoot,defaultBuilderState,CHORD_CHOICES} from './chord-builder.js';
+import {builderChord,builderRoot,defaultBuilderState,builderQuality,CHORD_CHOICES} from './chord-builder.js';
 import {midi,spell,uid,invertChord} from './music.js';
 import {chordHarmony} from './chord-harmony.js';
 import {validateRhythm} from './score-model.js';
@@ -56,6 +56,20 @@ export function chordVersions(state,key='C'){
  }catch{}
 
  return versions;
+}
+
+// Compact is an octave-only triad builder. Keep the existing chord intact on
+// entry (including its exact voicing) until a new root/type is chosen.
+export function makeCompactExplorer(state,key='C',initial=null){
+ const simple={...state,quality:builderQuality(state.quality,'compact'),family:'full',shape:'full',inversion:0,includeInversions:false};
+ const registers=[2,3,4,5],versions=registers.flatMap(o=>{
+  const built=builderChord({...simple,octave:o},key),shift=n=>({...n,step:n.step+(o-simple.octave)*7});
+  const notes=initial?.notes?.length?initial.notes.map(shift):built.notes;
+  if(notes.some(n=>midi(n)<21||midi(n)>108))return [];
+  return [{id:'compact@'+o,octave:o,family:'full',inversion:0,name:'Chord',label:initial?.label||built.label,notes,...(initial?.hands?{hands:initial.hands.map(g=>({...g,pitches:g.pitches.map(shift)}))}:{})}];
+ });
+ const session={state:simple,initialOctave:simple.octave,key,allVersions:versions,versions,index:Math.max(0,versions.findIndex(v=>v.octave===simple.octave)),edits:{}};
+ return session;
 }
 
 export function makeExplorer(state,key='C',initial=null){
