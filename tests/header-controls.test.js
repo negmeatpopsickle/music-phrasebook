@@ -177,9 +177,12 @@ test('Edit and Practice have permanent labels and a shared sliding selection, wi
  assert.match(html,/id="practice-order-list"/);assert.match(html,/id="practice-order-apply"/);
 });
 
-test('mobile and tablet keep the labelled mode switch at the upper right and tempo at the second-row left; compact hides file icons',()=>{
+test('wide tablets keep the entire song toolbar on one row; narrow screens split it and compact hides file icons',()=>{
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
- assert.match(css,/@media screen and \(max-width:1100px\), screen and \(max-width:1366px\) and \(any-pointer:coarse\)/);
+ assert.doesNotMatch(css,/@media[^\n]*\(any-pointer:coarse\)[^\n]*\{\s*body \.song-line\{grid-template-columns/);
+ assert.match(css,/body \.song-line\{display:grid;grid-template-columns:minmax\(180px,1fr\) auto auto/);
+ assert.match(css,/body \.song-line \.score-playback\{grid-column:3;grid-row:1;justify-self:end\}/);
+ assert.match(css,/@media screen and \(max-width:900px\)\{\s*body \.song-line\{grid-template-columns:minmax\(0,1fr\) auto;gap:5px 8px\}/);
  assert.match(css,/\.song-line \.view-switch\{grid-column:2;grid-row:1;justify-self:end\}/);
  assert.match(css,/\.song-line \.score-playback\{grid-column:1\/-1;grid-row:2;justify-self:stretch\}/);
  assert.match(css,/\.song-line \.score-playback \.practice-play-tools\{width:auto;justify-content:flex-start\}/);
