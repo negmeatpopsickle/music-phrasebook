@@ -18,7 +18,7 @@ import {selectedPlayback,cursorPlayback} from './playback-state.js';
 import {mountPhraseReordering,revealPhraseTab} from './phrase-tabs.js';
 import {pageGeometry} from './page-layout.js';
 import {appendBar,deleteBarAt,removeEmptiedBars,canDeleteBlankBar} from './bar-lifecycle.js';
-import {organiseWorkspace,mountPlayback,organisePiano,placeSelectionSound} from './workspace.js';
+import {organiseWorkspace,mountPlayback,organisePiano,placeSelectionSound,revealWorkspaceWhenReady} from './workspace.js';
 import {controlMode,workspaceView,rememberControlMode,pianoPanelSplit,pianoKeyWidth,keyboardAction,SHORTCUTS} from './controls.js';
 import {songOrder,playingSequence,movePhrase,duplicatePhrase,removePhrase} from './song-structure.js';
 import {validVoicing,captureVoicing,mergeVoicings,insertVoicing,pendingHandNotes} from './voicings.js';
@@ -785,3 +785,6 @@ mountUpdateNotice({document,window,beforeReload:()=>{
  clearTimeout(saveTimer);
  return save()===true?true:'Your song could not be saved. Use Save a copy before refreshing.';
 }});
+
+// Show only the fully assembled first layout, after the initial sizing frame.
+revealWorkspaceWhenReady(document);

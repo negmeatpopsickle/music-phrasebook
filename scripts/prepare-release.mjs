@@ -3,12 +3,28 @@ import {readFileSync,writeFileSync,readdirSync,copyFileSync} from 'node:fs';
 import {join,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 
+// Keep the deployable page free of obsolete controls. The original source
+// shell is also used for development, so make this build transform idempotent.
+export function prepareStartupMarkup(html){
+ html=html.replace(/<div class="tempo-compact">[\s\S]*?<\/div>/g,'');
+ if(!html.includes('<script type="module" src="app.js"></script>')||html.includes('id="app-startup-style"'))return html;
+ const style=`<style id="app-startup-style">
+body[data-app-startup]>:not(#app-startup-status){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#app-startup-status{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;background:#f7f8f5;color:#2d6555;font:16px/1.5 Georgia,"Times New Roman",serif}
+body:not([data-app-startup])>#app-startup-status,#app-startup-retry[hidden]{display:none!important}
+#app-startup-status a{color:inherit;text-decoration:underline}
+</style><noscript><style>#app-startup-message{display:none}</style></noscript>`;
+ const status=`<div id="app-startup-status" role="status" aria-live="polite"><span id="app-startup-message">Opening Music Phrasebook…</span><span id="app-startup-retry" hidden>Taking longer than expected. <a href="">Refresh page</a> if needed.</span><noscript>Enable JavaScript and refresh the page to open Music Phrasebook.</noscript></div>
+<script id="app-startup-watch">window.setTimeout(function(){var retry=document.getElementById('app-startup-retry');if(retry)retry.hidden=false;},12000);</script>`;
+ return html.replace('<head>','<head>'+style).replace('<body>','<body data-app-startup>'+status);
+}
+
 // Every deployment gets a content fingerprint, even without a package version bump.
 export function prepareRelease(root){
  const directory=join(root,'dist'),indexPath=join(directory,'index.html');
  copyFileSync(join(root,'LICENSE.txt'),join(directory,'licence.txt'));
  const {version:label}=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
- const index=readFileSync(indexPath,'utf8').replace(/<meta name="app-release" content="[^"]*">/g,'');
+ const index=prepareStartupMarkup(readFileSync(indexPath,'utf8').replace(/<meta name="app-release" content="[^"]*">/g,''));
  const paths=[];
  function visit(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())visit(path);else if(entry.isFile()&&path!==join(directory,'release.json'))paths.push(path);}}
  visit(directory);
