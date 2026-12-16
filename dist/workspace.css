@@ -900,20 +900,6 @@
 @media print{.practice-add-page,.layout-drag-ghost{display:none!important}#papers{overflow:visible!important;height:auto!important}}
 
 @media screen{
- #arrangement #layout-excerpts-menu{flex:none;margin:0;padding:0;border:0}
- #arrangement #layout-excerpts-menu>summary{width:38px;height:38px;min-height:38px;padding:8px;display:inline-flex;align-items:center;justify-content:center}
- #layout-excerpts-menu summary[aria-disabled=true]{opacity:.4;cursor:default}
- #arrangement #layout-excerpts-menu[open]>summary{background:#c9dfd4;color:#244d43}
- #layout-excerpts-menu>.tool-panel{left:0;right:auto}
-}
-@media screen and (max-width:700px){
- #arrangement .practice-toolbar{grid-template-columns:repeat(9,minmax(0,1fr))}
- #arrangement #layout-excerpts-menu{width:100%}
- #arrangement #layout-excerpts-menu>summary{width:100%;height:34px;min-height:34px;padding:7px}
- #arrangement #layout-excerpts-menu>.tool-panel{position:fixed;left:8px;right:8px;top:auto;width:auto;margin-top:8px}
-}
-
-@media screen{
  .user-view-setting{display:grid;grid-template-columns:minmax(0,1fr) 145px;align-items:center;gap:12px;margin:12px 0 20px}
  .user-view-setting label{font-size:14px;overflow-wrap:anywhere}
  .user-view-setting select{width:100%;margin:0;min-height:42px;font-size:16px}
@@ -1322,9 +1308,25 @@
  #arrangement .practice-toolbar>#pdf-btn .practice-pdf-label{font:13px/1 Georgia,"Times New Roman",serif}
 }
 @media screen and (max-width:700px) {
- #arrangement .practice-toolbar{grid-template-columns:repeat(10,minmax(0,1fr))}
- #arrangement .practice-toolbar>button,#arrangement :is(#layout-spacing-menu,#layout-excerpts-menu)>summary{padding:4px}
+ #arrangement .practice-toolbar{grid-template-columns:repeat(9,minmax(0,1fr))}
+ #arrangement .practice-toolbar>button,#arrangement #layout-spacing-menu>summary{padding:4px}
  #arrangement .practice-toolbar>#pdf-btn{width:100%;min-width:0;padding:2px}
  #arrangement .practice-toolbar>#pdf-btn>svg{display:none}
  #arrangement .practice-toolbar>#pdf-btn .practice-pdf-label{font-size:11px}
+}
+
+
+/* Practice-area guides are screen-only; both print and PDF use the same
+   larger content rectangle. The handles crop, rather than wrap or scale. */
+#papers .phrase-layer{top:130px;height:900px}
+#papers .practice-phrase{overflow:hidden}
+@media screen{
+ #papers .paper::before,#papers .paper::after{content:'';position:absolute;left:47px;right:47px;height:1px;background:#d7d9d7;z-index:5;pointer-events:none}
+ #papers .paper::before{top:130px}
+ #papers .paper::after{top:1030px}
+ #papers .layout-resize-x{right:0;top:50%;bottom:auto;transform:translateY(-50%);width:18px;height:34px;min-height:34px;cursor:ew-resize}
+ #papers .layout-resize-y{bottom:0;left:50%;right:auto;transform:translateX(-50%);width:34px;height:18px;min-height:18px;cursor:ns-resize}
+ #papers .layout-resize-x::after{right:5px;bottom:7px;width:0;height:20px;border:0;border-left:2px solid #648a72}
+ #papers .layout-resize-y::after{right:7px;bottom:5px;width:20px;height:0;border:0;border-top:2px solid #648a72}
+ #papers .practice-phrase.active :is(.layout-resize-x,.layout-resize-y)::after{border-color:white}
 }
