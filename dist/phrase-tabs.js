@@ -1,10 +1,13 @@
 // Reveal the selected tab without scrolling the surrounding page or moving other tabs.
 export function revealPhraseTab(list,id){
- const button=[...list.querySelectorAll('[data-select]')].find(b=>b.dataset.select===id);
+ const buttons=[...list.querySelectorAll('[data-select]')],button=buttons.find(b=>b.dataset.select===id);
  if(!button||!list.clientWidth)return false;
  const box=list.getBoundingClientRect(),tab=button.getBoundingClientRect(),left=box.left+list.clientLeft,right=left+list.clientWidth;
+ // If the last phrase and its Add button fit together, reveal both.
+ const add=button===buttons.at(-1)?list.querySelector?.('#add-phrase')?.getBoundingClientRect():null;
+ const end=add&&add.right-tab.left<=list.clientWidth?add.right:tab.right;
  if(tab.left<left||tab.width>list.clientWidth)list.scrollLeft=Math.max(0,list.scrollLeft+tab.left-left);
- else if(tab.right>right)list.scrollLeft+=tab.right-right;
+ else if(end>right)list.scrollLeft+=end-right;
  return true;
 }
 // Use native scrolling on touchscreens. Only a deliberate press-and-drag
