@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {placeSelectionSound,placeChordSuggestion,appendPresent,placePianoAdvancedTools} from '../dist/workspace.js';
+import {placeSelectionSound,placeChordSuggestion,appendPresent,placePianoAdvancedTools,pianoToolbarLayout} from '../dist/workspace.js';
 const source=name=>readFileSync(new URL('../dist/'+name,import.meta.url),'utf8');
 test('successful autosaves leave no label; saving failures remain visible',()=>{
  const app=source('app.js'),index=source('index.html');
@@ -19,14 +19,14 @@ test('piano controls contain adjacent copy, paste, duplicate and a rightmost sou
  const doc={querySelector:s=>s==='#selection-sound'?sound:parent};
  placeSelectionSound(doc);assert.equal(parent.lastElementChild,sound);placeSelectionSound(doc);
 });
-test('compact duration controls have equal-width side columns and remain centered on phones',()=>{
+test('desktop duration controls keep equal-width side columns and phones use a single Compact row',()=>{
  const css=source('workspace.css');
  assert.match(css,/body\[data-controls\][^\n]*\.piano-entry-toolbar\{grid-template-columns:minmax\(0,1fr\) max-content minmax\(0,1fr\)/);
  assert.match(css,/body\[data-controls\][^\n]*\.piano-toolbar-middle\{justify-self:center\}/);
- assert.match(css,/body\[data-controls\][^\n]*\.piano-toolbar-middle\{grid-column:2;grid-row:2\}/);
+ assert.match(css,/body\[data-controls=compact\][^\n]*\.piano-entry-toolbar\[data-piano-layout=stacked\]\{display:flex;flex-wrap:nowrap/);
 });
 
-test('mode switching reserves header and stave slots, with piano extras in the same row or an overlay',()=>{
+test('mode switching reserves header and stave slots while piano extras adapt to the viewport',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js');
  assert.match(css,/\[data-reserve-expanded\]\{visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.song-line \.view-switch\{display:flex;visibility:visible;pointer-events:auto\}/);
@@ -35,17 +35,20 @@ test('mode switching reserves header and stave slots, with piano extras in the s
  assert.match(css,/\.piano-expanded-tools\{display:none;position:fixed/);
  assert.match(css,/\.piano-expanded-tools\.is-open\{display:flex;flex-direction:column/);
  assert.match(css,/\[data-piano-layout=inline\] \.piano-inline-advanced>button\{display:inline-flex!important;visibility:hidden;pointer-events:none\}/);
- assert.match(workspace,/toolbar\.replaceChildren\(left,middle,actions,advanced,parked\)/);
+ assert.match(workspace,/toolbar\.replaceChildren\(left,noteRow,advanced,parked\)/);
  assert.doesNotMatch(workspace,/q\('#piano-resize'\)\.before\(advanced\)/);
  assert.match(workspace,/appendPresent\(chordTools,\.\.\.field\.querySelectorAll\('\[data-chord-accidental\]'\),tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\)\)/);
- assert.match(workspace,/middle\.append\(q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
+ assert.match(workspace,/middle\.append\(q\('#insert-piano'\),q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
  assert.match(workspace,/rhythm\.append\(\.\.\.middle\.querySelectorAll/);
  assert.match(workspace,/for\(const group of \[chordTools,rhythm,edits\]\).*?group\.setAttribute\('data-reserve-expanded',''\)/);
 });
 
-test('mobile has a shared single-row piano toolbar, no empty suggestion height and a usable resize handle',()=>{
+test('phones use one compact row or two expanded rows with a usable resize handle',()=>{
  const css=source('workspace.css'),app=source('app.js'),js=source('workspace.js');
- assert.match(css,/grid-template-columns:minmax\(0,1fr\) max-content max-content/);
+ assert.match(css,/body\[data-controls=expanded\][^\n]*\.piano-entry-toolbar\[data-piano-layout=stacked\]\{display:grid;grid-template-columns:minmax\(0,1fr\);grid-template-rows:auto auto/);
+ assert.match(css,/body\[data-controls=expanded\][^\n]*\.piano-note-row\{display:flex;grid-column:1;grid-row:2;[^}]*overflow-x:auto/);
+ assert.match(js,/noteRow\.append\(middle,actions\)/);
+ assert.match(app,/\$\('\.piano-note-row'\)\.scrollLeft=noteRowScroll/);
  assert.match(css,/\.chord-suggestion:empty\{visibility:hidden\}/);
  assert.match(css,/\.piano-resize\{flex:0 0 24px;min-height:24px;touch-action:none\}/);
  assert.match(app,/maxShare:narrow\?\.75:\.6/);
@@ -53,13 +56,14 @@ test('mobile has a shared single-row piano toolbar, no empty suggestion height a
  assert.match(js,/advanced\.setAttribute\('data-reserve-expanded',''\)/);
 });
 
-test('possible chord names are placed in a non-collapsing slot to the right of Add/Done',()=>{
+test('possible chord names retain a fixed slot after the chord controls and Add/Done sits with note lengths',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js'),app=source('app.js');
- assert.match(workspace,/tools\.append\(q\('#insert-piano'\)\);placeChordSuggestion\(field,tools\)/);
+ assert.match(workspace,/placeChordSuggestion\(field,tools\)/);
+ assert.match(workspace,/middle\.append\(q\('#insert-piano'\),q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
  assert.doesNotMatch(workspace,/hints\.append\(q\('#chord-suggestion'\)/);
  assert.match(css,/\.chord-toolbar-tools \.chord-suggestion\{display:block;flex:0 0 84px;width:84px;min-width:84px;height:36px/);
  assert.match(css,/\.chord-suggestion:empty\{visibility:hidden\}/);
- assert.match(css,/\.chord-toolbar-tools \.add-piano\{width:44px;min-width:44px\}/);
+ assert.match(css,/\[data-piano-layout=stacked\] \.piano-toolbar-middle>\.add-piano\{width:36px;min-width:36px/);
  assert.match(app,/aria-label="Possible name: [^"]+/);
 });
 test('playback and selection share the same piano and overview highlight class',()=>{
@@ -104,7 +108,8 @@ test('Chord is shared beside the fixed suggestion slot and compact excludes adva
  assert.match(app,/const voicing=simple\?'':/);
  assert.doesNotMatch(app,/compact-inversions-row/);
  assert.match(app,/!simple\?`<div class="explorer-colours"/);
- assert.match(css,/flex:0 1 98px;width:98px/);
+ assert.match(css,/\.piano-toolbar-left>\.chord-name-field\{flex:0 0 52px;width:52px/);
+ assert.match(css,/\[data-piano-layout=stacked\] \.piano-toolbar-left>\.chord-name-field\{flex:0 0 48px;width:48px/);
 });
 
 test('three groups keep their common control order and move existing advanced nodes by width only',()=>{
@@ -120,23 +125,29 @@ test('three groups keep their common control order and move existing advanced no
  }
  const chord=node('.expanded-chord-tools'),rhythm=node('.expanded-duration-tools'),edits=node('.expanded-edit-tools'),
   left=node('.piano-toolbar-left',[node('Chord'),node('Name'),node('.chord-toolbar-tools'),node('Notes')]),
-  middle=node('.piano-toolbar-middle',[node('Lengths'),node('Rest')]),
+  middle=node('.piano-toolbar-middle',[node('Add'),node('Lengths'),node('Rest')]),
   right=node('.piano-toolbar-actions',[node('#piano-tools-toggle'),node('Trash'),node('Sound')]),
-  panel=node('.piano-expanded-tools',[chord,rhythm,edits]),toolbar=node('toolbar',[left,middle,right,panel]);
+  panel=node('.piano-expanded-tools',[chord,rhythm,edits]),noteRow=node('.piano-note-row',[middle,right]),toolbar=node('toolbar',[left,noteRow,panel]);
  const selectors=n=>n.children.map(c=>c.selector);
- placePianoAdvancedTools(toolbar,true);
+ placePianoAdvancedTools(toolbar,'inline');
  assert.deepEqual(selectors(left),['Chord','Name','.expanded-chord-tools','.chord-toolbar-tools','Notes']);
- assert.deepEqual(selectors(middle),['Lengths','Rest','.expanded-duration-tools']);
+ assert.deepEqual(selectors(middle),['Add','Lengths','Rest','.expanded-duration-tools']);
  assert.deepEqual(selectors(right),['.expanded-edit-tools','#piano-tools-toggle','Trash','Sound']);
  assert.deepEqual(selectors(panel),[]);
- placePianoAdvancedTools(toolbar,false);
+ placePianoAdvancedTools(toolbar,'overlay');
  assert.deepEqual(selectors(left),['Chord','Name','.chord-toolbar-tools','Notes']);
- assert.deepEqual(selectors(middle),['Lengths','Rest']);
+ assert.deepEqual(selectors(middle),['Add','Lengths','Rest']);
  assert.deepEqual(selectors(right),['#piano-tools-toggle','Trash','Sound']);
  assert.deepEqual(selectors(panel),['.expanded-chord-tools','.expanded-duration-tools','.expanded-edit-tools']);
- placePianoAdvancedTools(toolbar,false);
+ placePianoAdvancedTools(toolbar,'overlay');
  assert.deepEqual(selectors(panel),['.expanded-chord-tools','.expanded-duration-tools','.expanded-edit-tools']);
- placePianoAdvancedTools(toolbar,true);
+ placePianoAdvancedTools(toolbar,'stacked');
+ assert.deepEqual(selectors(left),['Chord','Name','.expanded-chord-tools','.chord-toolbar-tools','Notes']);
+ assert.deepEqual(selectors(middle),['Add','Lengths','Rest','.expanded-duration-tools']);
+ assert.deepEqual(selectors(right),['.expanded-edit-tools','#piano-tools-toggle','Trash','Sound']);
+ assert.equal(toolbar.dataset.pianoLayout,'stacked');
+ assert.deepEqual(selectors(panel),[]);
+ placePianoAdvancedTools(toolbar,'inline');
  assert.equal(toolbar.querySelector('.expanded-chord-tools'),chord);
  assert.equal(toolbar.querySelector('.expanded-duration-tools'),rhythm);
  assert.equal(toolbar.querySelector('.expanded-edit-tools'),edits);
@@ -157,4 +168,14 @@ test('the separate multi-select mode and its height-changing hint are removed',(
 test('the chord-name field uses Name only as a placeholder, retaining its accessible label and actual chord value',()=>{
  const app=source('app.js');
  assert.match(app,/<input id="chord-name" aria-label="Chord name" placeholder="Name" maxlength="100" value="\$\{esc\(context.name\)\}"/);
+});
+
+test('the phone, tablet and desktop breakpoints select the appropriate tool placement',()=>{
+ for(const width of [320,360,393,430,700])assert.equal(pianoToolbarLayout(width),'stacked');
+ for(const width of [701,768,1024,1249])assert.equal(pianoToolbarLayout(width),'overlay');
+ for(const width of [1250,1366,1920])assert.equal(pianoToolbarLayout(width),'inline');
+ const css=source('workspace.css');
+ assert.match(css,/\[data-piano-layout=stacked\] \.piano-inline-advanced\{display:none!important\}/);
+ assert.match(css,/\[data-piano-layout=stacked\] #piano-tools-toggle,[\s\S]*?\[data-piano-layout=stacked\] \.piano-expanded-tools\{display:none!important\}/);
+ assert.match(css,/\[data-piano-layout=stacked\] \.chord-toolbar-tools \.chord-suggestion\{flex:0 0 34px;width:34px;min-width:34px\}/);
 });
