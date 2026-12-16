@@ -19,7 +19,8 @@ test('printed bar repeats use a single end repeat sign, not the playback loop ar
  assert.equal((repeat.match(/<circle /g)||[]).length,2);
  assert.match(icon('beats'),/stroke-dasharray/);
  assert.match(icon('spacing'),/<ellipse /);
- assert.match(icon('lyrics'),/<ellipse /);
+ assert.match(icon('lyrics'),/M4 4\.5h16v12H10l-5 4v-4H4z/);
+ assert.match(icon('lyrics'),/M11 7h3v2\.4[^"]*" fill="currentColor" stroke="none"/);
 });
 
 test('loop and return to start are icon-only controls, with Play still labelled',()=>{
