@@ -36,7 +36,7 @@ test('mode switching reserves header and stave slots, with piano extras in the s
  assert.match(css,/\.piano-expanded-tools\.is-open\{display:contents;position:static/);
  assert.match(workspace,/toolbar\.replaceChildren\(left,middle,advanced,actions,parked\)/);
  assert.doesNotMatch(workspace,/q\('#piano-resize'\)\.before\(advanced\)/);
- assert.match(workspace,/appendPresent\(chordTools,\.\.\.field\.querySelectorAll\('\[data-chord-accidental\]'\),tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\),builder\)/);
+ assert.match(workspace,/appendPresent\(chordTools,\.\.\.field\.querySelectorAll\('\[data-chord-accidental\]'\),tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\)\)/);
  assert.match(workspace,/middle\.append\(q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
  assert.match(workspace,/rhythm\.append\(\.\.\.middle\.querySelectorAll/);
  assert.equal((workspace.match(/setAttribute\('data-reserve-expanded',''\)/g)||[]).length,2);
@@ -48,7 +48,7 @@ test('mobile has a shared single-row piano toolbar, no empty suggestion height a
  assert.match(css,/\.chord-suggestion:empty\{visibility:hidden\}/);
  assert.match(css,/\.piano-resize\{flex:0 0 24px;min-height:24px;touch-action:none\}/);
  assert.match(app,/maxShare:narrow\?\.75:\.6/);
- assert.match(app,/if\(controlsMode==='compact'&&explorerSession\)cancelExplorer\(false\)/);
+ assert.match(app,/if\(explorerSession\)cancelExplorer\(false\)/);
  assert.match(js,/advanced\.setAttribute\('data-reserve-expanded',''\)/);
 });
 
@@ -93,4 +93,14 @@ test('classic headings share a size and font and compact/expanded piano controls
  assert.match(css,/\.piano-expanded-tools \.expanded-right-tools\{grid-column:3;grid-row:1;justify-self:start/);
  assert.match(css,/#piano-tools-toggle\{visibility:hidden;pointer-events:none\}/);
  assert.match(workspace,/tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\)/);
+});
+
+test('Chord is shared beside the fixed suggestion slot and compact excludes advanced menus',()=>{
+ const workspace=source('workspace.js'),app=source('app.js'),css=source('workspace.css');
+ assert.match(workspace,/appendPresent\(tools,builder\)/);
+ assert.match(app,/class="builder-trigger" aria-label="Chord">Chord<\/summary>/);
+ assert.match(app,/const voicing=simple\?'':/);
+ assert.doesNotMatch(app,/compact-inversions-row/);
+ assert.match(app,/!simple\?`<div class="explorer-colours"/);
+ assert.match(css,/flex:0 1 98px;width:98px/);
 });
