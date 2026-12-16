@@ -113,3 +113,12 @@ test('menu file actions are Upload and Download; PDF belongs to the practice too
  assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn\)\{flex:none/);
  assert.match(css,/\.practice-toolbar\{grid-template-columns:repeat\(10,minmax\(0,1fr\)\)\}/);
 });
+
+
+test('the Instrument tuner link shares the menu button typography in both modes',()=>{
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(html,/<a id="tuner-link" href="tuner.html">Instrument tuner<\/a>/);
+ assert.match(css,/#file-menu \.menu>:is\(button,a\)\{font:14px\/1\.3 Georgia,"Times New Roman",serif\}/);
+ assert.match(css,/body\[data-controls=compact\] #file-menu \.menu>:is\(button,a\)\{font-size:16px;min-height:44px\}/);
+ assert.doesNotMatch(css,/#file-menu \.menu>a\{[^}]*font:/);
+});
