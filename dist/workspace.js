@@ -75,10 +75,10 @@ export function organisePiano(document){
  appendPresent(chordTools,...field.querySelectorAll('[data-chord-accidental]'));
  appendPresent(inversions,tools.querySelector('#invert-chord-down'),tools.querySelector('#invert-chord-up'));
  tools.classList.add('chord-toolbar-tools');placeChordSuggestion(field,tools);
- notes.classList.add('piano-inline-notes');appendPresent(left,builder,field,tools,notes);
+ notes.classList.add('piano-inline-notes');appendPresent(left,builder,inversions,field,tools,notes);
  left.setAttribute('role','group');left.setAttribute('aria-label','Chord entry');
- const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.setAttribute('role','group');middle.setAttribute('aria-label','Chord inversions and note lengths');
- middle.append(inversions,q('#insert-piano'),q('.piano-duration'),q('#insert-rest'));
+ const middle=document.createElement('div');middle.className='piano-toolbar-middle';middle.setAttribute('role','group');middle.setAttribute('aria-label','Note lengths');
+ middle.append(q('#insert-piano'),q('.piano-duration'),q('#insert-rest'));
  const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
  rhythm.append(...middle.querySelectorAll('.duration-tools > [data-expanded],.duration-tools > #triplet-toggle,.duration-tools > #tie-toggle'));
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.setAttribute('role','group');actions.setAttribute('aria-label','Edit and sound');
