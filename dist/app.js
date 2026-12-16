@@ -85,10 +85,11 @@ function resizePiano(value=preferredPianoShare,persist=false){
  const style=getComputedStyle(section);
  const chrome=($('.piano-navigation')?.offsetHeight||0)+($('.piano-toolbar-scroll')?.offsetHeight||$('.piano-entry-toolbar').offsetHeight)+($('.piano-toolbar-hints')?.offsetHeight||0)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+3*parseFloat(style.rowGap);
  const narrow=window.innerWidth<=700,split=pianoPanelSplit(value,{bodyHeight:body.clientHeight,pianoChrome:chrome,divider:handle.offsetHeight,maxShare:narrow?.75:.6,minimumScore:narrow?120:0});
- const width=pianoKeyWidth(split.keyHeight,section.clientWidth-16),scroller=$('.keyboard-scroll');
+ const scroller=$('.keyboard-scroll'),availableWidth=scroller?.clientWidth||section.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+ const width=pianoKeyWidth(split.keyHeight,availableWidth);
  const ratio=scroller?.scrollWidth?((scroller.scrollLeft+scroller.clientWidth/2)/scroller.scrollWidth):.5;
  body.style.setProperty('--piano-panel-height',split.panelHeight+'px');body.style.setProperty('--piano-key-height',split.keyHeight+'px');body.style.setProperty('--piano-key-width',width+'px');
- const black=Math.max(22,Math.min(38,width/660*26));body.style.setProperty('--black-key-width',black+'px');body.style.setProperty('--black-key-half',black/2+'px');
+ const black=Math.max(22,width/660*26);body.style.setProperty('--black-key-width',black+'px');body.style.setProperty('--black-key-half',black/2+'px');
  if(scroller)scroller.scrollLeft=Math.max(0,ratio*scroller.scrollWidth-scroller.clientWidth/2);updatePianoRange();
  handle.setAttribute('aria-valuemin',Math.round(split.minimumShare*100));handle.setAttribute('aria-valuemax',Math.round(split.maximumShare*100));handle.setAttribute('aria-valuenow',Math.round(split.share*100));handle.setAttribute('aria-valuetext',`${Math.round((1-split.share)*100)}% score, ${Math.round(split.share*100)}% piano`);
  if(persist){preferredPianoShare=split.share;db.preferences={...db.preferences,pianoShare:split.share};save();}

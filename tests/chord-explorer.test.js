@@ -108,6 +108,13 @@ test('88-key overview exposes every chromatic pitch and marks chosen white and b
  for(const pitch of [21,61,108])assert.match(html,new RegExp('class="[^"]*chosen[^"]*" data-overview-key="'+pitch+'"'));
 });
 
+test('the 88-key overview uses a softer resting Middle C and retains its chosen state',()=>{
+ const middle=html=>html.match(/<rect[^>]*data-overview-key="60"[^>]*>/)[0];
+ assert.match(middle(pianoOverview()),/fill="#d0e1e1"/);
+ assert.doesNotMatch(middle(pianoOverview()),/chosen/);
+ assert.match(middle(pianoOverview([60])),/class="[^"]*overview-middle-c chosen"/);
+});
+
 test('adding a two-hand voicing from a bass-only cursor preserves its right-hand notes when adding the second stave',()=>{
  const [s,p]=setup();p.clef='bass';const draft=chordVersions({...state,quality:''}).find(v=>v.id==='two-hand-0'),notes=pendingHandNotes(draft.notes,draft.hands,'bass');
  assert.deepEqual(notes.filter(n=>n.hand==='right').map(midi),[48,52,55]);assert.deepEqual(notes.filter(n=>n.hand==='left').map(midi),[36,43]);

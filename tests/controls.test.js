@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {controlMode,workspaceView,pianoKeyHeight,pianoKeyWidth,keyboardAction} from '../dist/controls.js';
+import {pianoViewport} from '../dist/piano-range.js';
 const key=(key,flags={},context={})=>keyboardAction({key,...flags},context);
 test('new controls start compact with explicit expanded access and bound piano height to usable score space',()=>{
  assert.equal(controlMode(undefined),'compact');assert.equal(controlMode('expanded'),'expanded');assert.equal(controlMode('compact'),'compact');
@@ -26,13 +27,26 @@ test('entry, playback and history shortcuts have explicit scopes and consistent 
  assert.equal(key('t'),'triplet');assert.equal(key('l'),'tie');
 });
 
-test('enlarging the piano widens two octaves within desktop and tablet limits',()=>{
- for(const width of [720,768,1024,1366]){
-  let previous=0;
-  for(let height=64;height<=180;height+=4){const size=pianoKeyWidth(height,width);assert.ok(size>=previous);assert.ok(size<=width&&size<=980);previous=size;}
+test('two octaves fill the piano viewport on desktop and tablet without a maximum width',()=>{
+ for(const width of [700,720,768,1024,1366,1920,2560]){
+  for(let height=64;height<=180;height+=4){
+   const size=pianoKeyWidth(height,width);
+   assert.equal(size,width);
+   assert.ok(Math.abs(pianoViewport(0,width,size*52/15).size-15/52)<1e-9);
+  }
  }
- assert.equal(pianoKeyWidth(96,1200),660);assert.ok(pianoKeyWidth(180,1200)>900);
- assert.equal(pianoKeyWidth(80,360),540);assert.ok(pianoKeyWidth(180,360)>540);assert.ok(pianoKeyWidth(180,360)<=790);
+});
+test('phones retain playable keys and a full-width scrolling viewport at any height',()=>{
+ for(const width of [320,360,540,650,699]){
+  let previous=0;
+  for(let height=64;height<=180;height+=4){
+   const size=pianoKeyWidth(height,width);
+   assert.ok(size>=width&&size>=previous&&size<=790);
+   assert.ok(pianoViewport(0,width,size*52/15).size<=15/52+1e-9);
+   previous=size;
+  }
+ }
+ assert.equal(pianoKeyWidth(80,360),540);assert.ok(pianoKeyWidth(180,360)>540);
 });
 
 test('compact note entry exposes only whole, half and quarter lengths through shortcuts',()=>{
