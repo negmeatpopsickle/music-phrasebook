@@ -9,9 +9,9 @@ const paths={
  tempo:'<path d="M9 3h6l6 18H3zM12 17l5-12M10 17h4"/>',
  keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/>',
  spacing:'<ellipse cx="5.5" cy="11.5" rx="3" ry="1.9" transform="rotate(-20 5.5 11.5)" fill="currentColor" stroke="none"/><ellipse cx="17.5" cy="11.5" rx="3" ry="1.9" transform="rotate(-20 17.5 11.5)" fill="currentColor" stroke="none"/><path d="M8.2 11V3M20.2 11V3" stroke-width="1.3"/><path d="M3 19h18M6 16l-3 3 3 3M18 16l3 3-3 3" stroke-width="1.25"/>',
- multi:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m14 17 3 3 5-7"/>',
- tie:'<ellipse cx="5" cy="9" rx="3" ry="2"/><ellipse cx="19" cy="9" rx="3" ry="2"/><path d="M5 13Q12 23 19 13"/>',
- triplet:'<path d="M3 16v-4h5M16 12h5v4"/><text x="12" y="17" text-anchor="middle" fill="currentColor" stroke="none" font-size="17" font-family="sans-serif">3</text>',
+ multi:'<rect x="3" y="3" width="18" height="18" stroke-dasharray="3 2" stroke-linecap="butt"/><path d="m8 12 3 3 5-6"/>',
+ tie:'<ellipse cx="5" cy="9" rx="3.4" ry="2.1" transform="rotate(-20 5 9)" fill="currentColor" stroke="none"/><ellipse cx="19" cy="9" rx="3.4" ry="2.1" transform="rotate(-20 19 9)" fill="currentColor" stroke="none"/><path d="M4 13Q12 20 20 13" stroke-width="1.35"/>',
+ triplet:'<path d="M2 15v-5h6M16 10h6v5" stroke-linecap="butt"/><text x="12" y="14" text-anchor="middle" fill="currentColor" stroke="none" font-size="11" font-family="Georgia,serif">3</text>',
  duplicate:'<rect x="8" y="8" width="13" height="13" rx="1"/><path d="M16 8V3H3v13h5M11 14h7M14.5 10.5v7"/>',
  paste:'<path d="M8 5H5v16h15V5h-3M9 3h7v5H9zM8 12h9M8 16h6"/>',
  folder:'<path d="M3 7h6l2 2h10v10H3z"/><path d="M3 9V5h6l2 2h8v2"/>',
@@ -42,6 +42,6 @@ const paths={
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
  tidy:'<path d="M4 4h16v4H4zM4 11h16v4H4zM4 18h16v3H4z"/>'
 };
-export function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.more}</svg>`;}
+export function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.more}</svg>`;}
 export function iconButton(id,name,label,attrs=''){return `<button ${id?`id="${id}"`:''} class="icon-button" data-icon="${name}" aria-label="${esc(label)}" title="${esc(label)}" ${attrs}>${icon(name)}</button>`;}
 export function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);el.classList.add('icon-button');});}
