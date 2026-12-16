@@ -1031,7 +1031,6 @@
    reserved even when their controls are invisible, never collapsing the grid. */
 @media screen{
  body[data-controls=compact] [data-reserve-expanded]{visibility:hidden;pointer-events:none}
- body[data-controls=compact] .song-line .view-switch{display:flex!important;visibility:hidden;pointer-events:none}
  body[data-controls=compact] #editor .chord-name-input-row [data-chord-accidental]{display:inline-flex!important;visibility:hidden;pointer-events:none}
  body[data-controls]:not(.arrange-view) #editor>.editor-toolbar{flex-wrap:nowrap}
  body[data-controls]:not(.arrange-view) #editor .stave-expanded-tools{--stave-slot:44px;display:grid;grid-template-columns:repeat(4,var(--stave-slot));grid-template-rows:44px;align-items:center;gap:3px;flex:none;order:1}
@@ -1058,15 +1057,11 @@
  body[data-controls]:not(.arrange-view) #editor .stave-expanded-tools{order:4;flex-basis:100%;justify-content:end}
 }
 
-/* Compact tempo and mobile piano: save height, not at the expense of shared anchors. */
+/* Shared numeric tempo and mobile piano: save height, not at the expense of shared anchors. */
 @media screen{
  .song-line .practice-play-tools{position:relative;width:186px;min-width:0;flex:none;justify-content:center;height:44px}
- .song-line .tempo-compact{display:none;align-items:center;gap:6px;width:100%;height:100%}
- body[data-controls=compact] .song-line .tempo-control{display:none}
- body[data-controls=compact] .song-line .tempo-compact{display:flex}
- .song-line .tempo-compact label{white-space:nowrap;display:flex;flex-direction:column;gap:0;line-height:1.15;font-size:12px}
- .song-line #compact-tempo-value{color:var(--green);font-size:15px;font-variant-numeric:tabular-nums}
- .song-line #compact-tempo{display:block;flex:1;min-width:0;width:100%;height:32px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--green);touch-action:pan-y}
+ .song-line .tempo-compact{display:none}
+ body[data-controls] .song-line .tempo-control{display:flex}
  body[data-controls]:not(.arrange-view) #editor .expanded-chord-tools .builder-trigger{width:auto;height:36px;min-height:36px;padding:4px 8px;white-space:nowrap}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-hints{min-height:0}
  body[data-controls]:not(.arrange-view) #editor .chord-suggestion:empty{visibility:hidden}
@@ -1082,7 +1077,6 @@
 }
 @media screen and (max-width:700px){
  .song-line .practice-play-tools{width:128px;height:48px;flex:none}
- .song-line .tempo-compact{gap:4px;padding-inline:1px}
  body[data-controls]:not(.arrange-view) #editor .piano-resize{flex:0 0 24px;min-height:24px;touch-action:none}
  body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar{grid-template-columns:minmax(0,1fr) max-content max-content;gap:2px 3px}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left{gap:3px}
@@ -1209,4 +1203,23 @@
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left{grid-column:1/-1;grid-row:1;width:100%;justify-content:flex-start}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle{grid-column:2;grid-row:2}
  body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{grid-column:3;grid-row:2}
+}
+
+/* Shared navigation and tempo: neither changes when Compact/Expanded toggles.
+   Lyrics and spacing use a larger square drawing area even in narrow slots. */
+@media screen {
+ body[data-controls] .song-line .view-switch{display:flex;visibility:visible;pointer-events:auto}
+ body[data-controls] .song-line .score-playback .practice-play-tools{margin:0;justify-content:center}
+ body[data-controls] .song-line .tempo-control>label{font-size:13px;font-weight:400}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar :is(#lyrics-toggle,#spacing-menu>summary),
+ body[data-controls] #arrangement #layout-spacing-menu>summary{display:inline-flex;align-items:center;justify-content:center;padding:5px}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar :is(#lyrics-toggle,#spacing-menu>summary) svg,
+ body[data-controls] #arrangement #layout-spacing-menu>summary svg{width:26px;height:26px;aspect-ratio:1;flex:none;max-width:none;max-height:none}
+}
+@media screen and (max-width:700px) {
+ body[data-controls] .song-line .tempo-control>label{font-size:12px;line-height:1.2}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar :is(#lyrics-toggle,#spacing-menu>summary),
+ body[data-controls] #arrangement #layout-spacing-menu>summary{padding:2px}
+ body[data-controls]:not(.arrange-view) #editor .editor-toolbar :is(#lyrics-toggle,#spacing-menu>summary) svg,
+ body[data-controls] #arrangement #layout-spacing-menu>summary svg{width:22px;height:22px}
 }
