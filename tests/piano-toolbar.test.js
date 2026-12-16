@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {placeSelectionSound,placeChordSuggestion,appendPresent} from '../dist/workspace.js';
+import {placeSelectionSound,placeChordSuggestion,appendPresent,placePianoAdvancedTools} from '../dist/workspace.js';
 const source=name=>readFileSync(new URL('../dist/'+name,import.meta.url),'utf8');
 test('successful autosaves leave no label; saving failures remain visible',()=>{
  const app=source('app.js'),index=source('index.html');
@@ -33,13 +33,14 @@ test('mode switching reserves header and stave slots, with piano extras in the s
  assert.match(css,/\[data-chord-accidental\]\{display:inline-flex!important;visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.stave-expanded-tools\{--stave-slot:44px;display:grid;grid-template-columns:repeat\(4,var\(--stave-slot\)\);grid-template-rows:44px/);
  assert.match(css,/\.piano-expanded-tools\{display:none;position:fixed/);
- assert.match(css,/\.piano-expanded-tools\.is-open\{display:contents;position:static/);
- assert.match(workspace,/toolbar\.replaceChildren\(left,middle,advanced,actions,parked\)/);
+ assert.match(css,/\.piano-expanded-tools\.is-open\{display:flex;flex-direction:column/);
+ assert.match(css,/\[data-piano-layout=inline\] \.piano-inline-advanced>button\{display:inline-flex!important;visibility:hidden;pointer-events:none\}/);
+ assert.match(workspace,/toolbar\.replaceChildren\(left,middle,actions,advanced,parked\)/);
  assert.doesNotMatch(workspace,/q\('#piano-resize'\)\.before\(advanced\)/);
  assert.match(workspace,/appendPresent\(chordTools,\.\.\.field\.querySelectorAll\('\[data-chord-accidental\]'\),tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\)\)/);
  assert.match(workspace,/middle\.append\(q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
  assert.match(workspace,/rhythm\.append\(\.\.\.middle\.querySelectorAll/);
- assert.equal((workspace.match(/setAttribute\('data-reserve-expanded',''\)/g)||[]).length,2);
+ assert.match(workspace,/for\(const group of \[chordTools,rhythm,edits\]\).*?group\.setAttribute\('data-reserve-expanded',''\)/);
 });
 
 test('mobile has a shared single-row piano toolbar, no empty suggestion height and a usable resize handle',()=>{
@@ -89,18 +90,55 @@ test('classic headings share a size and font and compact/expanded piano controls
  const css=source('workspace.css'),workspace=source('workspace.js');
  assert.match(css,/--heading-size:26px/);
  assert.match(css,/font-family:Georgia,"Times New Roman",serif;font-size:var\(--heading-size\);font-weight:400;line-height:1.2;letter-spacing:0/);
- assert.match(css,/\.piano-expanded-tools \.expanded-chord-tools\{grid-column:1;grid-row:1;justify-self:end/);
- assert.match(css,/\.piano-expanded-tools \.expanded-right-tools\{grid-column:3;grid-row:1;justify-self:start/);
+ assert.match(css,/\.piano-toolbar-middle>\.expanded-duration-tools\{position:absolute;left:calc\(100% \+ 6px\)/);
+ assert.match(workspace,/left\.insertBefore\(chord,q\('\.chord-toolbar-tools'\)\)/);
+ assert.match(workspace,/actions\.prepend\(edits\)/);
  assert.match(css,/#piano-tools-toggle\{visibility:hidden;pointer-events:none\}/);
  assert.match(workspace,/tools\.querySelector\('#invert-chord-down'\),tools\.querySelector\('#invert-chord-up'\)/);
 });
 
 test('Chord is shared beside the fixed suggestion slot and compact excludes advanced menus',()=>{
  const workspace=source('workspace.js'),app=source('app.js'),css=source('workspace.css');
- assert.match(workspace,/appendPresent\(tools,builder\)/);
+ assert.match(workspace,/appendPresent\(left,builder,field,tools,notes\)/);
  assert.match(app,/class="builder-trigger" aria-label="Chord">Chord<\/summary>/);
  assert.match(app,/const voicing=simple\?'':/);
  assert.doesNotMatch(app,/compact-inversions-row/);
  assert.match(app,/!simple\?`<div class="explorer-colours"/);
  assert.match(css,/flex:0 1 98px;width:98px/);
+});
+
+test('three groups keep their common control order and move existing advanced nodes by width only',()=>{
+ // Lightweight DOM double, including real move semantics and a recursive query.
+ function node(selector,children=[]){
+  const n={selector,children:[],dataset:{},attrs:{},classList:{remove(){}},
+   setAttribute(k,v){this.attrs[k]=v;},
+   append(...items){for(const item of items){if(item.parent)item.parent.children.splice(item.parent.children.indexOf(item),1);this.children.push(item);item.parent=this;}},
+   prepend(item){this.append(item);this.children.unshift(this.children.pop());},
+   insertBefore(item,reference){this.append(item);this.children.pop();this.children.splice(this.children.indexOf(reference),0,item);},
+   querySelector(s){for(const child of this.children){if(child.selector===s)return child;const found=child.querySelector(s);if(found)return found;}return null;}
+  };n.append(...children);return n;
+ }
+ const chord=node('.expanded-chord-tools'),rhythm=node('.expanded-duration-tools'),edits=node('.expanded-edit-tools'),
+  left=node('.piano-toolbar-left',[node('Chord'),node('Name'),node('.chord-toolbar-tools'),node('Notes')]),
+  middle=node('.piano-toolbar-middle',[node('Lengths'),node('Rest')]),
+  right=node('.piano-toolbar-actions',[node('#piano-tools-toggle'),node('Trash'),node('Sound')]),
+  panel=node('.piano-expanded-tools',[chord,rhythm,edits]),toolbar=node('toolbar',[left,middle,right,panel]);
+ const selectors=n=>n.children.map(c=>c.selector);
+ placePianoAdvancedTools(toolbar,true);
+ assert.deepEqual(selectors(left),['Chord','Name','.expanded-chord-tools','.chord-toolbar-tools','Notes']);
+ assert.deepEqual(selectors(middle),['Lengths','Rest','.expanded-duration-tools']);
+ assert.deepEqual(selectors(right),['.expanded-edit-tools','#piano-tools-toggle','Trash','Sound']);
+ assert.deepEqual(selectors(panel),[]);
+ placePianoAdvancedTools(toolbar,false);
+ assert.deepEqual(selectors(left),['Chord','Name','.chord-toolbar-tools','Notes']);
+ assert.deepEqual(selectors(middle),['Lengths','Rest']);
+ assert.deepEqual(selectors(right),['#piano-tools-toggle','Trash','Sound']);
+ assert.deepEqual(selectors(panel),['.expanded-chord-tools','.expanded-duration-tools','.expanded-edit-tools']);
+ placePianoAdvancedTools(toolbar,false);
+ assert.deepEqual(selectors(panel),['.expanded-chord-tools','.expanded-duration-tools','.expanded-edit-tools']);
+ placePianoAdvancedTools(toolbar,true);
+ assert.equal(toolbar.querySelector('.expanded-chord-tools'),chord);
+ assert.equal(toolbar.querySelector('.expanded-duration-tools'),rhythm);
+ assert.equal(toolbar.querySelector('.expanded-edit-tools'),edits);
+ assert.equal(toolbar.dataset.pianoLayout,'inline');
 });
