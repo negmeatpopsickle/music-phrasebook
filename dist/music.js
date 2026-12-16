@@ -56,7 +56,7 @@ function phraseSpacing(p,s,maxWidth,left,options={}){
   const scale=Number.isFinite(p.noteSpacing)?p.noteSpacing:1,available=maxWidth-left-12;
   const spacing=Math.max(20,28*scale,Math.min(minimum*scale,(available-31)/slots));
   const width=Math.max(Math.min(Math.max(100,beats(s)*60)*scale,available),31+slots*spacing);
-  return {width,slots,labelWidth:Math.max(24,(width-31)/slots-18)};
+  return {width,labelWidth:Math.max(24,(width-31)/slots-18)};
 }
 function barMetrics(p,s,bar,width,options={}){
   const times=barTimes(p,s,bar),spacing=(width-31)/(times.length-1);
@@ -76,7 +76,7 @@ function practiceBarMetrics(p,s,bar,available){
  return {bar,width:x+12,points};
 }
 function labelAvailableWidth(c,row,g){
- if(!g.practiceSpacing)return row.labelWidth??g.labelWidth;
+ if(!g.practiceSpacing)return g.labelWidth;
  const bar=row.bars.find(b=>b.bar===c.bar),at=interpolate(bar.points,c.beat),next=bar.points.find(p=>p.beat>c.beat)?.x??bar.width-12;
  return Math.max(24,next-at-12);
 }
@@ -85,7 +85,7 @@ function interpolate(points,beat){for(let i=1;i<points.length;i++){if(beat<=poin
 export function geometry(p,s,options={}){
   try{p=withVisibleGaps(p,s);}catch{}
   const maxWidth=Math.max(options.practiceSpacing?160:280,options.maxWidth||p.width||700),left=Math.max(71+Math.abs(KEYS[s.key]||0)*8,...(p.clef==='grand'?['treble','bass']:[p.clef]).map(c=>notationLead(c,s.key,s.time)));
-  const {width:barWidth,labelWidth,slots}=phraseSpacing(p,s,maxWidth,left,options);
+  const {width:barWidth,labelWidth}=phraseSpacing(p,s,maxWidth,left,options);
   const staves=p.clef==='grand'?2:1,rows=[];let row={index:0,bars:[],width:left+12};
   const ranges=options.barRanges?.length?options.barRanges:[{from:0,to:p.bars-1}];
   for(const range of ranges){if(row.bars.length){rows.push(row);row={index:rows.length,bars:[],width:left+12};}row.align=range.align;row.caption=range.label;
@@ -94,12 +94,11 @@ export function geometry(p,s,options={}){
   if(row.bars.length)rows.push(row);
   const contentWidth=Math.max(...rows.map(r=>r.width),200);
   for(const r of rows)if(r.align==='right'){const offset=contentWidth-r.width;r.startX=offset;for(const b of r.bars)b.x+=offset;r.width=contentWidth;}
-  // Justify systems after wrapping: only positions change, not glyphs.
+  // Practice systems use the box width; their bar count still follows the
+  // space needed by the music rather than a fixed bars-per-line setting.
   if(options.fillWidth)for(const r of rows){
-    if(r.bars.length<(options.minimumFillBars??1))continue;
     const extra=Math.max(0,maxWidth-r.width)/r.bars.length;let x=left;
     r.bars=r.bars.map(b=>{const width=b.width+extra,ratio=(width-31)/(b.width-31),metric={...b,width,points:b.points.map(p=>({...p,x:19+(p.x-19)*ratio}))};metric.x=x;metric.row=r.index;x+=metric.width;return metric;});r.width=x+12;
-    r.labelWidth=Math.max(24,(barWidth+extra-31)/slots-18);
   }
   let y=0;
   for(const r of rows){
