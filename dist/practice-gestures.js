@@ -2,7 +2,7 @@ export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,c
  let drag=null,suppress=false,animation=null;
  function paint(e){
   const dx=(e.clientX-drag.x)/zoom(),dy=(e.clientY-drag.y)/zoom();
-  drag.next=drop&&!drag.resize?drop(structuredClone(drag.origin),{x:e.clientX-drag.grab.x,y:e.clientY-drag.grab.y}):preview(structuredClone(drag.origin),drag.axis==='y'?0:dx,drag.axis==='x'?0:dy,drag.resize);
+  drag.next=drop&&!drag.resize?drop(structuredClone(drag.origin),{x:e.clientX-drag.grab.x,y:e.clientY-drag.grab.y}):preview(structuredClone(drag.origin),['y','top','bottom'].includes(drag.axis)?0:dx,['x','left','right'].includes(drag.axis)?0:dy,drag.resize,drag.axis);
   if(drag.ghost){Object.assign(drag.ghost.style,{left:(e.clientX-drag.grab.x)+'px',top:(e.clientY-drag.grab.y)+'px'});}
   else Object.assign(drag.node.style,{left:drag.next.x+'px',top:drag.next.y+'px',width:drag.next.width+'px',height:drag.next.height+'px'});
   onPreview?.(drag.next,drag.ghost||drag.node);
@@ -24,7 +24,8 @@ export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,c
  });
  surface.addEventListener('pointermove',e=>{
   if(!drag||drag.pointer!==e.pointerId)return;const dx=(e.clientX-drag.x)/zoom(),dy=(e.clientY-drag.y)/zoom();
-  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<3)return;
+  const distance=drag.resize?(['x','left','right'].includes(drag.axis)?Math.abs(dx):['y','top','bottom'].includes(drag.axis)?Math.abs(dy):Math.abs(dx)+Math.abs(dy)):Math.abs(dx)+Math.abs(dy);
+  if(!drag.moved&&distance<3)return;
   if(!drag.moved&&!drag.resize&&drop&&surface.ownerDocument){
    const doc=surface.ownerDocument;drag.ghost=drag.node.cloneNode(true);drag.ghost.classList.add('layout-drag-ghost');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.inert=true;
    Object.assign(drag.ghost.style,{position:'fixed',margin:0,width:drag.origin.width+'px',height:drag.origin.height+'px',transform:'scale('+zoom()+')',transformOrigin:'top left',pointerEvents:'none',zIndex:200});doc.body.append(drag.ghost);drag.node.style.opacity='.25';
