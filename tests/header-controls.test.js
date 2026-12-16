@@ -32,11 +32,16 @@ test('the first-visit profile picker is hidden and mobile uses a small initial',
  assert.match(html,/<select id="profile-picker"[^>]+hidden><\/select>/);
 });
 
-test('phrase add and delete are fixed beside undo and redo rather than inside the scrolling tab strip',()=>{
- const tabs=html.match(/<div class="phrase-tabs">.*?<\/div><\/div>/s)[0];
- assert.doesNotMatch(tabs,/id="(?:add-phrase|delete-phrase)"/);
+test('phrase add follows the last tab on every render, while delete stays beside undo and redo',()=>{
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ const render=app.match(/function renderList\(\)\{[^\n]*\}/)[0];
+ assert.match(render,/add=\$\('#add-phrase'\)/);
+ assert.match(render,/list\.innerHTML=song\.phrases\.map[\s\S]*?\.join\(''\);list\.append\(add\);/);
+ assert.equal((html.match(/id="add-phrase"/g)||[]).length,1);
  const buttons=html.match(/<div class="history">.*?<\/div>/s)[0];
- assert.deepEqual([...buttons.matchAll(/id="([^"]+)"/g)].map(m=>m[1]),['undo-btn','redo-btn','add-phrase','delete-phrase']);
+ assert.match(buttons,/id="undo-btn"[\s\S]*id="redo-btn"[\s\S]*id="delete-phrase"/);
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(css,/#phrase-list>#add-phrase\{flex:none/);
 });
 test('song picker renders songs only, leaving New song to its dedicated button',()=>{
  const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),picker=app.match(/function renderSongPicker\(\)\{.*?\n\}/s)[0];

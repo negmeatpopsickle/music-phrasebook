@@ -153,7 +153,7 @@
  .app-header .workspace-menu{flex:none}
 
  body:not(.arrange-view) #editor .phrase-tabs{flex:1;min-width:100px;margin:0;gap:2px}
- body:not(.arrange-view) #editor .phrase-tabs #phrase-list{display:flex;flex:0 1 auto;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;min-width:0;gap:2px}
+ body:not(.arrange-view) #editor .phrase-tabs #phrase-list{display:flex;flex:0 1 auto;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;min-width:0;gap:2px;align-items:center}
  body:not(.arrange-view) #editor .phrase-tabs .phrase-item{height:38px;min-height:38px;max-width:180px;padding:5px 12px;font-size:14px}
 
  body:is([data-controls=compact],[data-controls=expanded]):not(.arrange-view) #editor .phrase-tabs .phrase-item{height:44px;min-height:44px}
@@ -1021,7 +1021,8 @@
 /* Anchor the common phrase actions directly beside the rightmost stave menu. */
 @media screen{
  body[data-controls]:not(.arrange-view) #editor .editor-toolbar .history{display:flex;flex:none;gap:2px;align-items:center;order:2;margin:0}
- body[data-controls]:not(.arrange-view) #editor .history :is(#add-phrase,#delete-phrase){flex:none}
+ body[data-controls]:not(.arrange-view) #editor .history #delete-phrase{flex:none}
+ body[data-controls]:not(.arrange-view) #editor #phrase-list>#add-phrase{flex:none;color:var(--green)}
  body .song-line .title-area #save-state{font-size:15px}
 }
 

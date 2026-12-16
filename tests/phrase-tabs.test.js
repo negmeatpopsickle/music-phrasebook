@@ -66,6 +66,13 @@ test('revealing a new or selected phrase scrolls only its tab strip and leaves v
  assert.equal(revealPhraseTab(list,'missing'),false);assert.equal(list.scrollLeft,0);
 });
 
+test('revealing the final phrase includes the trailing Add button if both fit',()=>{
+ const list={scrollLeft:0,clientLeft:0,clientWidth:130,getBoundingClientRect:()=>({left:0}),querySelectorAll:()=>[...Array(3)].map((_,i)=>({dataset:{select:String(i)},getBoundingClientRect:()=>({left:i*80-list.scrollLeft,right:(i+1)*80-list.scrollLeft,width:80})})),querySelector:()=>({getBoundingClientRect:()=>({left:242-list.scrollLeft,right:276-list.scrollLeft,width:34})})};
+ assert.equal(revealPhraseTab(list,'2'),true);assert.equal(list.scrollLeft,146);
+ list.clientWidth=100;list.scrollLeft=0;
+ assert.equal(revealPhraseTab(list,'2'),true);assert.equal(list.scrollLeft,140);
+});
+
 test('drag autoscroll stops at the original tab-strip edge even if the dragged tab extends its overflow',()=>{
  const original=globalThis.requestAnimationFrame;let tick;
  globalThis.requestAnimationFrame=fn=>{tick=fn;return 1;};
