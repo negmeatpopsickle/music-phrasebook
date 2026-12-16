@@ -43,3 +43,44 @@ export function mountPracticeGestures(surface,{zoom,find,select,commit,preview,c
  surface.addEventListener('pointerup',e=>finish(e));surface.addEventListener('pointercancel',e=>finish(e,true));surface.addEventListener('lostpointercapture',e=>finish(e,true));
  surface.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},true);
 }
+
+// A dedicated vertical grip makes touch dragging deliberate. The rest of the
+// list still scrolls normally, and the change is staged only on pointerup.
+export function mountPracticeReordering(list,{move,requestFrame=fn=>requestAnimationFrame(fn),cancelFrame=id=>cancelAnimationFrame(id)}){
+ let drag=null,frame=null;
+ const rows=()=>[...list.querySelectorAll('[data-practice-order-id]')];
+ function paint(){
+  if(!drag)return;
+  drag.row.style.transform='translateY('+ (drag.y-drag.startY+list.scrollTop-drag.scrollTop)+'px)';
+  const others=rows().filter(row=>row!==drag.row),center=drag.y+drag.centerOffset;
+  drag.index=others.filter(row=>{const r=row.getBoundingClientRect();return center>r.top+r.height/2;}).length;
+  rows().forEach(row=>row.classList.remove('order-before','order-after'));
+  if(others[drag.index])others[drag.index].classList.add('order-before');else others.at(-1)?.classList.add('order-after');
+ }
+ function scroll(){
+  if(!drag?.moved)return;
+  const r=list.getBoundingClientRect(),edge=32,y=drag.y,speed=y<r.top+edge?-Math.min(14,(r.top+edge-y)/2):y>r.bottom-edge?Math.min(14,(y-r.bottom+edge)/2):0;
+  if(speed){list.scrollTop+=speed;paint();}
+  frame=requestFrame(scroll);
+ }
+ list.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||drag)return;
+  const grip=e.target.closest('[data-order-grip]'),row=grip?.closest('[data-practice-order-id]');if(!row||rows().length<2)return;
+  const r=row.getBoundingClientRect();drag={row,grip,id:row.dataset.practiceOrderId,pointer:e.pointerId,startY:e.clientY,y:e.clientY,scrollTop:list.scrollTop,centerOffset:r.top+r.height/2-e.clientY,index:rows().indexOf(row),moved:false};
+  grip.setPointerCapture(e.pointerId);e.preventDefault();
+ });
+ list.addEventListener('pointermove',e=>{
+  if(!drag||drag.pointer!==e.pointerId)return;drag.y=e.clientY;
+  if(!drag.moved&&Math.abs(drag.y-drag.startY)<4)return;
+  if(!drag.moved){drag.moved=true;drag.row.classList.add('order-dragging');frame=requestFrame(scroll);}
+  e.preventDefault();paint();
+ });
+ function finish(e,cancel=false){
+  if(!drag||drag.pointer!==e.pointerId)return;
+  const state=drag;drag=null;if(frame!==null){cancelFrame(frame);frame=null;}
+  state.row.style.transform='';state.row.classList.remove('order-dragging');rows().forEach(row=>row.classList.remove('order-before','order-after'));
+  if(state.grip.hasPointerCapture(e.pointerId))state.grip.releasePointerCapture(e.pointerId);
+  if(state.moved&&!cancel)move(state.id,state.index);
+ }
+ list.addEventListener('pointerup',e=>finish(e));list.addEventListener('pointercancel',e=>finish(e,true));list.addEventListener('lostpointercapture',e=>finish(e,true));
+}
