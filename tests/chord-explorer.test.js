@@ -147,3 +147,23 @@ test('hand placement remains independent of register, adds the required stave, a
   const applied=p.events.filter(e=>e.beat===1);assert.equal(applied.length,placement==='both'?2:1);assert.deepEqual(applied.flatMap(e=>e.pitches.map(midi)).sort((a,b)=>a-b),draft.notes.map(midi));validateSong(s);
  }
 });
+
+test('compact builder offers only major/minor triads at different octaves, ignoring advanced voicings',async()=>{
+ const {makeCompactExplorer}=await import('../dist/chord-explorer.js');
+ for(const [quality,expected] of [['maj7',[0,4,7]],['m9',[0,3,7]]]){
+  const session=makeCompactExplorer({...state,quality,includeInversions:true,family:'rootless',inversion:2});
+  assert.equal(session.state.includeInversions,false);assert.equal(session.versions.length,4);
+  for(const version of session.versions){assert.equal(version.inversion,0);assert.deepEqual(version.notes.map(n=>midi(n)%12),expected);}
+  const before=explorerDraft(session).notes.map(midi);cycleExplorer(session,1);assert.deepEqual(explorerDraft(session).notes.map(midi),before.map(n=>n+12));
+ }
+});
+test('compact builder opens the exact selected chord, then replaces it in place after changing quality',async()=>{
+ const {makeCompactExplorer}=await import('../dist/chord-explorer.js'),[s,p]=setup(),notes=[64,67,72].map(n=>spell(n));
+ const id=add(p,s,1,2,0,[64,67,72]),following=add(p,s,3,1,0,[74]);
+ const initial=makeCompactExplorer({...state,quality:'',octave:4},'C',{notes,label:'C/E'});
+ assert.deepEqual(explorerDraft(initial).notes,notes);assert.equal(explorerDraft(initial).label,'C/E');
+ const updated=makeCompactExplorer({...initial.state,quality:'m'});
+ applyExploredChord(p,s,id,explorerDraft(updated));
+ const edited=p.events.find(e=>e.id===id);assert.deepEqual(edited.pitches.map(midi),[60,63,67]);assert.equal(edited.beat,1);assert.equal(edited.duration,2);
+ assert.equal(p.events.find(e=>e.id===following).beat,3);validateSong(s);
+});
