@@ -1,5 +1,5 @@
 import {songOptions,readSavedSong} from './song-picker.js';
-import {writeChordLabel} from './chord-labels.js';
+import {writeChordLabel,namedChordAt,writeRomanNumeral} from './chord-labels.js';
 import {chordHelp,mountChordHelp} from './chord-help.js';
 import {chordMoveItems,chordDropPosition,moveChord,nextOpenBeat} from './chord-move.js';
 import {assertCurrentNotebook,mountSaveLifecycle} from './autosave.js';
@@ -188,6 +188,7 @@ function displayPhrase(p=phrase()){
 function editorGeometry(p=phrase()){return geometry(displayPhrase(p),song,{maxWidth:editorWidth(),editSignatures:true,proportional:true});}
 function currentBar(){return Math.min(phrase()?.bars-1||0,event()?.bar??cursor.bar);}
 function renderTools(){
+  const roman=$('#roman-numeral-btn');roman.disabled=!romanTarget();roman.title=roman.disabled?'Select a named chord':'Add or edit a Roman numeral';
   lyricsVisible=phraseLyricsVisible(phrase());$('#lyrics-toggle').setAttribute('aria-pressed',lyricsVisible);$('#lyrics-toggle').disabled=!phrase();$('#beat-guides-toggle').setAttribute('aria-pressed',showBeatGuides);document.body.dataset.lyrics=lyricsVisible?'edit':'view';$('#settings-panel').hidden=false;
   $('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');
   let p=phrase();const bar=currentBar();const range=repeatSelectionRange(),repeating=p?.repeat&&range.start===p.repeat.start&&range.end===p.repeat.end;$('#repeat-selection').disabled=!p;$('#repeat-selection').setAttribute('aria-pressed',String(!!repeating));$('#repeat-selection').title=(repeating?'Remove repeat: ':'Repeat: ')+'bars '+(range.start+1)+'–'+(range.end+1);$('#copy-bar-next').disabled=!p||p.bars>=32;$('#copy-bar-next').textContent='Copy bar '+(bar+1)+' to next';for(const [id,value] of [['repeat-from',p?.repeat?.start??0],['repeat-to',p?.repeat?.end??(p?.bars||1)-1]])$('#'+id).innerHTML=Array.from({length:p?.bars||1},(_,b)=>`<option value="${b}" ${b===value?'selected':''}>Bar ${b+1}</option>`).join('');$('#remove-repeat').disabled=!p?.repeat;$('#repeat-status').textContent=p?.repeat?'Bars '+(p.repeat.start+1)+'–'+(p.repeat.end+1)+' · play twice':'No repeat marked';$('#note-spacing').value=Math.round((p?.noteSpacing||1)*100);$('#spacing-value').textContent=$('#note-spacing').value+'%';$('#quick-clef').value=p?.clef||'treble';$('#bar-count').textContent=(p?.bars||0)+' '+(p?.bars===1?'bar':'bars');$('#remove-bar').disabled=!p||p.bars<=1;$('#add-bar').disabled=!p||p.bars>=32;syncScoreActions();hydrateIcons();
@@ -347,6 +348,30 @@ function selectEvent(id,pitch=null,{add=false,range=false}={}){const p=phrase(),
 function placePhrase(p){let page=Math.min(activePage,song.pages-1),others=song.phrases.filter(q=>q.id!==p.id&&q.page===page),bottom=others.reduce((a,q)=>Math.max(a,q.y+cardHeight(q,song)+24),0);p.x=0;p.y=bottom;p.page=page;if(bottom+cardHeight(p,song)>850){p.page=song.pages++;p.y=0;}activePage=p.page;}
 function addPhrase(){if(pianoNotes.length||explorerSession){toast('Add or clear your chosen notes before starting a new phrase.');return;}mutate(()=>{if(song.phrases.length>=150)throw Error('This song has reached 150 phrases.');if(song.playOrder?.length>=300)throw Error('This song has reached 300 playing-order entries.');let p=makePhrase();p.name='Phrase '+(song.phrases.length+1);p.clef=phrase()?.clef||'treble';placePhrase(p);if(song.playOrder)song.playOrder.push({phrase:p.id,times:1});song.phrases.push(p);selected={phrase:p.id,event:null};cursor={bar:0,beat:0,staff:0};resetPiano();setView('create');});}
 function chordLabelTarget(){const at=selected.chord;return at&&phrase()?.chords.find(c=>c.bar===at.bar&&near(c.beat,at.beat));}
+// Harmony study is deliberately manual. Keep the entry window off the toolbar.
+let romanEditorTarget=null;
+function romanTarget(){
+ if(pianoNotes.length||explorerSession||selectionItems().length>1||selected.pitch!=null)return null;
+ return namedChordAt(phrase(),selected.chord||event()||cursor);
+}
+function openRomanDialog(at=romanTarget()){
+ if(pianoNotes.length||explorerSession){toast('Add or clear your chosen notes before editing the Roman numeral.');return;}
+ const p=phrase(),chord=namedChordAt(p,at);if(!chord){toast('Select a named chord first.');return;}
+ romanEditorTarget={phrase:p.id,bar:chord.bar,beat:chord.beat};
+ $('#stave-menu').open=false;$('#roman-context').textContent=chord.text+' · '+keyLabel(song.key);$('#roman-value').value=chord.roman||'';$('#roman-remove').disabled=!chord.roman;
+ $('#roman-dialog').showModal();$('#roman-value').focus();$('#roman-value').select();
+}
+function saveRomanNumeral(value){
+ const target=romanEditorTarget,p=song.phrases.find(p=>p.id===target?.phrase);
+ if(!namedChordAt(p,target)){toast('This chord is no longer available.');$('#roman-dialog').close();return;}
+ if(mutate(()=>writeRomanNumeral(p,target,value)))$('#roman-dialog').close();
+}
+$('#roman-numeral-btn').onclick=()=>openRomanDialog();
+$('#roman-form').onsubmit=e=>{e.preventDefault();saveRomanNumeral($('#roman-value').value);};
+$('#roman-remove').onclick=()=>saveRomanNumeral('');
+$('#roman-dialog').addEventListener('close',()=>romanEditorTarget=null);
+function romanAtElement(el){return {bar:Number(el.dataset.romanBar),beat:Number(el.dataset.romanBeat)};}
+
 function selectChordLabel(at){clearPianoDraft();clearSelection();selected.chord={...at};cursor={...cursor,...at};renderEditor();$('#chord-name')?.focus();}
 function noteAtCursor(){return phrase()?.events.find(e=>e.bar===cursor.bar&&Math.abs(e.beat-cursor.beat)<.001&&e.staff===cursor.staff);}
 function moveCursor(at,staff=cursor.staff){const p=phrase();cursor=snapInsertion(p,song,cursorAt(at,song,staff));if(cursor.bar>=32)cursor={bar:31,beat:beats(song),staff};clearSelection();selected.pitch=null;}
@@ -469,15 +494,14 @@ document.addEventListener('keydown',e=>{if(e.target.closest('[data-edit-signatur
 
 let editingProfile=null,namingCurrent=false;
 function renderProfileWelcome(){
- const {greeting,users,canSwitch,initial}=profileWelcome(profileStore),picker=$('#profile-picker'),current=activeProfile(profileStore);
+ const {greeting,users,canSwitch,initial}=profileWelcome(profileStore),picker=$('#profile-picker'),current=activeProfile(profileStore),list=$('#profile-picker-list');
  $('#profile-greeting').textContent=greeting;$('#profile-greeting').title=greeting;
  $('.profile-welcome').dataset.userSwitch=String(canSwitch);
- $('#profile-picker-arrow').hidden=picker.hidden=!canSwitch;
+ $('#profile-picker-arrow').hidden=!canSwitch;
  $('#profile-initial').textContent=initial;
- picker.setAttribute('aria-label','Switch user · '+current.name);picker.title='Switch user · '+current.name;
- const signature=JSON.stringify(users);
- if(picker.dataset.options!==signature){picker.innerHTML=users.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<optgroup label="Actions"><option value=":new">Create a user</option></optgroup>';picker.dataset.options=signature;}
- picker.value=profileStore.activeProfile;
+ picker.setAttribute('aria-label',canSwitch?'Switch user · '+current.name:'Create a user');picker.title=canSwitch?'Switch user · '+current.name:'Create a user';
+ const signature=JSON.stringify([users,profileStore.activeProfile]);
+ if(list.dataset.options!==signature){list.innerHTML=users.map(p=>`<button type="button" data-pick-profile="${esc(p.id)}" ${p.id===current.id?'aria-current="true"':''}>${esc(p.name)}</button>`).join('');list.dataset.options=signature;}
 }
 function renderProfiles(){
  renderProfileWelcome();
@@ -500,16 +524,15 @@ function openActiveNotebook(){
  selectionSound=db.preferences?.selectionSound!==false;showBeatGuides=db.preferences?.beatGuides!==false;controlsMode=controlMode(db.preferences?.controlsMode);applyControlMode();preferredPianoShare=db.preferences?.pianoShare??.4;resetPiano();setView('create');renderDetails();renderList();renderHistory();renderEditor();fitPage();save();renderProfiles();$('#users-dialog').close();
 }
 function openUsers(nameCurrent=false){
- $('#file-menu').open=false;namingCurrent=nameCurrent;editingProfile=nameCurrent?profileStore.activeProfile:null;
+ $('#file-menu').open=false;$('.profile-welcome').open=false;namingCurrent=nameCurrent;editingProfile=nameCurrent?profileStore.activeProfile:null;
  $('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';
  renderProfiles();$('#users-dialog').showModal();if(nameCurrent)$('#user-name').focus();
 }
 $('#users-btn').onclick=()=>openUsers(profileWelcome(profileStore).unnamed);
-$('#profile-picker').onchange=e=>{
- const id=e.target.value;renderProfileWelcome();
- if(id===':new'){openUsers();return;}
- loadLocalUser(id);
-};
+$('#profile-picker').onclick=e=>{if(profileWelcome(profileStore).unnamed){e.preventDefault();openUsers(true);}};
+$('#profile-picker-list').onclick=e=>{const pick=e.target.closest('[data-pick-profile]');if(!pick)return;$('.profile-welcome').open=false;loadLocalUser(pick.dataset.pickProfile);};
+$('#create-user-quick').onclick=()=>{openUsers(profileWelcome(profileStore).unnamed);$('#user-name').focus();};
+$('.profile-welcome').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.profile-welcome').open){e.preventDefault();e.stopPropagation();$('.profile-welcome').open=false;$('#profile-picker').focus();}});
 $('#local-users').onclick=e=>{const remove=e.target.closest('[data-remove-user]');if(remove){requestRemoveUser(remove.dataset.removeUser);return;}const choose=e.target.closest('[data-local-user]'),rename=e.target.closest('[data-rename-user]');if(choose){loadLocalUser(choose.dataset.localUser);return;}if(rename){namingCurrent=false;editingProfile=rename.dataset.renameUser;$('#user-name').value=profileStore.profiles[editingProfile].name;$('#user-form-title').textContent='Rename user';$('#user-submit').textContent='Save name';$('#user-name').focus();$('#user-name').select();}};
 function requestRemoveUser(id){
  clearTimeout(saveTimer);if(!save()){toast('Use Download file first; browser saving is unavailable.');return;}
@@ -573,7 +596,7 @@ function svgPoint(evt,svg){const point=svg.createSVGPoint();point.x=evt.clientX;
 
 function noteTargets(svg){return [...svg.querySelectorAll('.note:not(.pending-note)')].map(el=>{let heads=[...el.querySelectorAll('[data-head-x][data-head-y]')].map(h=>({x:Number(h.dataset.headX),y:Number(h.dataset.headY)}));if(!heads.length){const b=el.querySelector('.vf-stavenote')?.getBBox();if(b)heads=[{x:b.x+b.width/2,y:b.y+b.height/2}];}return {id:el.dataset.event,heads};});}
 function startStaveGesture(e,tapOnly=false){
-  if(e.target.closest('[data-bar-lyric],#score-add-bar,#score-remove-bar,[data-edit-signature]'))return;
+  if(e.target.closest('[data-bar-lyric],#score-add-bar,#score-remove-bar,[data-edit-signature],[data-roman-bar]'))return;
   const svg=e.target.closest('.editor-stave svg')||e.target.closest('.editor-stave-wrap')?.querySelector('svg');if(!svg||e.button!==0)return;if(e.target.closest('[data-cursor-handle]')&&!tapOnly){e.preventDefault();const capture=svg.closest('.editor-stave-wrap');capture.setPointerCapture(e.pointerId);gesture={kind:'cursor',svg,pointer:e.pointerId,p:phrase().id};return;}if(e.pointerType==='touch'&&!tapOnly&&!e.target.closest('[data-event],[data-chord-bar]')){gesture={kind:'touch',startEvent:e,startX:e.clientX,startY:e.clientY,moved:false,pointer:e.pointerId};return;}if(!tapOnly)e.preventDefault();if(e.target.closest('[data-event^="piano-preview"]'))return;
   const p=phrase(),chord=e.target.closest('[data-chord-bar]');
   if(chord){const at={bar:Number(chord.dataset.chordBar),beat:Number(chord.dataset.chordBeat)},target=p.events.find(n=>n.pitches.length&&n.bar===at.bar&&near(n.beat,at.beat)&&n.staff===0)||p.events.find(n=>n.pitches.length&&n.bar===at.bar&&near(n.beat,at.beat));if(target&&!tapOnly){beginChordDrag(e,svg,p,target,{label:at});return;}selectChordLabel(at);return;}
@@ -599,8 +622,8 @@ function showChordDrag(a,position,p){
   const from=insertionPosition(a.g,p,song,source),at=Math.max(0,source.bar*size+source.beat+delta),to=insertionPosition(a.g,p,song,cursorAt(at,song,source.staff));
   el.classList.add('dragging-chord');el.setAttribute('transform',`translate(${to.x-from.x} ${to.row.staffTops[source.staff]-from.row.staffTops[source.staff]})`);
  }
- for(const label of a.svg.querySelectorAll('[data-chord-bar]')){
-  const at={bar:Number(label.dataset.chordBar),beat:Number(label.dataset.chordBeat),staff:0};if(!a.items.some(i=>near(i.at/TICKS,at.bar*size+at.beat)))continue;
+ for(const label of a.svg.querySelectorAll('[data-chord-bar],[data-roman-bar]')){
+  const at={bar:Number(label.dataset.chordBar??label.dataset.romanBar),beat:Number(label.dataset.chordBeat??label.dataset.romanBeat),staff:0};if(!a.items.some(i=>near(i.at/TICKS,at.bar*size+at.beat)))continue;
   const from=insertionPosition(a.g,p,song,at),to=insertionPosition(a.g,p,song,cursorAt(Math.max(0,at.bar*size+at.beat+delta),song));
   label.classList.add('dragging-chord');label.setAttribute('transform',`translate(${to.x-from.x} ${to.row.staffTops[0]-from.row.staffTops[0]})`);
  }
@@ -609,6 +632,7 @@ function showChordDrag(a,position,p){
  guide.setAttribute('d',`M${to.x} ${to.row.staffTops[0]-14}V${to.row.staffTops.at(-1)+54}`);
 }
 $('#editor-body').addEventListener('pointerdown',startStaveGesture);
+$('#editor-body').addEventListener('click',e=>{const roman=e.target.closest('[data-roman-bar]');if(roman){e.preventDefault();openRomanDialog(romanAtElement(roman));}});
 function commitStaveClick(click,p){if(click.id)selectEvent(click.id,click.tapPitch,{add:click.add,range:click.range});else{cursor=snapInsertion(p,song,click.cursor);clearPianoDraft();clearSelection();selected.emptyBar=canDeleteBlankBar(p,click.blankBar)?click.blankBar:null;if(click.restDuration)duration=entryDuration=click.restDuration;renderPages();renderEditor();}}
 $('#papers').addEventListener('pointerdown',e=>{let handle=e.target.closest('[data-drag]');if(!handle||e.button!==0)return;e.preventDefault();let p=song.phrases.find(p=>p.id===handle.dataset.drag),card=handle.closest('[data-card]');gesture={kind:'card',p:p.id,startX:e.clientX,startY:e.clientY,origin:{x:p.x,y:p.y},card,handle,pointer:e.pointerId,moved:false};handle.setPointerCapture(e.pointerId);});
 document.addEventListener('pointermove',e=>{if(!gesture||gesture.pointer!==e.pointerId)return;let a=gesture;
@@ -672,7 +696,7 @@ organiseWorkspace(document,icon);$('#delete-song-btn').onclick=()=>{$('#file-men
 $('#editor-body').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='chord-name'||e.target.matches('[data-bar-lyric]'))){e.preventDefault();e.stopPropagation();e.target.blur();lyricEditTarget=null;}});
 
 
-$('#editor-body').addEventListener('keydown',e=>{const chord=e.target.closest('.editor-stave [data-chord-bar]');if(chord&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();selectChordLabel({bar:Number(chord.dataset.chordBar),beat:Number(chord.dataset.chordBeat)});return;}const rest=e.target.closest('.editor-stave [data-auto-rest]');if(rest&&e.key==='Enter'){e.preventDefault();commitStaveClick({blankBar:Number(rest.dataset.restBar),cursor:{bar:Number(rest.dataset.restBar),beat:Number(rest.dataset.restBeat),staff:Number(rest.dataset.restStaff)},restDuration:rest.dataset.measureRest!=='true'?Number(rest.dataset.restDuration):null},phrase());return;}const el=e.target.closest('.editor-stave [data-event]');if(!el||!['Enter'].includes(e.key))return;e.preventDefault();selectEvent(el.dataset.event,null,{add:e.ctrlKey||e.metaKey,range:e.shiftKey});});
+$('#editor-body').addEventListener('keydown',e=>{const roman=e.target.closest('.editor-stave [data-roman-bar]');if(roman&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openRomanDialog(romanAtElement(roman));return;}const chord=e.target.closest('.editor-stave [data-chord-bar]');if(chord&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();selectChordLabel({bar:Number(chord.dataset.chordBar),beat:Number(chord.dataset.chordBeat)});return;}const rest=e.target.closest('.editor-stave [data-auto-rest]');if(rest&&e.key==='Enter'){e.preventDefault();commitStaveClick({blankBar:Number(rest.dataset.restBar),cursor:{bar:Number(rest.dataset.restBar),beat:Number(rest.dataset.restBeat),staff:Number(rest.dataset.restStaff)},restDuration:rest.dataset.measureRest!=='true'?Number(rest.dataset.restDuration):null},phrase());return;}const el=e.target.closest('.editor-stave [data-event]');if(!el||!['Enter'].includes(e.key))return;e.preventDefault();selectEvent(el.dataset.event,null,{add:e.ctrlKey||e.metaKey,range:e.shiftKey});});
 
 let pasteTimer,spacingEdit=false;
 const typing=target=>target?.matches('input,textarea,select')||target?.isContentEditable;

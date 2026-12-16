@@ -5,7 +5,7 @@ import {icon} from '../dist/icons.js';
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 test('the header keeps welcome beside the file menu and New Song then Delete Song beside the title',()=>{
  const header=html.match(/<header class="app-header">.*?<\/header>/s)[0];
- assert.match(header,/<div class="profile-welcome" data-user-switch="false">.*?Welcome!.*?<\/div><details class="file-menu"/s);
+ assert.match(header,/<details class="profile-welcome" data-user-switch="false">.*?Welcome!.*?<\/details><details class="file-menu"/s);
  assert.doesNotMatch(header,/id="(?:new-btn|add-user-quick|mobile-new|mobile-songs)"/);
  assert.match(header,/<div class="menu"><button id="notebook-tab">Manage saved songs/);
  assert.match(html,/<\/span><\/div><button id="new-btn".*?<\/button><button id="delete-song-btn"[^>]*data-icon="trash"[^>]*aria-label="Delete song"[^>]*disabled><\/button><button id="open-btn"[^>]*data-icon="upload"[^>]*><\/button><button id="save-btn"[^>]*data-icon="download"[^>]*><\/button><span id="save-state"/);
@@ -28,9 +28,15 @@ test('loop and return to start are icon-only controls, with Play still labelled'
  assert.match(html,/<button id="loop-btn"[^>]+class="icon-button transport-icon"[^>]+aria-pressed="false"><\/button>/);
  assert.match(html,/<button id="play-all"[^>]*>.*?<span>Play<\/span><\/button>/s);
 });
-test('the first-visit profile picker is hidden and mobile uses a small initial',()=>{
+test('the user picker is a styled site dropdown, with a direct create user button and mobile initial',()=>{
  assert.match(html,/<span id="profile-initial"><\/span>/);
- assert.match(html,/<select id="profile-picker"[^>]+hidden><\/select>/);
+ assert.match(html,/<summary id="profile-picker"[^>]*>/);
+ assert.doesNotMatch(html,/<select id="profile-picker"/);
+ assert.match(html,/<button id="create-user-quick" type="button">Create a user<\/button>/);
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ assert.doesNotMatch(app,/<optgroup label="Actions"/);
+ assert.match(app,/data-pick-profile=/);
+ assert.match(app,/#create-user-quick'\)\.onclick=\(\)=>\{openUsers/);
 });
 
 test('phrase add follows the last tab on every render, while delete stays beside undo and redo',()=>{
@@ -169,4 +175,21 @@ test('Edit and Practice have permanent labels and a shared sliding selection, wi
  assert.match(css,/:has\(#arrange-view\[aria-pressed=true\]\)::before\{transform:translateX\(100%\)\}/);
  assert.deepEqual([...html.matchAll(/data-practice-heading="([^"]+)"/g)].map(m=>m[1]),['title','composer','key','tempo']);
  assert.match(html,/id="practice-order-list"/);assert.match(html,/id="practice-order-apply"/);
+});
+
+test('mobile and tablet keep the labelled mode switch at the upper right and tempo at the second-row left; compact hides file icons',()=>{
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(css,/@media screen and \(max-width:1100px\), screen and \(max-width:1366px\) and \(any-pointer:coarse\)/);
+ assert.match(css,/\.song-line \.view-switch\{grid-column:2;grid-row:1;justify-self:end\}/);
+ assert.match(css,/\.song-line \.score-playback\{grid-column:1\/-1;grid-row:2;justify-self:stretch\}/);
+ assert.match(css,/\.song-line \.score-playback \.practice-play-tools\{width:auto;justify-content:flex-start\}/);
+ assert.match(css,/body\[data-controls=compact\] \.song-line \.title-area :is\(#open-btn,#save-btn\)\{display:none\}/);
+ assert.match(css,/:has\(#save-state\[data-failed=true\]\) #save-btn\{display:inline-flex\}/);
+});
+test('Roman numeral editing is in the existing stave menu, not a permanent toolbar field',()=>{
+ const settings=html.match(/<section class="settings-panel"[^>]*>.*?<\/section>/s)[0];
+ assert.match(settings,/<button id="roman-numeral-btn"[^>]*data-expanded[^>]*>Roman numeral…<\/button>/);
+ assert.match(html,/<dialog id="roman-dialog"/);assert.match(html,/<input id="roman-value"[^>]*maxlength="24"/);
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ assert.match(app,/openRomanDialog\(romanAtElement\(roman\)\)/);
 });
