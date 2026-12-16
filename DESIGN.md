@@ -10,3 +10,4 @@ These rules supersede earlier layout-specific notes in README.md.
 - Explicit A4 navigation is a separate view, not a mode-switch layout change.
 
 For every UI change, check Compact → Expanded → Compact at desktop, tablet and phone widths. Compare common control bounding rectangles and the score/keyboard boundaries, then check every advanced action is reachable. If automated browser measurement is unavailable, state that limitation rather than assuming positional stability.
+- Chord is a shared piano control in both modes. Compact offers root, Major/Minor and octave navigation only; no inversion, voicing-family or colour-tone menus. Editing opens the selected voicing unchanged. On narrow phones the chord-name field stays small and the shared two-row layout avoids squeezing tap targets.

@@ -13,7 +13,7 @@ export function organiseWorkspace(document,icon){
  for(const [id,name,label] of [['layout-duplicate','copy','Duplicate box'],['layout-remove','trash','Remove from page']]){const button=q('#'+id);button.innerHTML=icon(name);button.setAttribute('aria-label',label);button.title=label;}
  document.addEventListener('pointerdown',event=>{
   const panel=q('.piano-expanded-tools'),toggle=q('#piano-tools-toggle');
-  if(panel?.classList.contains('is-open')&&!panel.contains(event.target)&&!toggle?.contains(event.target)&&!panel.querySelector('.chord-builder[open]')){
+  if(panel?.classList.contains('is-open')&&!panel.contains(event.target)&&!toggle?.contains(event.target)){
    panel.classList.remove('is-open');toggle?.setAttribute('aria-expanded','false');
   }
  },true);
@@ -56,12 +56,13 @@ export function organisePiano(document){
  // The chord controls are already detached from document; find them in their own container.
  const chordTools=document.createElement('div');chordTools.className='expanded-chord-tools';
  const builder=tools.querySelector('.chord-builder');
- appendPresent(chordTools,...field.querySelectorAll('[data-chord-accidental]'),tools.querySelector('#invert-chord-down'),tools.querySelector('#invert-chord-up'),builder);
+ appendPresent(chordTools,...field.querySelectorAll('[data-chord-accidental]'),tools.querySelector('#invert-chord-down'),tools.querySelector('#invert-chord-up'));
+ appendPresent(tools,builder);
  appendPresent(edits,q('#multi-select'),q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
  const right=document.createElement('div');right.className='expanded-right-tools';right.append(rhythm,edits);
  advanced.append(chordTools,right);
  const toggle=document.createElement('button');toggle.type='button';toggle.id='piano-tools-toggle';toggle.className='icon-button';toggle.dataset.icon='settings';toggle.setAttribute('aria-label','More piano tools');toggle.title='More piano tools';toggle.setAttribute('aria-controls','piano-advanced-panel');advanced.id='piano-advanced-panel';
- advanced.classList.toggle('is-open',Boolean(builder?.open));toggle.setAttribute('aria-expanded',String(Boolean(builder?.open)));
+ advanced.classList.toggle('is-open',false);toggle.setAttribute('aria-expanded',String(false));
  toggle.addEventListener('click',()=>{const open=advanced.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));});
  actions.prepend(toggle);
  // Large screens reveal extra icons in the same row. Smaller screens open a floating panel.
