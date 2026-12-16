@@ -204,11 +204,12 @@ test('the non-scrolling upper-row sizing budget leaves room for a suggestion at 
  }
 });
 
-test('both octave/inversion arrows are shared and sit directly before Add at all widths',()=>{
+test('both chord inversion arrows are shared and sit directly before Add at all widths',()=>{
  const app=source('app.js'),css=source('workspace.css'),workspace=source('workspace.js');
  for(const direction of ['down','up']){
-  assert.ok(app.includes("iconButton('invert-chord-"+direction+"','"+direction+"','Invert chord or move note an octave "+direction+"',canInvert?'':'disabled')"));
+  assert.ok(app.includes("iconButton('invert-chord-"+direction+"','"+direction+"','Invert chord "+direction+"',canInvert?'':'disabled')"));
  }
+ assert.match(app,/canInvert=canInvertSelection\(items,selected\.pitch\)/);
  assert.match(app,/case'invert-chord-down':invertSelectedChord\(-1\);break;case'invert-chord-up':invertSelectedChord\(1\)/);
  assert.match(workspace,/appendPresent\(left,builder,field,tools,notes\)/);
  assert.match(workspace,/middle\.append\(inversions,q\('#insert-piano'\),q\('\.piano-duration'\),q\('#insert-rest'\)\)/);
