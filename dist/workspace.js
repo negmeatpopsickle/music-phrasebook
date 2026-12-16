@@ -74,7 +74,7 @@ export function organisePiano(document){
  rhythm.append(...middle.querySelectorAll('.duration-tools > [data-expanded],.duration-tools > #triplet-toggle,.duration-tools > #tie-toggle'));
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.setAttribute('role','group');actions.setAttribute('aria-label','Edit and sound');
  actions.append(q('#delete-note'),q('#selection-sound'));
- const edits=document.createElement('div');edits.className='expanded-edit-tools';
+ const edits=document.createElement('div');edits.className='expanded-edit-tools';edits.setAttribute('role','group');edits.setAttribute('aria-label','Copy, paste and duplicate');
  appendPresent(edits,q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
  const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
  for(const group of [chordTools,rhythm,edits]){group.classList.add('piano-inline-advanced');group.setAttribute('data-reserve-expanded','');}
@@ -83,7 +83,7 @@ export function organisePiano(document){
  advanced.classList.toggle('is-open',false);toggle.setAttribute('aria-expanded',String(false));
  toggle.addEventListener('click',()=>{const open=advanced.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));});
  actions.prepend(toggle);
- // The notes and edit groups share a second row on expanded phones; on desktop
+ // On expanded phones, note entry and the final trash/sound controls share a row; on desktop
  // the wrapper is display:contents and preserves the three-column layout.
  const parked=q('.edit-end-tools');parked.className='piano-hidden-controls';parked.hidden=true;
  const noteRow=document.createElement('div');noteRow.className='piano-note-row';noteRow.append(middle,actions);
@@ -104,7 +104,8 @@ export function placePianoAdvancedTools(toolbar,layout){
  if(layout!=='overlay'){
   left.insertBefore(chord,q('.chord-toolbar-tools'));
   middle.append(rhythm);
-  actions.prepend(edits);
+  if(layout==='stacked')left.append(edits);
+  else actions.prepend(edits);
  }else panel.append(chord,rhythm,edits);
  panel.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');
  toolbar.dataset.pianoLayout=layout;
