@@ -51,3 +51,10 @@ test('the startup cover stays until the scheduled first layout frame, then is re
  frame();assert.equal(pending,false);assert.equal(removed,1);
  revealWorkspaceWhenReady(document,()=>{assert.fail('an already ready workspace must not queue another frame');});
 });
+
+test('the published transport swaps Loop and Return without modifying their markup or Play',()=>{
+ const original='<button id="return-start" data-icon="restart"></button><button id="loop-btn" aria-pressed="false"></button><button id="play-all">Play</button>';
+ const expected='<button id="loop-btn" aria-pressed="false"></button><button id="return-start" data-icon="restart"></button><button id="play-all">Play</button>';
+ assert.equal(prepareStartupMarkup(original),expected);
+ assert.equal(prepareStartupMarkup(expected),expected);
+});
