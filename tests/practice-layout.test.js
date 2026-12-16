@@ -210,3 +210,40 @@ test('fit width uses the full available page width, fit page also respects heigh
  assert.equal(practiceZoom(794,1123,'page'),1);assert.equal(practiceZoom(794,561.5,'page'),.5);assert.equal(practiceZoom(794,561.5,'width'),1);
  assert.equal(practiceZoom(397,1123,'width'),.5);assert.equal(practiceZoom(50,50,'page'),.25);assert.equal(practiceZoom(3000,1123,'width'),2);
 });
+
+test('practice heading flags are independent of music, persist on reopen and allow text in the title area',async()=>{
+ const {practiceHeadingVisibility,setPracticeHeading,PRACTICE_TEXT_MIN_Y,practiceDropPosition}=await import('../dist/practice-layout.js');
+ const {practiceHeading,PAGE_CONTENT_TOP}=await import('../dist/page-layout.js');
+ const {layoutSnapshot,restoreLayout}=await import('../dist/edit-history.js');
+ const s=freshSong();s.title='Test title';s.composer='Test composer';s.key='Bb';s.tempo=80;
+ const music=structuredClone(s),layout=ensurePracticeLayout(s),before=layoutSnapshot(s);
+ assert.deepEqual(practiceHeadingVisibility(s),{title:true,composer:true,key:true,tempo:true});
+ setPracticeHeading(s,'title',false);setPracticeHeading(s,'tempo',false);
+ assert.deepEqual(practiceHeading(s),{title:null,composer:'Test composer',key:'B♭ major · 4/4',tempo:null});
+ const text=addPracticeText(s);text.text='My custom heading';
+ const dropped=practiceDropPosition(text,{x:10,y:100+PRACTICE_TEXT_MIN_Y*.5},[{page:0,left:0,right:350,top:100,bottom:100+PRACTICE_HEIGHT*.5}],.5);
+ Object.assign(text,dropped);assert.equal(text.y,PRACTICE_TEXT_MIN_Y);assert.equal(PAGE_CONTENT_TOP+text.y,47);
+ resizePracticeItem(text,700,9999);assert.equal(text.height,PRACTICE_HEIGHT);validateSong(s);
+ const reopened=validateSong(JSON.parse(JSON.stringify(s)));assert.deepEqual(practiceHeading(reopened),practiceHeading(s));assert.deepEqual(reopened.practiceLayout.items.find(i=>i.id===text.id),text);
+ const {practiceLayout,...score}=s;assert.deepEqual(score,music);
+ restoreLayout(s,before);assert.equal(practiceHeading(s).title,'Test title');assert.equal(practiceHeading(s).tempo,'♩ = 80');
+ const bad=structuredClone(reopened);bad.practiceLayout.heading.key='false';assert.throws(()=>validateSong(bad),/practice heading/);
+ const tooHigh=structuredClone(reopened);tooHigh.practiceLayout.items.find(i=>i.id===text.id).y=PRACTICE_TEXT_MIN_Y-1;assert.throws(()=>validateSong(tooHigh),/practice object/);
+});
+
+test('practice reorder repacks only phrase boxes, preserves text and cropped/copied settings, and is one layout undo step',async()=>{
+ const {practiceOrderedBoxes,reorderPracticePhrases,movePracticeOrder}=await import('../dist/practice-layout.js');
+ const {layoutSnapshot,restoreLayout}=await import('../dist/edit-history.js');
+ const s=freshSong();s.phrases[0].name='First';s.phrases.push(makePhrase(),makePhrase());s.phrases[1].name='Second';s.phrases[2].name='Third';
+ const other=freshSong();other.phrases[0].name='Copied';const copied=addPracticePhrase(s,other,other.phrases[0]);resizePracticeItem(copied,250,170);copied.spacing=.8;copied.cropX=9;
+ const overlay=addPracticeText(s);overlay.text='Leave this alone';const textBefore=structuredClone(overlay),music=structuredClone(s.phrases),before=layoutSnapshot(s);
+ const order=practiceOrderedBoxes(s).map(i=>i.id),newOrder=movePracticeOrder(order,copied.id,0);
+ assert.deepEqual(order,practiceOrderedBoxes(s).map(i=>i.id));assert.equal(movePracticeOrder(order,'missing',0),order);
+ reorderPracticePhrases(s,newOrder);assert.deepEqual(practiceOrderedBoxes(s).map(i=>i.id),newOrder);assert.deepEqual(practiceSequence(s).map(p=>p.name),['Copied','First','Second','Third']);
+ const after=s.practiceLayout.items.find(i=>i.id===copied.id);for(const field of ['width','height','cropX','spacing','wrapWidth','manualSize','source'])assert.deepEqual(after[field],copied[field]);
+ assert.deepEqual(s.practiceLayout.items.find(i=>i.id===overlay.id),textBefore);assert.deepEqual(s.phrases,music);
+ const reopened=validateSong(JSON.parse(JSON.stringify(s)));assert.deepEqual(practiceOrderedBoxes(reopened).map(i=>i.id),newOrder);
+ const unchanged=structuredClone(s.practiceLayout);assert.throws(()=>reorderPracticePhrases(s,newOrder.slice(1)),/phrases have changed/);assert.deepEqual(s.practiceLayout,unchanged);
+ s.phrases.reverse();ensurePracticeLayout(s,true);assert.deepEqual(practiceOrderedBoxes(s).map(i=>i.id),newOrder);
+ restoreLayout(s,before);assert.deepEqual(practiceOrderedBoxes(s).map(i=>i.id),order);assert.deepEqual(s.phrases,music.slice().reverse());
+});

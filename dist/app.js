@@ -11,8 +11,8 @@ import {musicSnapshot,restoreMusic,layoutSnapshot,restoreLayout} from './edit-hi
 import {prepareProfiles,activeProfile,profileWelcome,addProfile,renameProfile,selectProfile,mergeOtherProfiles,removeProfile} from './profiles.js';
 import {usesTouchControls,withoutShortcutHint} from './device.js';
 import {chordPanelFrame,clampPanelFrame,mountPanelDragging} from './chord-panel.js';
-import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,practicePlaybackSelection,initialPracticeSelection,practiceZoom,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,appendPracticeItem,tidyPracticePhrases,practiceDropPosition} from './practice-layout.js';
-import {mountPracticeGestures} from './practice-gestures.js';
+import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,practicePlaybackSelection,initialPracticeSelection,practiceZoom,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,appendPracticeItem,tidyPracticePhrases,practiceDropPosition,practiceOrderedBoxes,reorderPracticePhrases,movePracticeOrder,practiceHeadingVisibility,setPracticeHeading} from './practice-layout.js';
+import {mountPracticeGestures,mountPracticeReordering} from './practice-gestures.js';
 import {WHITE_KEYS,pianoViewport,pianoOverview,overviewGrab,overviewScroll,highlightedPianoKeys} from './piano-range.js';
 import {selectedPlayback,cursorPlayback} from './playback-state.js';
 import {mountPhraseReordering,revealPhraseTab} from './phrase-tabs.js';
@@ -38,7 +38,7 @@ import {chordInversions,canInvertSelection,editorPhrase,pianoContext,toggleChord
 import {durationInfo,KEYS,uid,midi,spell,pitchName,beats,makePhrase,recognise,transposed,validateSong,esc,geometry,phraseSVG,rebar,positionAt,pointToNote,keyLabel,removeBar,fitPhraseSpacing} from './music.js';
 import {audition,stop,playback,setPlaybackTempo} from './audio.js';
 import {download,exportPDF,safeName,cardHeight} from './pdf.js';
-import {pageLayout,pagePhraseSVG,practicePiece} from './page-layout.js';
+import {pageLayout,pagePhraseSVG,practicePiece,practiceHeading} from './page-layout.js';
 import {commitSongDeletion,restoreNotebookSong,freshSong,hasContent,prepareNotebook,prepareStarterDraft,recoverLearningDrafts,prepareReadableNotebook} from './notebook.js';
 const WRITTEN={written:true};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -149,9 +149,13 @@ function orderedPhrases(){return song.phrases.slice().sort((a,b)=>a.page-b.page|
 function practiceCropTransform(piece){return `translate(${-(piece.cropX??0)}px, ${-(piece.cropY??0)}px)`;}
 function practiceNotationMarkup(piece){return `<div class="practice-engraving" style="width:${piece.notationWidth}px;height:${piece.notationHeight*piece.scale}px;transform:${practiceCropTransform(piece)}">${pagePhraseSVG(piece,song)}</div>`;}
 function practiceResizeHandles(p){return ['left','right','top','bottom'].map(edge=>`<button type="button" class="layout-resize layout-resize-${edge}" data-layout-resize="${edge}" aria-label="Crop ${esc(p.name)} from ${edge}" title="Drag to crop or extend ${edge} edge"></button>`).join('')+`<button type="button" class="layout-resize layout-resize-flow" data-layout-resize="flow" aria-label="Reflow ${esc(p.name)}" title="Drag to reflow bars and fit complete systems"></button>`;}
+function practiceHeadingMarkup(){
+ const h=practiceHeading(song);
+ return `<header class="paper-heading"><div>${h.title!==null?`<h2>${esc(h.title)}</h2>`:''}${h.composer!==null&&h.composer?`<p>${esc(h.composer)}</p>`:''}</div><div class="paper-meta">${h.key!==null?`<div>${esc(h.key)}</div>`:''}${h.tempo!==null?`<div data-paper-tempo>${esc(h.tempo)}</div>`:''}</div></header>`;
+}
 function renderPages(){
   ensurePracticeLayout(song);for(const item of song.practiceLayout.items)fitPracticeItem(item,song);const pages=pageLayout(song);activePage=Math.min(activePage,pages.length-1);renderPageTools();renderTempo();
-  $('#papers').innerHTML=pages.map((sheet,page)=>`<div class="paper-wrap" style="width:${794*zoom}px;height:${1123*zoom}px"><article class="paper" data-page="${sheet.logical}" style="transform:scale(${zoom})"><header class="paper-heading"><div><h2>${esc(song.title||'Untitled song')}</h2><p>${esc(song.composer||'')}</p></div><div class="paper-meta">${esc(keyLabel(song.key))} · ${song.time.join('/')}<br>♩ = ${song.tempo}</div></header><div class="phrase-layer">${sheet.pieces.map(piece=>{const p=piece.phrase,b=piece.box;return `<article class="phrase-card practice-phrase ${piece.sourceBoxId===selectedPractice?'active':''}" data-layout-item="${piece.sourceBoxId}" style="left:${b.x}px;top:${b.y}px;width:${b.width}px;height:${b.height}px"><header class="card-header" ${piece.continuation?'':'data-layout-drag'}><span class="card-title">${esc(p.name||'Phrase')}${piece.continuation?' · continued':''}</span><button class="card-play" data-practice-play="${piece.sourceBoxId}" aria-label="Play ${esc(p.name)}">${icon('play')}</button></header><div class="page-notation" style="height:${b.height-35}px">${practiceNotationMarkup(piece)}</div>${piece.continuation?'':practiceResizeHandles(p)}</article>`;}).join('')}${sheet.texts.map(t=>`<article class="page-text-box ${t.id===selectedPractice?'active':''}" data-layout-item="${t.id}" style="left:${t.x}px;top:${t.y}px;width:${t.width}px;height:${t.height}px"><div class="text-box-handle" data-layout-drag aria-label="Move text box"></div><textarea class="practice-text" data-practice-text="${t.id}" maxlength="4000" aria-label="Practice page text" placeholder="Write a note…" style="font-size:${t.fontSize}px;font-weight:${t.bold?600:400};text-align:${t.align}">${esc(t.text)}</textarea><div class="practice-text-print" style="font-size:${t.fontSize}px;font-weight:${t.bold?600:400};text-align:${t.align}">${esc(t.text)}</div><button class="layout-resize" data-layout-resize aria-label="Resize text box"></button></article>`).join('')}</div><footer class="paper-footer"><span class="footer-mark">Music Phrasebook</span><span>${page+1} / ${pages.length}</span></footer></article></div>` ).join('')+'<button id="practice-add-page" class="practice-add-page">Add page</button>';
+  $('#papers').innerHTML=pages.map((sheet,page)=>`<div class="paper-wrap" style="width:${794*zoom}px;height:${1123*zoom}px"><article class="paper" data-page="${sheet.logical}" style="transform:scale(${zoom})">${practiceHeadingMarkup()}<div class="phrase-layer">${sheet.pieces.map(piece=>{const p=piece.phrase,b=piece.box;return `<article class="phrase-card practice-phrase ${piece.sourceBoxId===selectedPractice?'active':''}" data-layout-item="${piece.sourceBoxId}" style="left:${b.x}px;top:${b.y}px;width:${b.width}px;height:${b.height}px"><header class="card-header" ${piece.continuation?'':'data-layout-drag'}><span class="card-title">${esc(p.name||'Phrase')}${piece.continuation?' · continued':''}</span><button class="card-play" data-practice-play="${piece.sourceBoxId}" aria-label="Play ${esc(p.name)}">${icon('play')}</button></header><div class="page-notation" style="height:${b.height-35}px">${practiceNotationMarkup(piece)}</div>${piece.continuation?'':practiceResizeHandles(p)}</article>`;}).join('')}${sheet.texts.map(t=>`<article class="page-text-box ${t.id===selectedPractice?'active':''}" data-layout-item="${t.id}" style="left:${t.x}px;top:${t.y}px;width:${t.width}px;height:${t.height}px"><div class="text-box-handle" data-layout-drag aria-label="Move text box"></div><textarea class="practice-text" data-practice-text="${t.id}" maxlength="4000" aria-label="Practice page text" placeholder="Write a note…" style="font-size:${t.fontSize}px;font-weight:${t.bold?600:400};text-align:${t.align}">${esc(t.text)}</textarea><div class="practice-text-print" style="font-size:${t.fontSize}px;font-weight:${t.bold?600:400};text-align:${t.align}">${esc(t.text)}</div><button class="layout-resize" data-layout-resize aria-label="Resize text box"></button></article>`).join('')}</div><footer class="paper-footer"><span class="footer-mark">Music Phrasebook</span><span>${page+1} / ${pages.length}</span></footer></article></div>` ).join('')+'<button id="practice-add-page" class="practice-add-page">Add page</button>';
  resizePracticeWorkspace();
 }
 function practiceItem(){return song.practiceLayout?.items.find(i=>i.id===selectedPractice);}
@@ -165,7 +169,10 @@ function renderPageTools(){
  for(const id of ['layout-duplicate','layout-remove'])$('#'+id).classList.toggle('has-selection',!!item);
  const menu=$('#layout-spacing-menu');menu.querySelector('summary').setAttribute('aria-disabled',String(!phrase));if(!phrase)menu.open=false;
  menu.classList.toggle('has-selection',phrase);$('#layout-bar-spacing').disabled=!phrase;$('#layout-bar-spacing').value=Math.round((phrase?item.spacing:1)*100);$('#layout-spacing-value').textContent=$('#layout-bar-spacing').value+'%';
- $('#layout-tidy').disabled=!layout.items.some(i=>i.type==='phrase');if(!item)selectedPractice=null;syncPracticeTransport();
+ const phraseCount=layout.items.filter(i=>i.type==='phrase').length;
+ $('#layout-tidy').disabled=phraseCount===0;$('#layout-reorder').disabled=phraseCount<2;
+ const heading=practiceHeadingVisibility(song);for(const field of $$('[data-practice-heading]'))field.checked=heading[field.dataset.practiceHeading];
+if(!item)selectedPractice=null;syncPracticeTransport();
 }
 function selectPracticeItem(id,render=false){if(id!==selectedPractice){if(view==='arrange'&&isPlaying)stopPlayback();layoutControlEdit=null;textLayoutEdit=null;}selectedPractice=id;const item=practiceItem();if(item)activePage=item.page;if(render)renderPages();else{for(const node of $$('[data-layout-item]'))node.classList.toggle('active',node.dataset.layoutItem===id);renderPageTools();}}
 
@@ -699,6 +706,27 @@ $('#practice-new-phrase').onclick=()=>{if(mutateLayout(()=>{if(song.phrases.leng
 $('#layout-remove').onclick=()=>{if(practiceItem())mutateLayout(()=>{removePracticeItem(song,selectedPractice);selectedPractice=null;},{editor:false});};
 $('#layout-duplicate').onclick=()=>{const item=practiceItem();if(item)mutateLayout(()=>{if(song.practiceLayout.items.length>=300)throw Error('This practice layout has reached 300 objects.');const copy=structuredClone(item);copy.id=uid();if(copy.type==='phrase')appendPracticeItem(song,copy);else movePracticeItem(copy,item.x+18,item.y+18);song.practiceLayout.items.push(copy);selectedPractice=copy.id;},{editor:false});};
 $('#layout-tidy').onclick=()=>mutateLayout(()=>{tidyPracticePhrases(song);activePage=practiceItem()?.page??0;},{editor:false});
+// Changes are staged in the order dialog and committed as one page-undo step.
+let pendingPracticeOrder=[];
+function renderPracticeOrder(focusId=null){
+ const boxes=new Map(practiceOrderedBoxes(song).map(box=>[box.id,box])),list=$('#practice-order-list');
+ list.innerHTML=pendingPracticeOrder.map((id,index)=>{
+  const box=boxes.get(id),name=box?.source?.phrase.name||song.phrases.find(p=>p.id===box?.phraseId)?.name||'Phrase';
+  return `<div class="practice-order-row" data-practice-order-id="${esc(id)}"><button type="button" class="icon-button practice-order-grip" data-order-grip aria-label="Drag ${esc(name)}" title="Drag to reorder">${icon('drag-handle')}</button><span>${esc(name)}</span><button type="button" class="icon-button" data-order-step="-1" aria-label="Move ${esc(name)} up" title="Move up" ${index===0?'disabled':''}>${icon('up')}</button><button type="button" class="icon-button" data-order-step="1" aria-label="Move ${esc(name)} down" title="Move down" ${index===pendingPracticeOrder.length-1?'disabled':''}>${icon('down')}</button></div>`;
+ }).join('');
+ if(focusId){const row=[...list.children].find(r=>r.dataset.practiceOrderId===focusId);row?.querySelector('[data-order-grip]')?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});}
+}
+function stagePracticeOrder(id,index,focus=false){pendingPracticeOrder=movePracticeOrder(pendingPracticeOrder,id,index);renderPracticeOrder(focus?id:null);}
+$('#layout-reorder').onclick=()=>{pendingPracticeOrder=practiceOrderedBoxes(song).map(box=>box.id);if(pendingPracticeOrder.length<2)return;renderPracticeOrder();$('#practice-order-dialog').showModal();};
+$('#practice-order-list').onclick=e=>{const step=e.target.closest('[data-order-step]');if(!step)return;const id=step.closest('[data-practice-order-id]').dataset.practiceOrderId;stagePracticeOrder(id,pendingPracticeOrder.indexOf(id)+Number(step.dataset.orderStep),true);};
+mountPracticeReordering($('#practice-order-list'),{move:stagePracticeOrder});
+$('#practice-order-apply').onclick=()=>{
+ const current=practiceOrderedBoxes(song).map(box=>box.id);
+ if(JSON.stringify(current)===JSON.stringify(pendingPracticeOrder)){$('#practice-order-dialog').close();return;}
+ if(mutateLayout(()=>{reorderPracticePhrases(song,pendingPracticeOrder);activePage=practiceItem()?.page??0;},{editor:false}))$('#practice-order-dialog').close();
+};
+$('#layout-heading-menu').addEventListener('change',e=>{const field=e.target.dataset.practiceHeading;if(field)mutateLayout(()=>setPracticeHeading(song,field,e.target.checked),{editor:false});});
+
 $('#layout-spacing-menu').querySelector('summary').addEventListener('click',e=>{if(practiceItem()?.type!=='phrase')e.preventDefault();});
 $('#layout-undo').onclick=()=>layoutHistory('undo');$('#layout-redo').onclick=()=>layoutHistory('redo');
 $('#page-zoom').oninput=e=>{manualPageZoom=Number(e.target.value)/100;zoom=manualPageZoom;for(const wrap of $$('#papers .paper-wrap')){wrap.style.width=794*zoom+'px';wrap.style.height=1123*zoom+'px';wrap.querySelector('.paper').style.transform='scale('+zoom+')';}renderPageTools();};$('#page-zoom-fit').onclick=()=>{manualPageZoom=null;pageFitMode='page';fitPage();$('#papers').scrollLeft=0;};$('#page-zoom-width').onclick=()=>{manualPageZoom=null;pageFitMode='width';fitPage();$('#papers').scrollLeft=0;};
@@ -740,7 +768,7 @@ function changeTempo(value,checkpoint=true){
  if(value===song.tempo)return;
  if(checkpoint){undo.push(musicSnapshot(song));if(undo.length>80)undo.shift();redo=[];}
  song.tempo=value;setPlaybackTempo(value);queueSave();renderTempo();renderHistory();
- for(const meta of $$('.paper-meta'))meta.innerHTML=`${esc(keyLabel(song.key))} · ${song.time.join('/')}<br>♩ = ${song.tempo}`;
+ for(const meta of $$('[data-paper-tempo]'))meta.textContent=`♩ = ${song.tempo}`;
 }
 for(const [id,direction] of [['tempo-slower',-1],['tempo-faster',1]])$('#'+id).onclick=()=>changeTempo(stepTempo(song.tempo,direction));
 $('#practice-tempo').onchange=e=>{const v=Number(e.target.value);if(!Number.isFinite(v)||v<20||v>300){e.target.value=song.tempo;toast('Choose 20 to 300 BPM.');return;}changeTempo(v);};

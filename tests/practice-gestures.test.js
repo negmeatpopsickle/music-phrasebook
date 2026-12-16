@@ -47,3 +47,19 @@ test('all four edge gestures are routed in page coordinates, keeping the opposit
   const item=hnd.item;assert.deepEqual([item.x,item.y,item.width,item.height,item.cropX??0,item.cropY??0],[x,y,w,h,cx,cy]);assert.equal(item.wrapWidth,320);
  }
 });
+
+test('dedicated vertical reorder grip stages a swipe only on release; cancellation leaves order unchanged',async()=>{
+ const {mountPracticeReordering}=await import('../dist/practice-gestures.js');
+ const handlers=new Map(),captures=new Set(),moves=[],rows=['a','b','c'].map((id,index)=>{
+  const classes=new Set(),r={dataset:{practiceOrderId:id},style:{},classList:{add:x=>classes.add(x),remove:(...xs)=>xs.forEach(x=>classes.delete(x))},getBoundingClientRect:()=>({top:index*50,height:50})};
+  r.grip={closest:()=>r,setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)};return r;
+ });
+ const list={scrollTop:0,querySelectorAll:()=>rows,addEventListener:(name,fn)=>handlers.set(name,fn)};
+ mountPracticeReordering(list,{move:(id,index)=>moves.push([id,index]),requestFrame:()=>1,cancelFrame(){}});
+ const send=(type,y,grip=rows[0].grip)=>handlers.get(type)?.({button:0,isPrimary:true,pointerId:1,clientY:y,target:{closest:()=>grip},preventDefault(){}});
+ send('pointerdown',25,null);send('pointermove',140);send('pointerup',140);assert.equal(moves.length,0);
+ send('pointerdown',25);send('pointermove',140);assert.equal(moves.length,0);assert.match(rows[0].style.transform,/115px/);
+ send('pointercancel',140);assert.equal(moves.length,0);assert.equal(rows[0].style.transform,'');
+ send('pointerdown',25);send('pointermove',140);send('pointerup',140);assert.deepEqual(moves,[['a',2]]);
+ send('pointerdown',125,rows[2].grip);send('pointermove',5,rows[2].grip);send('pointerup',5,rows[2].grip);assert.deepEqual(moves,[['a',2],['c',0]]);
+});

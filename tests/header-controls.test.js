@@ -118,7 +118,7 @@ test('song file actions sit after the title trash and in the saved-song manager;
  assert.equal((html.match(/id="pdf-btn"/g)||[]).length,1);
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
  assert.match(css,/\.title-area :is\(#new-btn,#delete-song-btn,#open-btn,#save-btn\)\{flex:none/);
- assert.match(css,/\.practice-edit-controls\{gap:12px;flex:none\}/);
+ assert.match(css,/\.practice-edit-controls\{gap:18px;flex:none\}/);
 });
 
 
@@ -135,8 +135,8 @@ test('practice toolbar no longer offers bar excerpts and page guides are screen 
  const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8'),app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
  assert.doesNotMatch(html,/layout-excerpts-menu|layout-excerpt-add/);
  assert.doesNotMatch(app,/renderExcerptPanel|#layout-excerpt/);
- assert.match(css,/#papers \.phrase-layer\{top:130px;height:900px\}/);
- assert.match(css,/#papers \.paper::before\{top:130px\}/);
+ assert.match(css,/#papers \.phrase-layer\{top:112px;height:918px;overflow:visible\}/);
+ assert.match(css,/#papers \.paper::before\{top:112px\}/);
  assert.match(css,/#papers \.paper::after\{top:1030px\}/);
  assert.match(app,/\['left','right','top','bottom'\]/);
  assert.match(app,/data-layout-resize="\$\{edge\}"/);
@@ -146,13 +146,13 @@ test('practice toolbar no longer offers bar excerpts and page guides are screen 
  assert.match(html,/<button id="layout-add-text">Add text box<\/button><input id="layout-size" type="number"[^>]+><input id="layout-size-slider" type="range"/);
 });
 
-test('practice toolbar groups left actions, zoom and PDF; the phrase glyph is just five horizontal lines',()=>{
+test('practice toolbar groups left actions, zoom and PDF; the phrase glyph is a five-line measure with a whole rest',()=>{
  const practice=html.slice(html.indexOf('class="arrange-toolbar practice-toolbar"'),html.indexOf('id="papers"'));
  const ids=[...practice.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(ids.filter(id=>!['layout-bar-spacing','layout-spacing-value','page-zoom-value'].includes(id)),['layout-add-phrase','layout-duplicate','layout-remove','layout-add-text','layout-size','layout-size-slider','layout-spacing-menu','layout-tidy','layout-undo','layout-redo','page-zoom','page-zoom-fit','page-zoom-width','pdf-btn']);
+ assert.deepEqual(ids.filter(id=>!['layout-bar-spacing','layout-spacing-value','page-zoom-value'].includes(id)),['layout-add-phrase','layout-duplicate','layout-remove','layout-heading-menu','layout-add-text','layout-size','layout-size-slider','layout-spacing-menu','layout-tidy','layout-reorder','layout-undo','layout-redo','page-zoom','page-zoom-fit','page-zoom-width','pdf-btn']);
  assert.match(practice,/aria-label="Phrase boxes"/);assert.match(practice,/aria-label="Text boxes"/);assert.match(practice,/aria-label="Music layout"/);assert.match(practice,/aria-label="Page history"/);
  assert.doesNotMatch(html,/practice-first-page|practice-site-top/);
- const path=icon('add-phrase').match(/<path d="([^"]+)"/)[1];assert.equal((path.match(/M/g)||[]).length,5);assert.match(path,/^(?:M[\d.]+ [\d.]+h[\d.]+){5}$/);
+ const path=icon('add-phrase').match(/<path d="([^"]+)"/)[1];assert.equal((path.match(/M/g)||[]).length,5);assert.match(path,/^(?:M[\d.]+ [\d.]+h[\d.]+){5}$/);assert.match(icon('add-phrase'),/<rect x="9" y="8.5" width="6" height="3" fill="currentColor"/);
  const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
  assert.match(workspace,/q\('\.practice-zoom-controls'\)\.append\(pdf\)/);
  assert.match(app,/if\(view==='arrange'\)\{const phrases=practicePlaybackSelection\(song,selectedPractice\);if\(phrases.length\)playPhrases\(phrases\);return;/);
@@ -160,4 +160,13 @@ test('practice toolbar groups left actions, zoom and PDF; the phrase glyph is ju
  assert.match(app,/selectPracticeItem\(play.dataset.practicePlay\)/);
  assert.match(app,/pageFitMode='width';fitPage\(\)/);
  assert.match(app,/textSizeSlider.oninput=updatePracticeTextSize/);
+});
+
+test('Edit and Practice have permanent labels and a shared sliding selection, with four optional page-heading elements',()=>{
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8'),workspace=readFileSync(new URL('../dist/workspace.js',import.meta.url),'utf8');
+ assert.match(html,/<button id="create-view"[^>]*><span>Edit<\/span><\/button><button id="arrange-view"[^>]*><span>Practice<\/span>/);
+ assert.match(workspace,/\['create-view','music','Edit'\],\['arrange-view','page','Practice'\]/);
+ assert.match(css,/:has\(#arrange-view\[aria-pressed=true\]\)::before\{transform:translateX\(100%\)\}/);
+ assert.deepEqual([...html.matchAll(/data-practice-heading="([^"]+)"/g)].map(m=>m[1]),['title','composer','key','tempo']);
+ assert.match(html,/id="practice-order-list"/);assert.match(html,/id="practice-order-apply"/);
 });

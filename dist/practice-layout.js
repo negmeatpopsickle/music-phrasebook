@@ -1,5 +1,5 @@
 import {uid,geometry} from './music.js';
-export const PRACTICE_WIDTH=700,PRACTICE_HEIGHT=900;
+export const PRACTICE_WIDTH=700,PRACTICE_HEIGHT=918,PRACTICE_TOP=112,PRACTICE_TEXT_MIN_Y=47-PRACTICE_TOP;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 
 export function ensurePracticeLayout(song,reflow=false){
@@ -34,8 +34,9 @@ export function practiceSource(item,song){
  const phrase={...original,id:item.continuationOf||item.id,width:item.width,pageSpacing:item.spacing,pageScale:item.musicSize,practiceBox:item,practiceScore:{key:score.key,time:score.time,tempo:score.tempo}};
  return {phrase,score};
 }
+export function practiceOrderedBoxes(song,page=null){return ensurePracticeLayout(song).items.filter(i=>i.type==='phrase'&&(page==null||i.page===page)).sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);}
 export function practiceSequence(song,page=null){
- const items=ensurePracticeLayout(song).items.filter(i=>i.type==='phrase'&&(page==null||i.page===page)).sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
+ const items=practiceOrderedBoxes(song,page);
  return items.flatMap(i=>{const source=practiceSource(i,song);return source?[source.phrase]:[];});
 }
 // The practice transport targets a layout box, not the editor selection or page order.
@@ -102,6 +103,26 @@ export function tidyPracticePhrases(song){
  const layout=lockPracticeOrder(song),items=structuredClone(layout.items),phrases=items.filter(i=>i.type==='phrase').sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  const pages=packPracticeItems(phrases,song);layout.items=items;layout.pages=Math.max(pages,1,...items.map(i=>i.page+1));return layout;
 }
+// Reordering only moves practice boxes. Keep crop/wrap settings, copied music,
+ // text overlays and the original editor order intact.
+export function reorderPracticePhrases(song,ids){
+ const layout=ensurePracticeLayout(song),items=structuredClone(layout.items),byId=new Map(items.filter(i=>i.type==='phrase').map(i=>[i.id,i]));
+ if(ids.length!==byId.size||new Set(ids).size!==ids.length||ids.some(id=>!byId.has(id)))throw Error('The practice phrases have changed. Reopen Reorder phrases.');
+ const pages=packPracticeItems(ids.map(id=>byId.get(id)),song);
+ delete layout.editorOrder;layout.items=items;layout.pages=Math.max(layout.pages,pages,1,...items.map(i=>i.page+1));return layout;
+}
+export function movePracticeOrder(ids,id,index){
+ const from=ids.indexOf(id);if(from<0||!Number.isInteger(index)||index<0||index>=ids.length)return ids;
+ const next=ids.slice();next.splice(from,1);next.splice(index,0,id);return next;
+}
+export const PRACTICE_HEADING_FIELDS=['title','composer','key','tempo'];
+export function practiceHeadingVisibility(song){
+ return Object.fromEntries(PRACTICE_HEADING_FIELDS.map(field=>[field,song.practiceLayout?.heading?.[field]!==false]));
+}
+export function setPracticeHeading(song,field,visible){
+ if(!PRACTICE_HEADING_FIELDS.includes(field)||typeof visible!=='boolean')throw Error('Invalid page heading option.');
+ const layout=lockPracticeOrder(song);layout.heading={...practiceHeadingVisibility(song),[field]:visible};return layout.heading;
+}
 export function addPracticePhrase(song,sourceSong,p){
  const layout=lockPracticeOrder(song);if(layout.items.length>=300)throw Error('This practice layout has reached 300 objects.');
  const source=sourceSong===song?{phraseId:p.id}:{source:{title:sourceSong.title,key:sourceSong.key,time:[...sourceSong.time],tempo:sourceSong.tempo,phrase:structuredClone(p)}};
@@ -117,8 +138,8 @@ export function removePracticeItem(song,id){
  const layout=lockPracticeOrder(song),item=layout.items.find(i=>i.id===id);layout.items=layout.items.filter(i=>i.id!==id);
  if(item?.phraseId&&!layout.items.some(i=>i.phraseId===item.phraseId)&&!layout.omitted.includes(item.phraseId))layout.omitted.push(item.phraseId);
 }
-export function movePracticeItem(item,x,y){item.x=clamp(x,0,700-item.width);item.y=clamp(y,0,PRACTICE_HEIGHT-item.height);return item;}
-export function resizePracticeItem(item,width,height){if(item.type==='phrase'){item.wrapWidth??=item.width;item.manualSize=true;}item.width=clamp(width,item.type==='text'?80:160,700-item.x);item.height=clamp(height,item.type==='text'?32:90,PRACTICE_HEIGHT-item.y);return item;}
+export function movePracticeItem(item,x,y){item.x=clamp(x,0,700-item.width);item.y=clamp(y,item.type==='text'?PRACTICE_TEXT_MIN_Y:0,PRACTICE_HEIGHT-item.height);return item;}
+export function resizePracticeItem(item,width,height){if(item.type==='phrase'){item.wrapWidth??=item.width;item.manualSize=true;}item.width=clamp(width,item.type==='text'?80:160,700-item.x);item.height=clamp(height,item.type==='text'?32:90,Math.min(PRACTICE_HEIGHT,PRACTICE_HEIGHT-item.y));return item;}
 
 // The middle handles resize the viewport without changing any musical wrapping.
 // Left/top move the window over the same engraving; right/bottom keep its origin.
@@ -161,7 +182,8 @@ export function wrapPracticeText(text,width,measure){
 
 export function practiceDropPosition(item,point,pages,scale=1){
  if(!pages.length)return {...item};
- const distance=r=>Math.max(r.left-point.x,0,point.x-r.right)**2+Math.max(r.top-point.y,0,point.y-r.bottom)**2;
+ const minY=item.type==='text'?PRACTICE_TEXT_MIN_Y:0;
+ const distance=r=>Math.max(r.left-point.x,0,point.x-r.right)**2+Math.max(r.top+minY*scale-point.y,0,point.y-r.bottom)**2;
  const page=pages.reduce((best,p)=>distance(p)<distance(best)?p:best,pages[0]);
- const next={...item,page:page.page};next.x=clamp((point.x-page.left)/scale,0,700-item.width);next.y=clamp((point.y-page.top)/scale,0,PRACTICE_HEIGHT-(item.type==='phrase'&&!item.manualSize?90:item.height));return next;
+ const next={...item,page:page.page};next.x=clamp((point.x-page.left)/scale,0,700-item.width);next.y=clamp((point.y-page.top)/scale,minY,PRACTICE_HEIGHT-(item.type==='phrase'&&!item.manualSize?90:item.height));return next;
 }

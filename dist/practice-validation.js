@@ -1,4 +1,4 @@
-import {PRACTICE_HEIGHT,PRACTICE_WIDTH} from './practice-layout.js';
+import {PRACTICE_HEIGHT,PRACTICE_WIDTH,PRACTICE_TEXT_MIN_Y,PRACTICE_HEADING_FIELDS} from './practice-layout.js';
 // Old percentage sliders multiplied by .01, so 140% became 1.4000000000000001.
 const legacyMaximumSpacing=140*.01;
 export function hasLegacyPracticeSpacing(song){
@@ -10,8 +10,9 @@ export function validatePracticeLayout(song,validateSong){
  const id=v=>typeof v==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(v),number=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
  if(!layout||layout.version!==1||!Number.isInteger(layout.pages)||layout.pages<1||layout.pages>30||!Array.isArray(layout.items)||layout.items.length>300||!Array.isArray(layout.omitted)||layout.omitted.length>150||layout.omitted.some(v=>!song.phrases.some(p=>p.id===v)))throw Error('Invalid practice layout.');
  if(layout.editorOrder!=null&&(!Array.isArray(layout.editorOrder)||layout.editorOrder.length>150||layout.editorOrder.some(v=>!id(v))||new Set(layout.editorOrder).size!==layout.editorOrder.length))throw Error('Invalid practice order.');
+ if(layout.heading!=null&&(typeof layout.heading!=='object'||Array.isArray(layout.heading)||Object.entries(layout.heading).some(([field,value])=>!PRACTICE_HEADING_FIELDS.includes(field)||typeof value!=='boolean')))throw Error('Invalid practice heading.');
  const seen=new Set();for(const item of layout.items){
-  if(!item||!id(item.id)||seen.has(item.id)||!['text','phrase'].includes(item.type)||!Number.isInteger(item.page)||item.page<0||item.page>=layout.pages||!number(item.x,0,700)||!number(item.y,0,PRACTICE_HEIGHT)||!number(item.width,item.type==='text'?80:160,700)||!number(item.height,item.type==='text'?32:90,PRACTICE_HEIGHT)||item.x+item.width>700.01||item.y+item.height>PRACTICE_HEIGHT+.01)throw Error('Invalid practice object.');seen.add(item.id);
+  if(!item||!id(item.id)||seen.has(item.id)||!['text','phrase'].includes(item.type)||!Number.isInteger(item.page)||item.page<0||item.page>=layout.pages||!number(item.x,0,700)||!number(item.y,item.type==='text'?PRACTICE_TEXT_MIN_Y:0,PRACTICE_HEIGHT)||!number(item.width,item.type==='text'?80:160,700)||!number(item.height,item.type==='text'?32:90,PRACTICE_HEIGHT)||item.x+item.width>700.01||item.y+item.height>PRACTICE_HEIGHT+.01)throw Error('Invalid practice object.');seen.add(item.id);
   if(item.type==='text'){
    if(typeof item.text!=='string'||item.text.length>4000||!number(item.fontSize,8,72)||typeof item.bold!=='boolean'||!['left','center','right'].includes(item.align))throw Error('Invalid practice text.');
   }else{

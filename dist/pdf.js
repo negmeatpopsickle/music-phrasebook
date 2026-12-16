@@ -1,6 +1,5 @@
 import {wrapPracticeText} from './practice-layout.js';
-import {keyLabel} from './music.js';
-import {pageLayout,pageGeometry,pagePhraseSVG,PAGE_CONTENT_TOP,PAGE_CONTENT_LEFT} from './page-layout.js';
+import {pageLayout,pageGeometry,pagePhraseSVG,PAGE_CONTENT_TOP,PAGE_CONTENT_LEFT,practiceHeading} from './page-layout.js';
 async function loadImage(src){return new Promise((resolve,reject)=>{let i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Could not render a music phrase.'));i.src=src;});}
 async function base64File(url){let b=await(await fetch(url)).arrayBuffer(),a=new Uint8Array(b),s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s);}
 function wrap(ctx,text,x,y,maxWidth,lineHeight,maxLines){let paragraphs=text.split('\n'),line='',count=0;for(let para of paragraphs){for(let word of para.split(' ')){if(ctx.measureText(line+' '+word).width>maxWidth&&line){ctx.fillText(line,x,y);y+=lineHeight;count++;line=word;if(count>=maxLines)return;}else line+=(line?' ':'')+word;}ctx.fillText(line,x,y);y+=lineHeight;line='';if(++count>=maxLines)return;}}
@@ -8,12 +7,13 @@ export function download(blob,name){const url=URL.createObjectURL(blob),a=docume
 export async function exportPDF(song){
   await document.fonts.ready;
   const font=await base64File('./music.ttf'),images=[],pages=pageLayout(song);
+  const heading=practiceHeading(song);
   for(let page=0;page<pages.length;page++){
     const canvas=document.createElement('canvas');canvas.width=1588;canvas.height=2246;
     const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#fff';ctx.fillRect(0,0,794,1123);
-    ctx.fillStyle='#2d4239';ctx.font='27px Display';ctx.fillText(song.title||'Untitled song',47,77);
-    ctx.fillStyle='#7a8e7c';ctx.font='12px UI';ctx.fillText(song.composer||'',47,103);
-    ctx.font='10px UI';ctx.textAlign='right';ctx.fillText(`${keyLabel(song.key)} · ${song.time.join('/')} · ♩ = ${song.tempo}`,747,103);ctx.textAlign='left';
+    ctx.fillStyle='#2d4239';ctx.font='27px Display';if(heading.title!==null)ctx.fillText(heading.title,47,77);
+    ctx.fillStyle='#7a8e7c';ctx.font='12px UI';if(heading.composer!==null)ctx.fillText(heading.composer,47,heading.title!==null?98:77);
+    ctx.font='10px UI';ctx.textAlign='right';if(heading.key!==null)ctx.fillText(heading.key,747,heading.tempo!==null?83:98);if(heading.tempo!==null)ctx.fillText(heading.tempo,747,98);ctx.textAlign='left';
     for(const piece of pages[page].pieces){
       const p=piece.phrase,x=PAGE_CONTENT_LEFT+piece.x,y=PAGE_CONTENT_TOP+piece.y;
       ctx.save();ctx.beginPath();ctx.rect(x,y,piece.width,piece.height);ctx.clip();
