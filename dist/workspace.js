@@ -65,7 +65,7 @@ export function organisePiano(document){
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.setAttribute('role','group');actions.setAttribute('aria-label','Edit and sound');
  actions.append(q('#delete-note'),q('#selection-sound'));
  const edits=document.createElement('div');edits.className='expanded-edit-tools';
- appendPresent(edits,q('#multi-select'),q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
+ appendPresent(edits,q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
  const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');
  for(const group of [chordTools,rhythm,edits]){group.classList.add('piano-inline-advanced');group.setAttribute('data-reserve-expanded','');}
  advanced.append(chordTools,rhythm,edits);
