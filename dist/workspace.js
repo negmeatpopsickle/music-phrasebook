@@ -42,6 +42,15 @@ export function organiseWorkspace(document,icon){
  }
 
 }
+// Initial editor sizing is queued before this frame. Visibility (rather than
+// display:none) allows the normal layout measurements to take place offscreen.
+export function revealWorkspaceWhenReady(document,requestFrame=fn=>document.defaultView.requestAnimationFrame(fn)){
+ if(!document.body.hasAttribute('data-app-startup'))return;
+ requestFrame(()=>{
+  document.body.removeAttribute('data-app-startup');
+  document.querySelector('#app-startup-status')?.remove();
+ });
+}
 export function mountPlayback(document,arrange){
  const menu=document.querySelector('#stave-menu');
  if(arrange){menu.open=false;document.querySelector('#spacing-menu').open=false;}
