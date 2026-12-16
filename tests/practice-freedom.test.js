@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {freshSong,deleteNotebookSong,restoreNotebookSong} from '../dist/notebook.js';
+import {freshSong,deleteNotebookSong,commitSongDeletion,restoreNotebookSong} from '../dist/notebook.js';
 import {spell,midi,phraseSVG,validateSong} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
 import {ensurePracticeLayout,fitPracticeItem,practiceDropPosition,tidyPracticePhrases,addPracticePhrase,addPracticeText,resizePracticeItem} from '../dist/practice-layout.js';
@@ -49,6 +49,19 @@ test('song deletion belongs to one profile and can be undone after reload',()=>{
  deleteNotebookSong(first,'a');assert.equal(first.active,null);assert.equal(first.songs.a,undefined);assert.ok(state.profiles[other].notebook.songs.a);
  const saved=prepareProfiles(JSON.parse(JSON.stringify(state))),db=saved.profiles[saved.activeProfile].notebook;assert.equal(restoreNotebookSong(db),'a');assert.deepEqual(db.songs.a.song,s);assert.equal(db.deletedSong,undefined);
 });
+test('a failed song-deletion save restores the current profile and previous recovery entry in place',()=>{
+ const state=prepareProfiles(null),db=state.profiles[state.activeProfile].notebook;
+ db.songs.a={song:score(1),updated:1};db.songs.b={song:score(2),updated:2};db.active='a';db.deletedSong={id:'old',entry:{song:score(3),updated:0}};
+ const before=structuredClone(db);
+ assert.equal(commitSongDeletion(db,'a',()=>{assert.equal(db.songs.a,undefined);db.draft=freshSong();return false;}),false);
+ assert.deepEqual(db,before);assert.equal(state.profiles[state.activeProfile].notebook,db);
+ assert.throws(()=>commitSongDeletion(db,'a',()=>{throw Error('Storage unavailable');}),/Storage unavailable/);
+ assert.deepEqual(db,before);
+ assert.equal(commitSongDeletion(db,'a',()=>true),true);
+ assert.equal(db.songs.a,undefined);assert.deepEqual(db.songs.b,before.songs.b);
+ assert.equal(restoreNotebookSong(db),'a');assert.deepEqual(db.songs.a,before.songs.a);
+});
+
 test('repeat selection spans all selected bars, including tied segments; a cursor alone repeats its current bar',()=>{
  const s=score(8),p=s.phrases[0],range=selectedBarRange([{bar:2},{bar:4},{bar:3}],0,p.bars);assert.deepEqual(range,{start:2,end:4});setRepeat(p,range.start,range.end);assert.deepEqual(barOrder(p),[0,1,2,3,4,2,3,4,5,6,7]);assert.deepEqual(selectedBarRange([],6,p.bars),{start:6,end:6});
 });
