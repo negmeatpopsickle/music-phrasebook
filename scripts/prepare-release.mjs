@@ -6,8 +6,11 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 // Keep file actions in the correct places in the published HTML. Applying
 // these changes again to an already built page must be a no-op.
 export function prepareSongActionsMarkup(html){
- html=html.replace('<button id="open-btn">Open a saved song</button>','<button id="open-btn">Upload file</button>').replace('<button id="save-btn">Save a copy</button>','<button id="save-btn">Download file</button>');
+ // Remove obsolete text actions from older source shells.
+ html=html.replace(/<button id="open-btn">(?:Open a saved song|Upload file)<\/button>/,'').replace(/<button id="save-btn">(?:Save a copy|Download file)<\/button>/,'');
  if(!html.includes('id="delete-song-btn"'))html=html.replace(/(<button id="new-btn"[^>]*><\/button>)/,'$1<button id="delete-song-btn" type="button" class="icon-button" data-icon="trash" aria-label="Delete song" title="Delete song" disabled></button>');
+ if(!html.includes('id="open-btn"'))html=html.replace(/(<button id="delete-song-btn"[^>]*><\/button>)/,'$1<button id="open-btn" type="button" class="icon-button" data-icon="upload" aria-label="Upload file" title="Upload file"></button><button id="save-btn" type="button" class="icon-button" data-icon="download" aria-label="Download file" title="Download file"></button>');
+ if(!html.includes('id="manage-upload-btn"'))html=html.replace(/(<dialog id="songs-dialog"><div class="dialog-heading"><h2>Saved songs<\/h2>)/,'$1<button id="manage-upload-btn" type="button" class="icon-button" data-icon="upload" aria-label="Upload file" title="Upload file"></button>');
  const oldPDF='<button id="pdf-btn" data-expanded>Export PDF</button>';
  if(html.includes(oldPDF)&&html.includes('<button id="layout-tidy">'))html=html.replace(oldPDF,'').replace(/(<button id="layout-tidy"[^>]*>[\s\S]*?<\/button>)/,'$1<button id="pdf-btn" type="button" aria-label="Export to PDF" title="Export to PDF">PDF</button>');
  return html.replace('Save a copy includes your voicings','Download file includes your voicings').replace('Save a copy and Open a saved song move music between devices.','Download file and Upload file move music between devices.').replace('Use Save a copy to transfer an editable song','Use Download file to transfer an editable song');
