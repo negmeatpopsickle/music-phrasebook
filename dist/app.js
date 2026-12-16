@@ -39,7 +39,7 @@ import {durationInfo,KEYS,uid,midi,spell,pitchName,beats,makePhrase,recognise,tr
 import {audition,stop,playback,setPlaybackTempo} from './audio.js';
 import {download,exportPDF,safeName,cardHeight} from './pdf.js';
 import {pageLayout,pagePhraseSVG,practicePiece} from './page-layout.js';
-import {deleteNotebookSong,restoreNotebookSong,freshSong,hasContent,prepareNotebook,prepareStarterDraft,recoverLearningDrafts,prepareReadableNotebook} from './notebook.js';
+import {commitSongDeletion,restoreNotebookSong,freshSong,hasContent,prepareNotebook,prepareStarterDraft,recoverLearningDrafts,prepareReadableNotebook} from './notebook.js';
 const WRITTEN={written:true};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const STORAGE='music-phrasebook-users-v1',LEGACY_STORAGE='phrase-piano-v1';let storageOK=true,savedNotebook=null,startupStorageError=false;
@@ -113,13 +113,13 @@ function sizeSongTitle(){
 }
 $('#song-title').addEventListener('input',sizeSongTitle);window.addEventListener('resize',sizeSongTitle);document.fonts?.ready.then(sizeSongTitle);
 function save(explicit=false){try{
- if(startupStorageError)throw Error('Existing browser storage could not be opened. Save a copy of your song before leaving.');
+ if(startupStorageError)throw Error('Existing browser storage could not be opened. Use Download file to keep your song before leaving.');
  const recent=localStorage.getItem(STORAGE),latest=recent?JSON.parse(recent):null;assertCurrentNotebook(latest,profileStore.activeProfile,storedNotebook);
  if(hasContent(song)||explicit||db.songs[songId]){const previous=latest?.profiles?.[profileStore.activeProfile]?.notebook?.songs?.[songId]??latest?.songs?.[songId];db.songs[songId]={song:structuredClone(song),updated:previous&&JSON.stringify(previous.song)===JSON.stringify(song)?previous.updated:Date.now()};db.active=songId;db.draft=null;}else{db.draft=structuredClone(song);db.active=null;}
  if(latest)mergeOtherProfiles(profileStore,latest);activeProfile(profileStore).notebook=db;
  const text=JSON.stringify(profileStore);if(text!==recent)localStorage.setItem(STORAGE,text);
  storedNotebook=JSON.stringify(db);storageOK=true;lastSaveError=null;$('#save-state').dataset.failed='false';$('#save-state').title='';$('#save-state').textContent='';renderSongPicker();return true;
- }catch(error){storageOK=false;$('#save-state').textContent='Not saved';const message=error.message?.startsWith('This notebook changed')?error.message:'Browser saving failed. Use Save a copy to keep your song before leaving.';if(lastSaveError!==message){lastSaveError=message;toast(message);}$('#save-state').dataset.failed='true';$('#save-state').title=message;return false;}}
+ }catch(error){storageOK=false;$('#save-state').textContent='Not saved';const message=error.message?.startsWith('This notebook changed')?error.message:'Browser saving failed. Use Download file to keep your song before leaving.';if(lastSaveError!==message){lastSaveError=message;toast(message);}$('#save-state').dataset.failed='true';$('#save-state').title=message;return false;}}
 function queueSave(){clearTimeout(saveTimer);save();}
 function checkpoint(){stopPlayback();undo.push(musicSnapshot(song));if(undo.length>80)undo.shift();redo=[];}
 function changed({editor=true,details=false,followCursor=false}={}){if(song.practiceLayout)ensurePracticeLayout(song);syncSelection();queueSave();renderPages();renderList();if(editor)renderEditor({follow:followCursor});if(details)renderDetails();renderHistory();}
@@ -137,6 +137,7 @@ function renderSongPicker(){
  const options=songOptions(db,songId,song),signature=JSON.stringify(options);
  if(picker.dataset.options!==signature){picker.innerHTML=options.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('');picker.dataset.options=signature;}
  picker.value=songId;
+ const remove=$('#delete-song-btn');if(remove)remove.disabled=!db.songs[songId]&&!hasContent(song);
 }
 function renderDetails(){renderSongPicker();$('#song-title').value=song.title;$('#composer').value=song.composer;$('#key').value=song.key;$('#time').value=song.time.join('/');renderTempo();$('#settings-summary').textContent=keyLabel(song.key)+' · '+song.time.join('/');sizeSongTitle();}
 function renderList(){const list=$('#phrase-list'),add=$('#add-phrase'),focused=document.activeElement===add,scroll=list.scrollLeft,previous=list.querySelector('[aria-pressed="true"]')?.dataset.select;list.innerHTML=song.phrases.map(p=>`<div class="phrase-tab"><button class="phrase-item ${p.id===selected.phrase?'active':''}" data-select="${p.id}" aria-pressed="${p.id===selected.phrase}" title="Hold and drag to reorder · double-tap to rename">${esc(p.name||'Phrase')}</button></div>`).join('');list.append(add);list.scrollLeft=scroll;if(focused)add.focus({preventScroll:true});$('#delete-phrase').disabled=!phrase();if(previous!==selected.phrase)revealPhraseTab(list,selected.phrase);}
@@ -400,6 +401,30 @@ function showSongs(){
   if(Object.keys(db.unreadableSongs||{}).length)$('#saved-songs').insertAdjacentHTML('afterbegin','<p>Some songs need recovery. Their original data has been kept.</p><button id="download-unreadable-songs">Save recovery data</button>');
   if(!$('#songs-dialog').open)$('#songs-dialog').showModal();
 }
+// Both the title trash button and the saved-song manager use this path.
+function requestSongDeletion(id,fromList=false){
+ const current=id===songId,entry=db.songs[id];
+ if(!entry&&(!current||!hasContent(song)))return;
+ if(current&&(pianoNotes.length||explorerSession)){toast('Add or clear your chosen notes before deleting the song.');return;}
+ const title=(current?song.title:entry.song.title)||'Untitled song';
+ confirmAction('Delete this song?',`“${title}” will be removed from this profile. You can undo the most recent deletion in Manage saved songs.`,()=>deleteSavedSong(id,fromList),'Delete song');
+}
+function deleteSavedSong(id,fromList=false){
+ clearTimeout(saveTimer);
+ if(!save()||!db.songs[id])return false;
+ const current=id===songId,previousId=songId,previousSong=song;
+ // Save the deletion together with a fresh draft, so autosave cannot recreate
+ // the deleted song. Do not reset the editor until the write succeeds.
+ if(current){songId=uid();song=freshSong();}
+ let committed=false;
+ try{committed=commitSongDeletion(db,id,()=>save());}
+ finally{if(!committed){songId=previousId;song=previousSong;renderSongPicker();}}
+ if(!committed)return false;
+ stopPlayback();
+ if(current){selected={phrase:song.phrases[0].id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;resetPiano();setView('create');renderDetails();changed();}
+ if(fromList)showSongs();else toast('Song deleted. Undo song deletion in Manage saved songs.');
+ return true;
+}
 function setView(next){next=workspaceView(controlsMode,next);view=next;mountPlayback(document,next==='arrange');document.body.classList.toggle('arrange-view',next==='arrange');window.scrollTo(0,0);$('#editor').hidden=next!=='create';$('#arrangement').hidden=next!=='arrange';$('#create-view').setAttribute('aria-pressed',next==='create');$('#arrange-view').setAttribute('aria-pressed',next==='arrange');if(next==='arrange')fitPage();else requestAnimationFrame(()=>{resizePiano();fitEditorScore(true);});}
 
 function resetPiano(){Object.assign(builderState,defaultBuilderState(song.key));builderKey=song.key;builderSong=songId;duration=entryDuration=1;clearPianoDraft();centerPiano=true;}
@@ -448,7 +473,7 @@ function renderProfiles(){
 function loadLocalUser(id){
  if(id===profileStore.activeProfile){$('#users-dialog').close();return;}
  if(pianoNotes.length||explorerSession){toast('Add or clear your chosen notes before switching users.');return;}
- clearTimeout(saveTimer);if(!save()){toast('Save a copy before switching users; browser saving is unavailable.');return;}
+ clearTimeout(saveTimer);if(!save()){toast('Use Download file before switching users; browser saving is unavailable.');return;}
  try{db=selectProfile(profileStore,id,text=>localStorage.setItem(STORAGE,text));}catch{toast('Could not switch users. Your current songs are still open.');return;}
  openActiveNotebook();
 }
@@ -472,7 +497,7 @@ $('#profile-picker').onchange=e=>{
 };
 $('#local-users').onclick=e=>{const remove=e.target.closest('[data-remove-user]');if(remove){requestRemoveUser(remove.dataset.removeUser);return;}const choose=e.target.closest('[data-local-user]'),rename=e.target.closest('[data-rename-user]');if(choose){loadLocalUser(choose.dataset.localUser);return;}if(rename){namingCurrent=false;editingProfile=rename.dataset.renameUser;$('#user-name').value=profileStore.profiles[editingProfile].name;$('#user-form-title').textContent='Rename user';$('#user-submit').textContent='Save name';$('#user-name').focus();$('#user-name').select();}};
 function requestRemoveUser(id){
- clearTimeout(saveTimer);if(!save()){toast('Save a copy first; browser saving is unavailable.');return;}
+ clearTimeout(saveTimer);if(!save()){toast('Use Download file first; browser saving is unavailable.');return;}
  const user=profileStore.profiles[id];if(!user)return;const count=Object.keys(user.notebook.songs).length,last=Object.keys(profileStore.profiles).length===1;
  confirmAction('Remove '+user.name+'?',`This removes this user's notebook, including ${count} saved ${count===1?'song':'songs'} and their voicings. Save any songs you want to keep first.${last?' A fresh notebook will open afterwards.':''}`,()=>{
   const wasActive=profileStore.activeProfile===id;
@@ -484,14 +509,14 @@ window.addEventListener('storage',e=>{
  if(e.key!==STORAGE||!e.newValue)return;
  try{const latest=prepareProfiles(JSON.parse(e.newValue));if(latest.removedProfiles?.includes(profileStore.activeProfile)){profileStore=latest;openActiveNotebook();toast('This user was removed in another tab.');}else{mergeOtherProfiles(profileStore,latest);renderProfiles();}}catch{}
 });
-$('#user-form').onsubmit=e=>{e.preventDefault();if(!editingProfile&&(pianoNotes.length||explorerSession)){toast('Add or clear your chosen notes before creating a user.');return;}clearTimeout(saveTimer);if(!save()){toast('Browser saving is unavailable. Save a copy first.');return;}
+$('#user-form').onsubmit=e=>{e.preventDefault();if(!editingProfile&&(pianoNotes.length||explorerSession)){toast('Add or clear your chosen notes before creating a user.');return;}clearTimeout(saveTimer);if(!save()){toast('Browser saving is unavailable. Use Download file first.');return;}
  const before=structuredClone(profileStore);
  try{if(editingProfile){renameProfile(profileStore,editingProfile,$('#user-name').value);localStorage.setItem(STORAGE,JSON.stringify(profileStore));editingProfile=null;$('#user-name').value='';$('#user-form-title').textContent='Create a user';$('#user-submit').textContent='Create user';renderProfiles();if(namingCurrent)$('#users-dialog').close();namingCurrent=false;}
  else{const id=addProfile(profileStore,$('#user-name').value);localStorage.setItem(STORAGE,JSON.stringify(profileStore));loadLocalUser(id);}}
  catch(error){profileStore=before;db=activeProfile(profileStore).notebook;toast(error.message||'Could not save this user.');}
 };
 $('#about-btn').onclick=()=>{$('#file-menu').open=false;$('#about-dialog').showModal();};
-$('#keep-btn').onclick=()=>{clearTimeout(saveTimer);if(!song.title.trim()){if(save(true)){toast('Song saved. Give it a name to find it easily.');$('#song-title').focus();}}else if(save(true))toast('Saved. You can reopen it in Saved songs.');else toast('Browser saving is unavailable. Use Save a copy to keep your song.');};
+$('#keep-btn').onclick=()=>{clearTimeout(saveTimer);if(!song.title.trim()){if(save(true)){toast('Song saved. Give it a name to find it easily.');$('#song-title').focus();}}else if(save(true))toast('Saved. You can reopen it in Saved songs.');else toast('Browser saving is unavailable. Use Download file to keep your song.');};
 $('#play-all').onclick=()=>{
  if(isPlaying){stopPlayback();return;}
  const p=phrase(),range=view==='create'&&p?(selectedPlayback(p,song,selectionItems(),selected.pitch)||cursorPlayback(p,song,cursor)):null;
@@ -500,10 +525,10 @@ $('#play-all').onclick=()=>{
 };
 $('#return-start').onclick=()=>{stopPlayback();if(view==='create'&&phrase()){clearPianoDraft();moveCursor(0);renderPages();renderEditor({follow:true});}};
 $('#loop-btn').onclick=()=>{loop=!loop;$('#loop-btn').setAttribute('aria-pressed',loop);};
-$('#save-btn').onclick=()=>{$('#file-menu').open=false;save();download(new Blob([JSON.stringify({...song,voicings:db.voicings},null,2)],{type:'application/json'}),safeName(song.title)+'.music-phrasebook.json');toast('Editable song copy saved. Open it on your other device.');};
-$('#pdf-btn').onclick=async()=>{$('#file-menu').open=false;let b=$('#pdf-btn');b.disabled=true;b.textContent='Making PDF…';try{await exportPDF(song);toast('Your PDF is ready.');}catch(e){toast(e.message||'PDF export failed.');}finally{b.disabled=false;b.textContent='Export PDF';}};
-$('#open-btn').onclick=()=>{$('#file-menu').open=false;$('#open-file').click();};$('#open-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>3*1024*1024)throw Error('That file is too large. Choose a song file under 3 MB.');let s=validateSong(JSON.parse(await f.text()));const collection=mergeVoicings(db.voicings,s.voicings||[]);delete s.voicings;for(const p of s.phrases){upgradeRhythm(p);validateRhythm(p,s);}if(!save())throw Error('Save a copy of your open song before opening another.');songId=uid();song=structuredClone(s);db.voicings=collection;selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;stopPlayback();setView('create');clearPianoDraft();renderDetails();changed();toast('Song opened.');}catch(err){toast(err instanceof SyntaxError?'That file isn’t a valid song file.':err.message);}e.target.value='';};
-document.addEventListener('click',e=>{if(e.target.closest('#download-unreadable-songs')){download(new Blob([JSON.stringify(db.unreadableSongs,null,2)],{type:'application/json'}),'music-phrasebook-recovery.json');return;}const signature=e.target.closest('[data-edit-signature]');if(signature){showSignatureMenu(signature);return;}let b=e.target.closest('button');if(b?.dataset.rename){renamePhraseId=b.dataset.rename;$('#rename-title').value=song.phrases.find(p=>p.id===renamePhraseId)?.name||'';$('#rename-dialog').showModal();$('#rename-title').focus();$('#rename-title').select();return;}if(b?.dataset.select){const id=b.dataset.select,now=performance.now(),again=lastPhraseTap?.id===id&&now-lastPhraseTap.time<500;lastPhraseTap={id,time:now};if(again){lastPhraseTap=null;renamePhrase(id);}else if(selected.phrase!==id)selectPhrase(id);return;}if(b?.dataset.deleteSong){const id=b.dataset.deleteSong,entry=db.songs[id];if(entry)confirmAction('Delete this song?',`“${entry.song.title||'Untitled song'}” will be removed from this profile.`,()=>{clearTimeout(saveTimer);stopPlayback();deleteNotebookSong(db,id);if(songId===id){songId=uid();song=freshSong();selected={phrase:song.phrases[0].id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;resetPiano();renderDetails();changed();}save();showSongs();},'Delete song');return;}if(b?.id==='restore-deleted-song'){restoreNotebookSong(db);save();showSongs();return;}if(b?.dataset.openSong){openSong(b.dataset.openSong);setView('create');clearPianoDraft();return;}if(b?.dataset.play){playPhrases([song.phrases.find(p=>p.id===b.dataset.play)]);return;}let card=e.target.closest('[data-card]');if(card&&!e.target.closest('[data-drag]')){selectPagePhrase(card.dataset.card);return;}let page=e.target.closest('[data-page]');if(page)activePage=Number(page.dataset.page);
+$('#save-btn').onclick=()=>{$('#file-menu').open=false;save();download(new Blob([JSON.stringify({...song,voicings:db.voicings},null,2)],{type:'application/json'}),safeName(song.title)+'.music-phrasebook.json');toast('Song file downloaded. Upload it on your other device.');};
+$('#pdf-btn').onclick=async()=>{const b=$('#pdf-btn');b.disabled=true;b.setAttribute('aria-busy','true');b.setAttribute('aria-label','Making PDF…');b.title='Making PDF…';try{await exportPDF(song);toast('Your PDF is ready.');}catch(e){toast(e.message||'PDF export failed.');}finally{b.disabled=false;b.removeAttribute('aria-busy');b.setAttribute('aria-label','Export to PDF');b.title='Export to PDF';}};
+$('#open-btn').onclick=()=>{$('#file-menu').open=false;$('#open-file').click();};$('#open-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>3*1024*1024)throw Error('That file is too large. Choose a song file under 3 MB.');let s=validateSong(JSON.parse(await f.text()));const collection=mergeVoicings(db.voicings,s.voicings||[]);delete s.voicings;for(const p of s.phrases){upgradeRhythm(p);validateRhythm(p,s);}if(!save())throw Error('Use Download file to keep your open song before uploading another.');songId=uid();song=structuredClone(s);db.voicings=collection;selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;stopPlayback();setView('create');clearPianoDraft();renderDetails();changed();toast('Song opened.');}catch(err){toast(err instanceof SyntaxError?'That file isn’t a valid song file.':err.message);}e.target.value='';};
+document.addEventListener('click',e=>{if(e.target.closest('#download-unreadable-songs')){download(new Blob([JSON.stringify(db.unreadableSongs,null,2)],{type:'application/json'}),'music-phrasebook-recovery.json');return;}const signature=e.target.closest('[data-edit-signature]');if(signature){showSignatureMenu(signature);return;}let b=e.target.closest('button');if(b?.dataset.rename){renamePhraseId=b.dataset.rename;$('#rename-title').value=song.phrases.find(p=>p.id===renamePhraseId)?.name||'';$('#rename-dialog').showModal();$('#rename-title').focus();$('#rename-title').select();return;}if(b?.dataset.select){const id=b.dataset.select,now=performance.now(),again=lastPhraseTap?.id===id&&now-lastPhraseTap.time<500;lastPhraseTap={id,time:now};if(again){lastPhraseTap=null;renamePhrase(id);}else if(selected.phrase!==id)selectPhrase(id);return;}if(b?.dataset.deleteSong){requestSongDeletion(b.dataset.deleteSong,true);return;}if(b?.id==='restore-deleted-song'){restoreNotebookSong(db);save();showSongs();return;}if(b?.dataset.openSong){openSong(b.dataset.openSong);setView('create');clearPianoDraft();return;}if(b?.dataset.play){playPhrases([song.phrases.find(p=>p.id===b.dataset.play)]);return;}let card=e.target.closest('[data-card]');if(card&&!e.target.closest('[data-drag]')){selectPagePhrase(card.dataset.card);return;}let page=e.target.closest('[data-page]');if(page)activePage=Number(page.dataset.page);
 if(!b)return;if(b.dataset.chordAccidental){const input=$('#chord-name');if(!input||input.disabled)return;const from=input.selectionStart??input.value.length,to=input.selectionEnd??from;if(input.value.length-(to-from)>=100)return;input.setRangeText(b.dataset.chordAccidental,from,to,'end');input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));return;}let p=phrase();if(b.dataset.builderFamily){syncExplorerDraft();builderState.family=b.dataset.builderFamily;filterExplorer(explorerSession,builderState.family,builderState.includeInversions);loadExplorerDraft();return;}if(b.dataset.colourTone){if(!explorerSession)startExplorer();syncExplorerDraft();toggleExplorerColour(explorerSession,b.dataset.colourTone);loadExplorerDraft();return;}if(b.id==='editor-add'){addPhrase();return;}if(!p)return;
 if(b.dataset.duration){const items=selectionItems(),same=items.every(i=>i.length===items[0]?.length);setDuration(Number(b.dataset.duration)*(same&&controlsMode==='expanded'&&durationInfo(duration).dotted?1.5:same&&controlsMode==='expanded'&&durationInfo(duration).triplet?2/3:1));return;}if(b.id==='dot-toggle'){const info=durationInfo(duration);setDuration(info.base*(info.dotted?1:1.5));return;}if(b.id==='staccato-toggle'){const p=phrase(),ids=new Set(selectionIds()),notes=p.events.filter(e=>ids.has(e.id)&&e.pitches.length&&!e.tieFrom&&!e.tieTo);if(notes.length){const enable=!notes.every(e=>e.staccato===true);mutate(()=>{for(const e of notes){if(enable)e.staccato=true;else delete e.staccato;}});}return;}if(b.id==='triplet-toggle'){makeTriplet();return;}if(b.dataset.shift)shiftNotes(Number(b.dataset.shift));if(b.dataset.key){if(event()&&selected.pitch!=null){const note=event(),index=selected.pitch,n=pianoPitch(Number(b.dataset.key));if(note.pitches.some((p,i)=>i!==index&&midi(p)===midi(n))){toast('That pitch is already in this chord.');return;}mutate(()=>note.pitches[index]=n);previewNotes([n],{replace:true}).catch(()=>{});return;}if(pianoEditTarget()){const target=pianoEditTarget(),n=pianoPitch(Number(b.dataset.key));let pitches;try{pitches=toggleChordPitch(target.pitches,n);}catch(error){toast(error.message);return;}mutate(()=>target.pitches=pitches);previewNotes(pitches,{replace:true}).catch(()=>{});return;}if(!pianoNotes.length)beginPianoEntry();let n=pianoPitch(Number(b.dataset.key));pianoNotes=choosePianoNote(pianoNotes,n,'chord');if(!pianoNotes.length&&!explorerSession)clearPianoDraft();syncExplorerDraft();previewNotes(explorerSession?pianoNotes:[n],{replace:!!explorerSession}).catch(()=>{});if(explorerSession)refreshExplorerView();else renderEditor();}
 
@@ -618,7 +643,7 @@ $('#editor-body').addEventListener('keydown',e=>{if(e.target.id!=='piano-resize'
 mountSaveLifecycle({document,window,save});
 function fitPage(){const area=$('.canvas-area'),available=(area.clientWidth||Math.min(982,window.innerWidth-30))-(window.innerWidth<620?26:42),height=Math.max(280,window.innerHeight-area.getBoundingClientRect().top-$('.practice-toolbar').offsetHeight-$('#layout-inspector').offsetHeight-(window.innerWidth<=700?$('.practice-zoom-controls').offsetHeight:0)-40);zoom=manualPageZoom??Math.min(1,Math.max(.25,Math.min(available/794,height/1123)));renderPages();}watchEditorWidth(window,()=>{fitPage();refreshStave();resizePiano();});
 window.addEventListener('resize',()=>resizePiano());
-organiseWorkspace(document,icon);$('#beat-guides-toggle').onclick=()=>{showBeatGuides=!showBeatGuides;$('#beat-guides-toggle').setAttribute('aria-pressed',showBeatGuides);db.preferences={...db.preferences,beatGuides:showBeatGuides};save();refreshStave();};$('#lyrics-toggle').onclick=()=>{if(phrase())mutate(()=>phrase().showLyrics=!phraseLyricsVisible(phrase()));};applyControlMode();renderDetails();renderList();renderHistory();renderEditor();fitPage();save();renderProfiles();
+organiseWorkspace(document,icon);$('#delete-song-btn').onclick=()=>{$('#file-menu').open=false;requestSongDeletion(songId);};$('#beat-guides-toggle').onclick=()=>{showBeatGuides=!showBeatGuides;$('#beat-guides-toggle').setAttribute('aria-pressed',showBeatGuides);db.preferences={...db.preferences,beatGuides:showBeatGuides};save();refreshStave();};$('#lyrics-toggle').onclick=()=>{if(phrase())mutate(()=>phrase().showLyrics=!phraseLyricsVisible(phrase()));};applyControlMode();renderDetails();renderList();renderHistory();renderEditor();fitPage();save();renderProfiles();
 
 $('#editor-body').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='chord-name'||e.target.matches('[data-bar-lyric]'))){e.preventDefault();e.stopPropagation();e.target.blur();lyricEditTarget=null;}});
 
@@ -784,7 +809,7 @@ mountUpdateNotice({document,window,beforeReload:()=>{
  if(document.querySelector('dialog[open]'))return 'Finish or close the open window before refreshing.';
  if(gesture?.kind==='card'||document.body.classList.contains('layout-dragging'))return 'Finish moving the phrase before refreshing.';
  clearTimeout(saveTimer);
- return save()===true?true:'Your song could not be saved. Use Save a copy before refreshing.';
+ return save()===true?true:'Your song could not be saved. Use Download file before refreshing.';
 }});
 
 // Show only the fully assembled first layout, after the initial sizing frame.
