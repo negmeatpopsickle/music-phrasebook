@@ -1,9 +1,13 @@
-import {practiceSource,practiceMetrics,PRACTICE_HEIGHT} from './practice-layout.js';
-import {geometry,phraseSVG} from './music.js';
+import {practiceSource,practiceMetrics,PRACTICE_HEIGHT,PRACTICE_TOP,practiceHeadingVisibility} from './practice-layout.js';
+import {geometry,phraseSVG,keyLabel} from './music.js';
 export const PAGE_CONTENT_HEIGHT=PRACTICE_HEIGHT;
-export const PAGE_CONTENT_TOP=130;
+export const PAGE_CONTENT_TOP=PRACTICE_TOP;
 export const PAGE_CONTENT_LEFT=47;
 export const CARD_HEADER_HEIGHT=35;
+export function practiceHeading(song){
+ const show=practiceHeadingVisibility(song);
+ return {title:show.title?(song.title||'Untitled song'):null,composer:show.composer?song.composer:null,key:show.key?keyLabel(song.key)+' · '+song.time.join('/'):null,tempo:show.tempo?'♩ = '+song.tempo:null};
+}
 // A practice box determines wrapping. Old music-size and
 // bars-per-line fields remain readable in backups, but no longer compete.
 export const PRACTICE_NOTE_SCALE=.72;
