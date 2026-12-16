@@ -1,4 +1,4 @@
-import {PRACTICE_HEIGHT} from './practice-layout.js';
+import {PRACTICE_HEIGHT,PRACTICE_WIDTH} from './practice-layout.js';
 export function validatePracticeLayout(song,validateSong){
  const layout=song.practiceLayout;if(layout==null)return;
  const id=v=>typeof v==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(v),number=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
@@ -11,6 +11,8 @@ export function validatePracticeLayout(song,validateSong){
   }else{
    if(!number(item.musicSize,.3,1.8)||!number(item.spacing,.25,1.4)||!Number.isInteger(item.barsPerLine)||item.barsPerLine<0||item.barsPerLine>8)throw Error('Invalid phrase box settings.');
    if(item.manualSize!=null&&typeof item.manualSize!=='boolean')throw Error('Invalid manual phrase size.');
+   if(item.flowHeight!=null&&!number(item.flowHeight,90,PRACTICE_HEIGHT))throw Error('Invalid reflow height.');
+   if(item.cropX!=null&&!number(item.cropX,-PRACTICE_WIDTH,PRACTICE_WIDTH)||item.cropY!=null&&!number(item.cropY,-PRACTICE_HEIGHT,PRACTICE_HEIGHT))throw Error('Invalid phrase crop offset.');
    if(item.wrapWidth!=null&&!number(item.wrapWidth,160,700))throw Error('Invalid wrapping width.');
    const bars=item.source?.phrase.bars??song.phrases.find(p=>p.id===item.phraseId)?.bars;
    if(item.ranges!=null&&(!Array.isArray(item.ranges)||!item.ranges.length||item.ranges.length>8||item.ranges.some(r=>!r||!Number.isInteger(r.from)||!Number.isInteger(r.to)||r.from<0||r.to<r.from||r.to>=bars||!['left','right'].includes(r.align)||typeof r.label!=='string'||r.label.length>40)))throw Error('Invalid practice bar excerpts.');
