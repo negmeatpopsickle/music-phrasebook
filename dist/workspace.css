@@ -677,8 +677,8 @@
  body[data-controls]:not(.arrange-view) #editor .duration-tools .note-symbol{width:26px;height:30px}
  body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;align-self:center;gap:3px;width:auto;min-width:max-content;margin:0;padding:0}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-actions>.icon-button,body[data-controls]:not(.arrange-view) #editor #selection-sound{width:34px;height:36px;min-height:36px;padding:7px;flex-shrink:0}
- body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;height:36px;min-height:36px;min-width:68px;width:auto;margin:0 6px 0 0;padding:5px 8px;font-size:14px;white-space:nowrap}
- body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano svg{width:18px;height:18px;flex:none}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle>.add-piano{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;height:36px;min-height:36px;min-width:68px;width:auto;margin:0 6px 0 0;padding:5px 8px;font-size:14px;white-space:nowrap}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle>.add-piano svg{width:18px;height:18px;flex:none}
  body[data-controls=expanded]:not(.arrange-view) #editor #copy-notes{display:inline-flex!important;align-items:center;justify-content:center}
  body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar .icon-button svg{width:20px;height:20px}
  body[data-controls]:not(.arrange-view) #editor .piano-hidden-controls,body[data-controls]:not(.arrange-view) #editor .piano-header{display:none!important}
@@ -1083,8 +1083,8 @@
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left{gap:3px}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:1 1 0;width:auto;min-width:0}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left .chord-name-input-row input{padding:4px;font-size:16px}
- body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano{min-width:42px;width:auto;padding:3px 5px;margin:0;font-size:13px}
- body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano svg{display:none}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle>.add-piano{min-width:42px;width:auto;padding:3px 5px;margin:0;font-size:13px}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle>.add-piano svg{display:none}
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle{gap:2px}
  body[data-controls]:not(.arrange-view) #editor .duration-tools{gap:2px}
  body[data-controls]:not(.arrange-view) #editor .piano-controls.piano-toolbar-actions{gap:1px}
@@ -1102,13 +1102,13 @@
    The same selected-key colours are used for sounding notes during playback. */
 @media screen{
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:0 1 112px;width:112px;min-width:0}
- body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano{width:72px;min-width:72px;margin:0}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle>.add-piano{width:72px;min-width:72px;margin:0}
  body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion{display:block;flex:0 0 84px;width:84px;min-width:84px;height:36px;min-height:36px;overflow:hidden;line-height:36px}
  body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion button{width:100%;height:36px;min-height:36px;line-height:30px;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media screen and (max-width:700px){
  body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:1 1 0;width:auto;min-width:0}
- body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .add-piano{width:44px;min-width:44px}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle>.add-piano{width:44px;min-width:44px}
  body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion{flex:0 0 60px;width:60px;min-width:60px;font-size:13px}
  body[data-controls]:not(.arrange-view) #editor .chord-toolbar-tools .chord-suggestion button{font-size:13px}
 }
@@ -1255,4 +1255,41 @@
 }
 @media screen and (max-width:350px) {
  body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar[data-piano-layout=overlay]{grid-template-columns:minmax(0,1fr) max-content minmax(96px,1fr)}
+}
+
+/* Phone piano controls: a single compact line, and two explicit expanded
+   rows. The edit row scrolls when necessary rather than squashing notation.
+   Desktop keeps its original shared anchors and reserved advanced slots. */
+@media screen {
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left>.chord-name-field{flex:0 0 52px;width:52px;min-width:52px;max-width:52px}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-left #chord-name{width:100%;min-width:0;padding:4px 5px}
+ body[data-controls]:not(.arrange-view) #editor .piano-note-row{display:contents}
+ body[data-controls]:not(.arrange-view) #editor .piano-toolbar-middle>.add-piano{flex:none;margin:0}
+}
+@media screen and (max-width:700px) {
+ body[data-controls]:not(.arrange-view) #editor .piano-entry-toolbar[data-piano-layout=stacked]{--piano-phone-icon-width:clamp(26px,7vw,32px);width:100%;min-width:0;gap:3px;align-items:center}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left{width:max-content;max-width:none;min-width:0;justify-content:flex-start;gap:2px;flex:none}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-builder-main>.builder-trigger{width:48px;min-width:48px;height:36px;padding:3px 4px;font-size:14px}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-name-field{flex:0 0 48px;width:48px;min-width:48px;max-width:48px}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .chord-toolbar-tools .chord-suggestion{flex:0 0 60px;width:60px;min-width:60px}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-middle{gap:1px;flex:none;min-width:max-content;position:static}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .duration-tools,body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-inline-advanced,body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-actions{gap:1px;flex-wrap:nowrap}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-middle>.add-piano{width:36px;min-width:36px;height:36px;min-height:36px;padding:3px 2px;font-size:13px}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] :is(.duration-tools button,.expanded-duration-tools button,.expanded-chord-tools>button,.expanded-edit-tools>button,.piano-toolbar-middle>.rest-button,.piano-toolbar-actions>.icon-button,#selection-sound){width:var(--piano-phone-icon-width);min-width:var(--piano-phone-icon-width);height:36px;min-height:36px;flex:none;padding:3px}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-actions{margin:0;min-width:max-content;flex:none;max-width:none}
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] #piano-tools-toggle,
+ body[data-controls]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-expanded-tools{display:none!important}
+ /* The incoming compact layout has no empty advanced-tool slots. */
+ body[data-controls=compact]:not(.arrange-view) #editor .piano-entry-toolbar[data-piano-layout=stacked]{display:flex;flex-wrap:nowrap;width:max-content;min-width:100%;justify-content:space-between}
+ body[data-controls=compact]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-inline-advanced{display:none!important}
+ body[data-controls=compact]:not(.arrange-view) #editor [data-piano-layout=stacked] .chord-toolbar-tools .chord-suggestion{flex:0 0 34px;width:34px;min-width:34px}
+ /* Expanded: Chord and voicing tools on row one; entry, notation and
+    editing on a separate independently scrollable second row. */
+ body[data-controls=expanded]:not(.arrange-view) #editor .piano-entry-toolbar[data-piano-layout=stacked]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left{grid-column:1;grid-row:1;width:100%;max-width:100%;justify-self:stretch}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-note-row{display:flex;grid-column:1;grid-row:2;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .expanded-duration-tools{position:static;transform:none;width:max-content}
+}
+@media screen and (min-width:420px) and (max-width:700px) {
+ body[data-controls=compact]:not(.arrange-view) #editor [data-piano-layout=stacked] .chord-toolbar-tools .chord-suggestion{flex:0 0 60px;width:60px;min-width:60px}
 }
