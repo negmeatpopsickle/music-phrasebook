@@ -990,7 +990,7 @@
  #profile-initial{display:none}
  #profile-picker{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;cursor:pointer;font:16px/1.4 Georgia,"Times New Roman",serif}
  #profile-picker option{color:#293b32;background:white}
- body .song-line .title-area #new-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;margin:0;padding:8px;color:var(--green)}
+ body .song-line .title-area :is(#new-btn,#delete-song-btn){flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;margin:0;padding:8px;color:var(--green)}
  body .song-line .title-area #save-state{align-self:flex-end;margin-bottom:5px}
 }
 @media screen and (max-width:700px){
@@ -1001,7 +1001,7 @@
  #profile-initial{display:block;max-width:22px;overflow:hidden;font:19px/1 Georgia,"Times New Roman",serif}
  .profile-quick-button>svg{width:14px;height:14px;flex:none}
  body .song-line .title-area{gap:4px}
- body .song-line .title-area #new-btn{width:36px;height:36px;min-height:36px;padding:7px}
+ body .song-line .title-area :is(#new-btn,#delete-song-btn){width:36px;height:36px;min-height:36px;padding:7px}
  body .song-line .title-area #save-state{margin-bottom:4px}
 }
 @media print{.profile-welcome{display:none!important}}
@@ -1294,4 +1294,17 @@
 }
 @media screen and (min-width:420px) and (max-width:700px) {
  body[data-controls=compact]:not(.arrange-view) #editor [data-piano-layout=stacked] .chord-toolbar-tools .chord-suggestion{flex:0 0 60px;width:60px;min-width:60px}
+}
+
+/* Song deletion is adjacent to New Song; PDF is a practice-page action. */
+@media screen {
+ #arrangement .practice-toolbar>#pdf-btn{width:auto;min-width:64px;gap:4px;padding:6px 8px;white-space:nowrap}
+ #arrangement .practice-toolbar>#pdf-btn .practice-pdf-label{font:13px/1 Georgia,"Times New Roman",serif}
+}
+@media screen and (max-width:700px) {
+ #arrangement .practice-toolbar{grid-template-columns:repeat(10,minmax(0,1fr))}
+ #arrangement .practice-toolbar>button,#arrangement :is(#layout-spacing-menu,#layout-excerpts-menu)>summary{padding:4px}
+ #arrangement .practice-toolbar>#pdf-btn{width:100%;min-width:0;padding:2px}
+ #arrangement .practice-toolbar>#pdf-btn>svg{display:none}
+ #arrangement .practice-toolbar>#pdf-btn .practice-pdf-label{font-size:11px}
 }
