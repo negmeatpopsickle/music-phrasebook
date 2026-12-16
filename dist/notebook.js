@@ -1,3 +1,4 @@
+import {hasLegacyPracticeSpacing} from './practice-validation.js';
 import {ensurePracticeLayout} from './practice-layout.js';
 import {restoreLearning,learningSong} from './learn-model.js';
 import {emptySong,demoSong,uid,validateSong} from './music.js';
@@ -8,6 +9,19 @@ export function prepareReadableNotebook(db){
   try{validateSong(entry.song);}catch(error){next.unreadableSongs??={};next.unreadableSongs[id]={entry,error:error.message};delete next.songs[id];if(next.active===id)next.active=null;}
  }
  if(next.draft)try{validateSong(next.draft);}catch(error){next.unreadableSongs??={};next.unreadableSongs[uid()]={entry:{song:next.draft},error:error.message};next.draft=null;}
+ // Restore songs previously quarantined solely because of the old slider.
+ // Never overwrite live music or discard an entry that still fails validation.
+ for(const [id,recovery] of Object.entries(next.unreadableSongs||{})){
+  if(!hasLegacyPracticeSpacing(recovery?.entry?.song)||Object.hasOwn(next.songs,id))continue;
+  const entry=structuredClone(recovery.entry);
+  try{validateSong(entry.song);}catch{continue;}
+  // A manually re-imported identical song is already safe in the notebook.
+  if(!Object.values(next.songs).some(saved=>JSON.stringify(saved.song)===JSON.stringify(entry.song))){
+   if(!Number.isFinite(entry.updated))entry.updated=Date.now();
+   next.songs[id]=entry;
+  }
+  delete next.unreadableSongs[id];
+ }
  return next;
 }
 export function freshSong(){const s=emptySong();s.title='';s.phrases[0].name='Phrase 1';s.phrases[0].clef='treble';s.phrases[0].bars=1;return s;}

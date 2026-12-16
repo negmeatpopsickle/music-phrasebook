@@ -912,7 +912,7 @@
  #profile-initial{display:none}
  #profile-picker{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;cursor:pointer;font:16px/1.4 Georgia,"Times New Roman",serif}
  #profile-picker option{color:#293b32;background:white}
- body .song-line .title-area :is(#new-btn,#delete-song-btn){flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;margin:0;padding:8px;color:var(--green)}
+ body .song-line .title-area :is(#new-btn,#delete-song-btn,#open-btn,#save-btn){flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;margin:0;padding:8px;color:var(--green)}
  body .song-line .title-area #save-state{align-self:flex-end;margin-bottom:5px}
 }
 @media screen and (max-width:700px){
@@ -923,7 +923,7 @@
  #profile-initial{display:block;max-width:22px;overflow:hidden;font:19px/1 Georgia,"Times New Roman",serif}
  .profile-quick-button>svg{width:14px;height:14px;flex:none}
  body .song-line .title-area{gap:4px}
- body .song-line .title-area :is(#new-btn,#delete-song-btn){width:36px;height:36px;min-height:36px;padding:7px}
+ body .song-line .title-area :is(#new-btn,#delete-song-btn,#open-btn,#save-btn){width:36px;height:36px;min-height:36px;padding:7px}
  body .song-line .title-area #save-state{margin-bottom:4px}
 }
 @media print{.profile-welcome{display:none!important}}
@@ -1319,4 +1319,24 @@
  #arrangement #layout-size-slider{width:34px}
  #arrangement .page-zoom{font-size:0;gap:3px}
  #arrangement #page-zoom-value{font-size:11px}
+}
+
+/* Song file actions share the title row in both modes. Keep the title editable
+   even on narrow screens, without adding another row or horizontal scrolling. */
+@media screen and (max-width:440px){
+ body .song-line .title-area{gap:2px}
+ body .song-line .title-area :is(#new-btn,#delete-song-btn,#open-btn,#save-btn){width:32px;height:36px;min-height:36px;padding:5px}
+ body .song-line .song-title-control #song-title{padding-inline:5px}
+ .song-picker-arrow{flex-basis:30px;min-width:30px}
+ body[data-controls] .song-line .view-switch .icon-button{width:32px;padding:5px}
+}
+#songs-dialog .dialog-heading{display:flex;align-items:center;gap:12px;padding-right:42px}
+#songs-dialog .dialog-heading h2{flex:1;margin:0}
+#songs-dialog #manage-upload-btn{flex:none}
+#songs-dialog .saved-song-actions{flex:none;gap:4px}
+#songs-dialog .saved-song>div:first-child{overflow-wrap:anywhere}
+#songs-dialog .saved-song-actions .icon-button svg{display:block;width:21px;height:21px;max-height:none;opacity:1}
+@media screen and (max-width:440px){
+ #songs-dialog .saved-song-actions .icon-button{width:32px;height:36px;min-height:36px;padding:5px}
+ #songs-dialog .saved-song{gap:6px}
 }

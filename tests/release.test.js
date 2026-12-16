@@ -62,8 +62,8 @@ test('the published transport swaps Loop and Return without modifying their mark
 test('the published song actions are relabelled and relocated exactly once on repeated builds',()=>{
  const original='<button id="open-btn">Open a saved song</button><button id="save-btn">Save a copy</button><button id="pdf-btn" data-expanded>Export PDF</button><button id="new-btn"></button><span id="save-state"></span><button id="layout-tidy">Tidy phrases</button>';
  const prepared=prepareSongActionsMarkup(original);
- assert.match(prepared,/<button id="open-btn">Upload file<\/button><button id="save-btn">Download file<\/button>/);
- assert.match(prepared,/<button id="new-btn"><\/button><button id="delete-song-btn"[^>]*disabled><\/button><span id="save-state"/);
+ assert.doesNotMatch(prepared,/<button id="(?:open-btn|save-btn)">/);
+ assert.match(prepared,/<button id="new-btn"><\/button><button id="delete-song-btn"[^>]*disabled><\/button><button id="open-btn"[^>]*data-icon="upload"[^>]*><\/button><button id="save-btn"[^>]*data-icon="download"[^>]*><\/button><span id="save-state"/);
  assert.match(prepared,/<button id="layout-tidy">Tidy phrases<\/button><button id="pdf-btn"[^>]*>PDF<\/button>/);
  assert.equal((prepared.match(/id="pdf-btn"/g)||[]).length,1);
  assert.equal((prepared.match(/id="delete-song-btn"/g)||[]).length,1);

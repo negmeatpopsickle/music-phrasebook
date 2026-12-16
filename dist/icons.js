@@ -50,6 +50,7 @@ const paths={
  trash:'<path d="M3 6h18M9 6V3h6v3M5.5 6l1 15h11l1-15M10 10v7m4-7v7"/>',
  copy:'<rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/>',
  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
  tidy:'<path d="M4 4h16v4H4zM4 11h16v4H4zM4 18h16v3H4z"/>'
 };

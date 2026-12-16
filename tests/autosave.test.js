@@ -40,3 +40,32 @@ test('unreadable saved music and drafts are preserved for recovery across repeat
  assert.deepEqual(db,before);assert.equal(next.active,null);assert.equal(next.draft,null);assert.deepEqual(next.songs.good,db.songs.good);assert.equal(next.songs.bad,undefined);assert.deepEqual(next.unreadableSongs.bad.entry,db.songs.bad);assert.equal(Object.keys(next.unreadableSongs).length,2);
  const reopened=prepareReadableNotebook(JSON.parse(JSON.stringify(next)));assert.deepEqual(reopened,next);
 });
+
+test('the 140 percent slider and legacy floating-point endpoint survive save, import and reopening',async()=>{
+ const {ensurePracticeLayout}=await import('../dist/practice-layout.js');
+ const s=turnaround(),box=ensurePracticeLayout(s).items[0];box.spacing=140*.01;
+ assert.equal(box.spacing,1.4000000000000001);
+ const expected=structuredClone(s);expected.practiceLayout.items[0].spacing=1.4;
+ const imported=validateSong(JSON.parse(JSON.stringify(s)));assert.deepEqual(imported,expected);
+ const db={songs:{idea:{song:s,updated:1}},active:'idea',draft:structuredClone(s)},before=structuredClone(db);
+ const next=prepareReadableNotebook(JSON.parse(JSON.stringify(db)));
+ assert.deepEqual(db,before);assert.equal(next.active,'idea');assert.deepEqual(next.songs.idea.song,expected);assert.deepEqual(next.draft,expected);
+ for(let percent=25;percent<=140;percent++){box.spacing=percent/100;assert.doesNotThrow(()=>validateSong(s));}
+ for(const spacing of [.249,1.4001,1.41,'1.4',null]){box.spacing=spacing;assert.throws(()=>validateSong(s),/Invalid phrase box settings/);}
+});
+
+test('previously quarantined spacing-bug songs return without losing music, changing other layout data or duplicating identical imports',async()=>{
+ const {ensurePracticeLayout,addPracticeText}=await import('../dist/practice-layout.js');
+ const s=turnaround();ensurePracticeLayout(s).items[0].spacing=140*.01;addPracticeText(s).text='Keep this annotation';
+ const expected=structuredClone(s);expected.practiceLayout.items[0].spacing=1.4;
+ const bad=structuredClone(s);bad.practiceLayout.items[0].width=0;
+ const db={songs:{other:{song:turnaround(),updated:2}},active:'other',unreadableSongs:{idea:{entry:{song:s,updated:1},error:'Invalid phrase box settings.'},bad:{entry:{song:bad,updated:3},error:'Invalid practice object.'}}};
+ const before=structuredClone(db),next=prepareReadableNotebook(db);
+ assert.deepEqual(db,before);assert.equal(next.active,'other');assert.deepEqual(next.songs.idea,{song:expected,updated:1});
+ assert.deepEqual(next.songs.other,db.songs.other);assert.equal(next.unreadableSongs.idea,undefined);assert.deepEqual(next.unreadableSongs.bad,db.unreadableSongs.bad);
+ assert.deepEqual(prepareReadableNotebook(JSON.parse(JSON.stringify(next))),next);
+ db.songs.imported={song:expected,updated:4};const imported=prepareReadableNotebook(db);
+ assert.equal(imported.songs.idea,undefined);assert.deepEqual(imported.songs.imported,db.songs.imported);assert.equal(imported.unreadableSongs.idea,undefined);
+ db.songs.idea={song:turnaround(),updated:5};const collision=prepareReadableNotebook(db);
+ assert.deepEqual(collision.songs.idea,db.songs.idea);assert.deepEqual(collision.unreadableSongs.idea,db.unreadableSongs.idea);
+});
