@@ -44,19 +44,31 @@ export function pianoContext(p,{events=[],pitch=null,pending=[],details={},curso
   return {notes:pianoEditNotes(notes,pending.length?null:pitch),name:pending.length?details.chord||'':multiple?'':label?.text||'',lyric:pending.length?details.lyric||'':single?.lyric||'',enabled:!multiple&&Boolean(notes.length||label),lyricEnabled:!multiple&&Boolean(notes.length)};
 }
 
-// Move one outside voice by an octave, keeping its written accidental.
+// Move a note one octave, preserving its spelling and accidental.
+function octavePitch(pitch,direction){
+ const note={...pitch,step:pitch.step+(direction>0?7:-7)};
+ if(midi(note)<21||midi(note)>108)throw Error('That octave is outside the 88-key piano range.');
+ return note;
+}
+
+// A single note moves by an octave; a chord moves its outside voice.
 export function rotateChord(pitches,direction){
- if(pitches.length<2)throw Error('Select a chord to invert.');
- const notes=structuredClone(pitches).sort((a,b)=>midi(a)-midi(b)),note=direction>0?notes.shift():notes.pop();note.step+=direction>0?7:-7;
- if(midi(note)<21||midi(note)>108)throw Error('That inversion is outside the 88-key piano range.');
- notes.push(note);return notes.filter((n,i,a)=>a.findIndex(p=>midi(p)===midi(n))===i).sort((a,b)=>midi(a)-midi(b));
+ if(!pitches.length)throw Error('Select a note or chord first.');
+ const notes=structuredClone(pitches).sort((a,b)=>midi(a)-midi(b)),note=direction>0?notes.shift():notes.pop();
+ notes.push(octavePitch(note,direction));return notes.filter((n,i,a)=>a.findIndex(p=>midi(p)===midi(n))===i).sort((a,b)=>midi(a)-midi(b));
 }
 
 // Prepare every voicing before applying any change, including tied continuations.
-export function chordInversions(phrase,items,direction){
- return items.filter(i=>i.event.pitches.length>1).map(item=>{
-  const pitches=rotateChord(item.event.pitches,direction),ids=new Set(item.ids);
+// An individually selected chord tone moves alone, remaining selected after sorting.
+export function chordInversions(phrase,items,direction,pitchIndex=null){
+ return items.filter(i=>i.event.pitches.length).map(item=>{
+  const ids=new Set(item.ids);let pitches,selectedPitch=null;
+  if(items.length===1&&pitchIndex!=null&&item.event.pitches[pitchIndex]){
+   pitches=structuredClone(item.event.pitches);const note=octavePitch(pitches[pitchIndex],direction);
+   if(pitches.some((p,i)=>i!==pitchIndex&&midi(p)===midi(note)))throw Error('A note already occupies that octave in this chord.');
+   pitches[pitchIndex]=note;pitches.sort((a,b)=>midi(a)-midi(b));selectedPitch=pitches.indexOf(note);
+  }else pitches=rotateChord(item.event.pitches,direction);
   if(item.event.tieGroup)for(const e of phrase.events)if(e.tieGroup===item.event.tieGroup)ids.add(e.id);
-  return {ids:[...ids],pitches};
+  return {ids:[...ids],pitches,selectedPitch};
  });
 }
