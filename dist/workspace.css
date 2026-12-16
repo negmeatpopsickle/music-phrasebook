@@ -962,7 +962,10 @@
  body .song-line #save-state{align-self:center}
  body .song-line .score-playback{grid-column:3;grid-row:1;justify-self:end}
  body .song-line .view-switch{grid-column:2;grid-row:1}
- #file-menu .menu>a{display:flex;align-items:center;min-height:40px;padding:8px 10px;color:inherit;text-decoration:none;font:14px/1.4 Georgia,"Times New Roman",serif;border-radius:4px}
+ /* Link and button items share one typography rule in both control modes. */
+ #file-menu .menu>:is(button,a){font:14px/1.3 Georgia,"Times New Roman",serif}
+ body[data-controls=compact] #file-menu .menu>:is(button,a){font-size:16px;min-height:44px}
+ #file-menu .menu>a{display:flex;align-items:center;min-height:39px;padding:8px 14px;color:inherit;text-decoration:none;border-radius:4px}
  #file-menu .menu>a:hover,#file-menu .menu>a:focus-visible{background:var(--soft)}
 }
 @media screen and (max-width:900px){
@@ -1286,22 +1289,24 @@
  body[data-controls=compact]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-inline-advanced{display:none!important}
  body[data-controls=compact]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-toolbar-tools{display:none!important}
  body[data-controls=compact]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-middle .note-symbol{width:clamp(20px,5.5vw,25px);height:auto;aspect-ratio:22/27}
- /* Expanded: the upper row is a non-scrolling grid. Only its reserved
-    suggestion column flexes; the Name field and clipboard controls stay visible.
-    The lower notation row can still scroll on especially narrow phones. */
+ /* Expanded: Chord and its arrows share the upper row with Name and
+    clipboard. Both rows fit common phone widths; suggestions flex. */
  body[data-controls=expanded]:not(.arrange-view) #editor .piano-entry-toolbar[data-piano-layout=stacked]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
  body[data-controls=expanded]:not(.arrange-view) #editor .piano-toolbar-scroll:has([data-piano-layout=stacked]){overflow:visible;touch-action:auto}
- body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left{--piano-phone-icon-width:clamp(22px,6.6vw,32px);--piano-phone-icon-padding:1px;display:grid;grid-template-columns:48px 64px max-content minmax(0,1fr) max-content;grid-template-rows:36px;grid-column:1;grid-row:1;width:100%;max-width:100%;justify-self:stretch;overflow:visible;touch-action:auto;gap:2px}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left{--piano-phone-icon-width:clamp(22px,6.6vw,32px);--piano-phone-icon-padding:1px;display:grid;grid-template-columns:48px max-content 64px max-content minmax(0,1fr) max-content;grid-template-rows:36px;grid-column:1;grid-row:1;width:100%;max-width:100%;justify-self:stretch;overflow:visible;touch-action:auto;gap:2px}
  body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-builder-main{grid-column:1;grid-row:1}
- body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-name-field{grid-column:2;grid-row:1}
- body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.expanded-chord-tools{grid-column:3;grid-row:1}
- body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-toolbar-tools{grid-column:4;grid-row:1;width:100%;min-width:0;max-width:84px;overflow:hidden}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.piano-inversion-tools{grid-column:2;grid-row:1}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-name-field{grid-column:3;grid-row:1}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.expanded-chord-tools{grid-column:4;grid-row:1}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.chord-toolbar-tools{grid-column:5;grid-row:1;width:100%;min-width:0;max-width:84px;overflow:hidden}
  body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .chord-toolbar-tools .chord-suggestion{flex:1 1 0;width:100%;min-width:0;max-width:100%}
  body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .chord-toolbar-tools .chord-suggestion button{min-width:0;padding:2px 0}
- body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.expanded-edit-tools{grid-column:5;grid-row:1;justify-self:end;margin:0;justify-content:flex-end;flex:none}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left>.expanded-edit-tools{grid-column:6;grid-row:1;justify-self:end;margin:0;justify-content:flex-end;flex:none}
  body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-toolbar-left .icon-button svg{width:clamp(18px,4.7vw,20px);height:clamp(18px,4.7vw,20px);flex:none}
- body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-note-row{display:flex;grid-column:1;grid-row:2;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-note-row{display:flex;grid-column:1;grid-row:2;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;--piano-phone-icon-width:clamp(20px,6.1vw,32px);--piano-phone-icon-padding:1px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x}
  body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .expanded-duration-tools{position:static;transform:none;width:max-content}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-note-row :is(.duration-tools,.expanded-duration-tools) .note-symbol{width:clamp(17px,5.3vw,22px);height:auto;aspect-ratio:22/27}
+ body[data-controls=expanded]:not(.arrange-view) #editor [data-piano-layout=stacked] .piano-note-row button>svg:not(.note-symbol){width:clamp(17px,5.3vw,22px);height:clamp(17px,5.3vw,22px);aspect-ratio:1;flex:none}
 }
 /* Keep all shared controls on a single line on common narrow phones, without
    shrinking the Name field or stretching musical glyphs. Extremely narrow
