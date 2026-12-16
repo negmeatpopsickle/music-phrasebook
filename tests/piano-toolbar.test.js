@@ -153,3 +153,8 @@ test('the separate multi-select mode and its height-changing hint are removed',(
  assert.match(app,/if\(a\.ids\.length\)setSelection\(a\.ids\)/);
  assert.match(app,/if\(!status\.ok\)\{toast\(status\.message\);return;\}/);
 });
+
+test('the chord-name field uses Name only as a placeholder, retaining its accessible label and actual chord value',()=>{
+ const app=source('app.js');
+ assert.match(app,/<input id="chord-name" aria-label="Chord name" placeholder="Name" maxlength="100" value="\$\{esc\(context.name\)\}"/);
+});
