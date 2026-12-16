@@ -41,7 +41,6 @@ test('compact note entry exposes only whole, half and quarter lengths through sh
  assert.equal(key('4',{}, {mode:'expanded'}),'duration:0.5');assert.equal(key('5',{}, {mode:'expanded'}),'duration:0.25');assert.equal(key('.',{}, {mode:'expanded'}),'dot');
 });
 
-test('Compact is always the music editor; only Expanded can open the A4 workspace',()=>{
- for(const mode of [undefined,'compact'])for(const request of ['create','arrange'])assert.equal(workspaceView(mode,request),'create');
- assert.equal(workspaceView('expanded','create'),'create');assert.equal(workspaceView('expanded','arrange'),'arrange');
+test('both Compact and Expanded can open the editor or A4 practice workspace',()=>{
+ for(const mode of [undefined,'compact','expanded'])for(const request of ['create','arrange'])assert.equal(workspaceView(mode,request),request);
 });
