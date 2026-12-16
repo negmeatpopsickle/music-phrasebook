@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {freshSong} from '../dist/notebook.js';
-import {ensurePracticeLayout,addPracticeText,resizePracticeItem} from '../dist/practice-layout.js';
-import {pageLayout} from '../dist/page-layout.js';
+import {ensurePracticeLayout,addPracticeText,resizePracticeItem,setPracticeHeading,movePracticeItem,PRACTICE_TEXT_MIN_Y} from '../dist/practice-layout.js';
+import {pageLayout,PAGE_CONTENT_TOP} from '../dist/page-layout.js';
 import {exportPDF} from '../dist/pdf.js';
 
 test('PDF export places fitted music and printable text in the same page coordinates, above the music and without controls',async()=>{
@@ -14,9 +14,17 @@ test('PDF export places fitted music and printable text in the same page coordin
  globalThis.Image=class {set src(value){queueMicrotask(()=>this.onload());}};globalThis.fetch=async()=>({arrayBuffer:async()=>new ArrayBuffer(4)});globalThis.setTimeout=()=>0;URL.createObjectURL=blob=>{pdf=blob;return 'blob:test';};URL.revokeObjectURL=()=>{};
  try{
   await exportPDF(s);assert.equal(clicked,true);assert.match(await pdf.text(),/^%PDF-1.4/);
-  const music=calls.find(c=>c[0]==='music');assert.deepEqual(music.slice(1),[64,223,piece.notationWidth,piece.notationHeight*piece.scale]);
-  assert.ok(calls.some(c=>JSON.stringify(c)===JSON.stringify(['clip-rect',87,200,160,90])));assert.ok(piece.notationWidth>piece.width);assert.ok(calls.some(c=>JSON.stringify(c)===JSON.stringify(['clip-rect',87,235,160,55])));
+  const music=calls.find(c=>c[0]==='music');assert.deepEqual(music.slice(1),[64,PAGE_CONTENT_TOP+70+35-12,piece.notationWidth,piece.notationHeight*piece.scale]);
+  assert.ok(calls.some(c=>JSON.stringify(c)===JSON.stringify(['clip-rect',87,PAGE_CONTENT_TOP+70,160,90])));assert.ok(piece.notationWidth>piece.width);assert.ok(calls.some(c=>JSON.stringify(c)===JSON.stringify(['clip-rect',87,PAGE_CONTENT_TOP+70+35,160,55])));
   const overlay=calls.find(c=>c[0]==='text'&&c[1]==='Chorus twice');assert.ok(overlay);assert.ok(calls.indexOf(overlay)>calls.indexOf(music));assert.equal(overlay[2],113);
   assert.ok(!calls.some(c=>c[0]==='text'&&/Resize|Remove from page|Add phrase/.test(c[1])));
+  assert.ok(calls.some(c=>c[0]==='text'&&c[1]==='Print rehearsal'));
+  s.composer='Test composer';for(const field of ['title','composer','key','tempo'])setPracticeHeading(s,field,false);
+  movePracticeItem(text,0,PRACTICE_TEXT_MIN_Y);text.text='Replacement heading';calls.length=0;
+  await exportPDF(s);
+  for(const label of ['Print rehearsal','Test composer','C major · 4/4','♩ = 60'])assert.ok(!calls.some(c=>c[0]==='text'&&c[1]===label));
+  assert.ok(calls.some(c=>c[0]==='clip-rect'&&c[1]===47&&c[2]===47));
+  assert.ok(calls.some(c=>c[0]==='text'&&c[1]==='Replacement heading'));
+
  }finally{globalThis.document=originals.document;globalThis.Image=originals.Image;globalThis.fetch=originals.fetch;globalThis.setTimeout=originals.setTimeout;URL.createObjectURL=originals.create;URL.revokeObjectURL=originals.revoke;}
 });
