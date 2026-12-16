@@ -88,7 +88,7 @@ test('missing optional controls never get appended as null text',()=>{
 test('classic headings share a size and font and compact/expanded piano controls share their row',()=>{
  const css=source('workspace.css'),workspace=source('workspace.js');
  assert.match(css,/--heading-size:26px/);
- assert.match(css,/font-family:Display,Georgia,serif;font-size:var\(--heading-size\);font-weight:400;line-height:1.2;letter-spacing:0/);
+ assert.match(css,/font-family:Georgia,"Times New Roman",serif;font-size:var\(--heading-size\);font-weight:400;line-height:1.2;letter-spacing:0/);
  assert.match(css,/\.piano-expanded-tools \.expanded-chord-tools\{grid-column:1;grid-row:1;justify-self:end/);
  assert.match(css,/\.piano-expanded-tools \.expanded-right-tools\{grid-column:3;grid-row:1;justify-self:start/);
  assert.match(css,/#piano-tools-toggle\{visibility:hidden;pointer-events:none\}/);

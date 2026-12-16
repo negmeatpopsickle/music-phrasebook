@@ -16,3 +16,16 @@ test('selected and playing minims and semibreves keep engraved open counters and
 test('duration buttons share the same hollow notehead drawings as the score',()=>{assert.match(noteSymbol(4),/head hollow/);assert.doesNotMatch(noteSymbol(4),/class="vf-stem"/);assert.match(noteSymbol(2),/head hollow/);assert.match(noteSymbol(2),/class="vf-stem"/);assert.doesNotMatch(noteSymbol(1),/head hollow/);});
 test('screenshot regression: three bass quavers with silent gaps form a triplet under a held treble chord',()=>{const[s,p]=setup();p.clef='grand';s.key='Db';const right=add(p,s,0,2,[61,65,68]),ids=[add(p,s,0,.5,[50],1),add(p,s,1,.5,[50],1),add(p,s,2,.5,[47],1)],after=add(p,s,3,1,[48],1);tripletEvents(p,s,ids);assert.deepEqual(selectedItems(p,s,ids).map(e=>[e.at,e.length]),[[0,8],[8,8],[16,8]]);assert.equal(logicalEvent(p,s,right).length,48);assert.equal(logicalEvent(p,s,after).at,36);const svg=phraseSVG(p,s);assert.equal((svg.match(/class="tuplet-number"/g)||[]).length,1);assert.match(svg,/engraved-beam/);validateSong(JSON.parse(JSON.stringify(s)));});
 test('notes split across bar lines can be selected as one logical triplet member',()=>{const[s,p]=setup();const ids=[add(p,s,3.75,.5),add(p,s,4.25,.5,[62]),add(p,s,4.75,.5,[64])];assert.equal(logicalEvent(p,s,ids[0]).ids.length,2);tripletEvents(p,s,ids);assert.ok(selectedItems(p,s,ids).every(e=>e.length===8));validateSong(s);});
+test('ledger lines remain visible through hollow noteheads while their centre remains clickable',()=>{
+ for(const length of [2,4]){
+  const[s,p]=setup();add(p,s,0,length,[60]);const svg=phraseSVG(p,s);
+  const event=svg.match(/<g class="vf-stavenote">.*?<ellipse class="head-paper"[^>]+>/)?.[0];
+  assert.ok(event,'rendered middle C note');
+  const head=event.match(/data-head-x="([\d.]+)" data-head-y="([\d.]+)"/);
+  const ledger=[...event.matchAll(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)" fill="none" stroke="#444"/g)];
+  assert.ok(ledger.some(([,x1,y1,x2,y2])=>+x1<+head[1]&&+x2>+head[1]&&+y1===+head[2]&&+y2===+head[2]),'ledger line crosses the note centre');
+  assert.match(event,/<ellipse class="head-paper"[^>]+fill="none" pointer-events="all"/);
+  assert.doesNotMatch(svg,/\.head-paper\s*\{[^}]*fill\s*:\s*white/);
+ }
+ const[s,p]=setup();add(p,s,0,1,[60]);assert.match(phraseSVG(p,s),/<ellipse class="head-paper"[^>]+fill="white"/);
+});
