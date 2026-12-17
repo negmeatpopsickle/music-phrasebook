@@ -144,10 +144,12 @@ test('practice toolbar no longer offers bar excerpts and page guides are screen 
  assert.match(css,/#papers \.phrase-layer\{top:112px;height:918px;overflow:visible\}/);
  assert.match(css,/#papers \.paper::before\{top:112px\}/);
  assert.match(css,/#papers \.paper::after\{top:1030px\}/);
- assert.match(app,/\['left','right','top','bottom'\]/);
- assert.match(app,/data-layout-resize="\$\{edge\}"/);
+ assert.doesNotMatch(app,/data-layout-resize="\$\{edge\}"/);
  assert.match(app,/data-layout-resize="flow"/);
- assert.match(css,/\.layout-resize-left/);assert.match(css,/\.layout-resize-top/);
+ assert.doesNotMatch(css,/\.layout-resize-(?:left|right|top|bottom)/);
+ assert.match(app,/class="practice-overflow" \$\{piece.hiddenBelow\?'':'hidden'\}/);
+ assert.match(app,/overflow.hidden=!piece.hiddenBelow/);
+ assert.match(css,/@media print\{\s*\.practice-toolbar,\.layout-resize,\.practice-overflow/);
  assert.doesNotMatch(html,/id="layout-inspector"/);
  assert.match(html,/<button id="layout-add-text">Add text box<\/button><input id="layout-size" type="number"[^>]+><input id="layout-size-slider" type="range"/);
 });
