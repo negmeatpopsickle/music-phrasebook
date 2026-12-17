@@ -11,7 +11,7 @@ import {musicSnapshot,restoreMusic,layoutSnapshot,restoreLayout} from './edit-hi
 import {prepareProfiles,activeProfile,profileWelcome,addProfile,renameProfile,selectProfile,mergeOtherProfiles,removeProfile} from './profiles.js';
 import {usesTouchControls,withoutShortcutHint} from './device.js';
 import {chordPanelFrame,clampPanelFrame,mountPanelDragging} from './chord-panel.js';
-import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,practicePlaybackSelection,initialPracticeSelection,practiceZoom,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,reflowPracticeItem,scalePracticeItem,practiceBoxScale,appendPracticeItem,tidyPracticePhrases,practiceDropPosition,practiceOrderedBoxes,reorderPracticePhrases,movePracticeOrder,practiceHeadingVisibility,setPracticeHeading} from './practice-layout.js';
+import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,practicePlaybackSelection,initialPracticeSelection,practiceZoom,practiceFitMode,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,reflowPracticeItem,scalePracticeItem,practiceBoxScale,appendPracticeItem,tidyPracticePhrases,practiceDropPosition,practiceOrderedBoxes,reorderPracticePhrases,movePracticeOrder,practiceHeadingVisibility,setPracticeHeading} from './practice-layout.js';
 import {mountPracticeGestures,mountPracticeReordering} from './practice-gestures.js';
 import {WHITE_KEYS,pianoViewport,pianoOverview,overviewGrab,overviewScroll,highlightedPianoKeys} from './piano-range.js';
 import {selectedPlayback,cursorPlayback} from './playback-state.js';
@@ -54,7 +54,7 @@ activeProfile(profileStore).notebook=db;
 
 let songId=db.active&&db.songs[db.active]?db.active:uid();let song=db.songs[songId]?.song||db.draft||freshSong();let selected={phrase:song.phrases[0]?.id,event:null},cursor={bar:0,beat:0,staff:0},duration=1,entryDuration=1,pianoNotes=[],entryDetails={chord:"",lyric:""},undo=[],redo=[],layoutUndo=[],layoutRedo=[],zoom=.85,loop=false,isPlaying=false,playing=null,toastTimer,saveTimer,activePage=0;
 const pressedPianoKeys=new Map();let soundingPianoKeys=[];
-let musicClipboard=null,playbackGeometry=new Map(),playbackSources=new Map(),selectedPractice=null,manualPageZoom=null,pageFitMode='half',textLayoutEdit=null,layoutControlEdit=null;
+let musicClipboard=null,playbackGeometry=new Map(),playbackSources=new Map(),selectedPractice=null,manualPageZoom=null,pageFitMode='auto',textLayoutEdit=null,layoutControlEdit=null;
 let selectionSound=db.preferences?.selectionSound!==false,showBeatGuides=db.preferences?.beatGuides!==false;
 let controlsMode=controlMode(db.preferences?.controlsMode),preferredPianoShare=Number.isFinite(db.preferences?.pianoShare)?db.preferences.pianoShare:.4,lyricsVisible=false;
 const touchControls=usesTouchControls({maxTouchPoints:navigator.maxTouchPoints||0,coarsePointer:window.matchMedia?.('(any-pointer: coarse)').matches||false});
@@ -160,11 +160,12 @@ function renderPages(){
  resizePracticeWorkspace();
 }
 function practiceItem(){return song.practiceLayout?.items.find(i=>i.id===selectedPractice);}
+function resolvedPracticeFit(){return practiceFitMode(pageFitMode,window.innerWidth,window.innerHeight,touchControls);}
 function renderPageTools(){
  const layout=ensurePracticeLayout(song),item=practiceItem(),text=item?.type==='text',phrase=item?.type==='phrase';
  $('#page-zoom').value=Math.round(zoom*100);$('#page-zoom-value').textContent=Math.round(zoom*100)+'%';
  const size=$('#layout-size'),slider=$('#layout-size-slider');size.disabled=slider.disabled=!text;size.value=text?item.fontSize:'';slider.value=text?item.fontSize:18;
- $('#page-zoom-fit').setAttribute('aria-pressed',String(manualPageZoom==null&&pageFitMode==='page'));$('#page-zoom-width').setAttribute('aria-pressed',String(manualPageZoom==null&&pageFitMode==='width'));
+ $('#page-zoom-fit').setAttribute('aria-pressed',String(manualPageZoom==null&&resolvedPracticeFit()==='page'));$('#page-zoom-width').setAttribute('aria-pressed',String(manualPageZoom==null&&resolvedPracticeFit()==='width'));
  const duplicateLabel=text?'Duplicate text box':'Duplicate phrase';$('#layout-duplicate').setAttribute('aria-label',duplicateLabel);$('#layout-duplicate').title=duplicateLabel;
  $('#layout-duplicate').disabled=!item;$('#layout-remove').disabled=!item;
  for(const id of ['layout-duplicate','layout-remove'])$('#'+id).classList.toggle('has-selection',!!item);
@@ -520,7 +521,7 @@ function loadLocalUser(id){
 function openActiveNotebook(){
  storedNotebook=JSON.stringify(activeProfile(profileStore).notebook);lastSaveError=null;
  db=prepareStarterDraft(prepareReadableNotebook(activeProfile(profileStore).notebook));activeProfile(profileStore).notebook=db;
- stopPlayback();musicClipboard=null;selectedPractice=null;textLayoutEdit=null;manualPageZoom=null;pageFitMode='half';lastPhraseTap=null;lyricEditTarget=null;spacingEdit=false;clearPianoDraft();moreOpen=builderOpen=false;
+ stopPlayback();musicClipboard=null;selectedPractice=null;textLayoutEdit=null;manualPageZoom=null;pageFitMode='auto';lastPhraseTap=null;lyricEditTarget=null;spacingEdit=false;clearPianoDraft();moreOpen=builderOpen=false;
  songId=db.active&&db.songs[db.active]?db.active:uid();song=structuredClone(db.songs[songId]?.song||db.draft||freshSong());selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;
  selectionSound=db.preferences?.selectionSound!==false;showBeatGuides=db.preferences?.beatGuides!==false;controlsMode=controlMode(db.preferences?.controlsMode);applyControlMode();preferredPianoShare=db.preferences?.pianoShare??.4;resetPiano();setView(db.preferences?.workspaceView);renderDetails();renderList();renderHistory();renderEditor();fitPage();save();renderProfiles();$('#users-dialog').close();
 }
@@ -688,7 +689,7 @@ function fitPage(){
  const style=getComputedStyle(papers),horizontal=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0),vertical=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
  const width=papers.clientWidth?papers.clientWidth-horizontal:Math.min(982,window.innerWidth-30);
  const height=papers.clientHeight?papers.clientHeight-vertical:Math.max(280,window.innerHeight-area.getBoundingClientRect().top-$('.practice-toolbar').offsetHeight-40);
- zoom=manualPageZoom??practiceZoom(width,height,pageFitMode);renderPages();
+ zoom=manualPageZoom??practiceZoom(width,height,resolvedPracticeFit());renderPages();
 }
 watchEditorWidth(window,()=>{fitPage();refreshStave();resizePiano();});
 window.addEventListener('resize',()=>resizePiano());
