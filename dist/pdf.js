@@ -15,12 +15,12 @@ export async function exportPDF(song){
     ctx.fillStyle='#7a8e7c';ctx.font='12px UI';if(heading.composer!==null)ctx.fillText(heading.composer,47,heading.title!==null?98:77);
     ctx.font='10px UI';ctx.textAlign='right';if(heading.key!==null)ctx.fillText(heading.key,747,heading.tempo!==null?83:98);if(heading.tempo!==null)ctx.fillText(heading.tempo,747,98);ctx.textAlign='left';
     for(const piece of pages[page].pieces){
-      const p=piece.phrase,x=PAGE_CONTENT_LEFT+piece.x,y=PAGE_CONTENT_TOP+piece.y;
+      const p=piece.phrase,x=PAGE_CONTENT_LEFT+piece.x,y=PAGE_CONTENT_TOP+piece.y,factor=piece.boxScale??1,headerHeight=piece.headerHeight??35;
       ctx.save();ctx.beginPath();ctx.rect(x,y,piece.width,piece.height);ctx.clip();
-      ctx.fillStyle='#8a9981';ctx.font='12px UI';ctx.fillText(p.name+(piece.continuation?' (continued)':''),x+8,y+20);
+      ctx.fillStyle='#8a9981';ctx.font=`${12*factor}px UI`;ctx.fillText(p.name+(piece.continuation?' (continued)':''),x+8*factor,y+20*factor);
       let svg=pagePhraseSVG(piece,song).replace('<style>',`<style>@font-face{font-family:Music;src:url(data:font/ttf;base64,${font})}`);
       const image=await loadImage('data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))));
-      ctx.save();ctx.beginPath();ctx.rect(x,y+35,piece.width,piece.height-35);ctx.clip();ctx.drawImage(image,x-(piece.cropX??0),y+35-(piece.cropY??0),piece.notationWidth??piece.width,piece.notationHeight*piece.scale);ctx.restore();ctx.restore();
+      ctx.save();ctx.beginPath();ctx.rect(x,y+headerHeight,piece.width,piece.height-headerHeight);ctx.clip();ctx.drawImage(image,x-(piece.cropX??0),y+headerHeight-(piece.cropY??0),piece.notationWidth??piece.width,piece.notationHeight*piece.scale);ctx.restore();ctx.restore();
     }
     for(const text of pages[page].texts||[]){
       const x=PAGE_CONTENT_LEFT+text.x,y=PAGE_CONTENT_TOP+text.y;ctx.save();ctx.beginPath();ctx.rect(x,y,text.width,text.height);ctx.clip();ctx.fillStyle='#243b31';ctx.font=`${text.bold?'600 ':''}${text.fontSize}px UI`;ctx.textAlign=text.align;
