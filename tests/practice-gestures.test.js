@@ -32,11 +32,11 @@ test('a cross-page preview commits the target page and preserves free horizontal
 });
 
 
-test('midpoint handles use their respective pointer axis to scale both dimensions at page zoom',()=>{
+test('midpoint handles compress only their own axis at page zoom',()=>{
  for(const axis of ['x','y']){
   const h=setup(true,axis);h.send('pointerdown');const x=axis==='x'?-40:200,y=axis==='y'?-20:200;
   h.send('pointermove',x,y);assert.equal(h.item.width,320);h.send('pointerup',x,y);
-  assert.deepEqual([h.item.x,h.item.y,h.item.width,h.item.height,h.item.wrapWidth,h.item.boxScale,h.item.flowHeight],[20,20,240,120,320,.75,120]);
+  assert.deepEqual([h.item.x,h.item.y,h.item.width,h.item.height,h.item.wrapWidth,h.item.boxScaleX??1,h.item.boxScaleY??1,h.item.flowHeight],[20,20,axis==='x'?240:320,axis==='y'?120:160,320,axis==='x'?.75:1,axis==='y'?.75:1,axis==='y'?120:undefined]);
   assert.equal(h.item.manualSize,undefined);
  }
 });
