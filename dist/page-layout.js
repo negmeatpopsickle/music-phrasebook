@@ -7,7 +7,7 @@ export const PAGE_CONTENT_LEFT=47;
 export const CARD_HEADER_HEIGHT=PRACTICE_HEADER_HEIGHT;
 export function practiceHeading(song){
  const show=practiceHeadingVisibility(song);
- return {title:show.title?(song.title||'Untitled song'):null,composer:show.composer?song.composer:null,key:show.key?keyLabel(song.key)+' · '+song.time.join('/'):null,tempo:show.tempo?'♩ = '+song.tempo:null};
+ return {title:show.title?(song.title||'Untitled song'):null,composer:show.composer?song.composer:null,key:show.key?keyLabel(song.key)+' · '+song.time.join('/'):null,tempo:show.tempo?'♩ = '+song.tempo:null,footer:show.footer};
 }
 // A practice box determines wrapping. Old music-size and
 // bars-per-line fields remain readable in backups, but no longer compete.
@@ -25,7 +25,7 @@ export function pagePhraseSVG(piece,s){
 }
 export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-box.y,cachedSpec=null){
  const source=practiceSource(box,song);if(!source)return null;
- const {phrase:p,score}=source,spec=cachedSpec||pageNotation(p,score),g=spec.geometry,boxScale=practiceBoxScale(box),scale=spec.scale*boxScale,headerHeight=CARD_HEADER_HEIGHT*boxScale;
+ const {phrase:p,score}=source,spec=cachedSpec||pageNotation(p,score),g=spec.geometry,boxScaleX=practiceBoxScale(box,'x'),boxScaleY=practiceBoxScale(box,'y'),scaleX=spec.scale*boxScaleX,scale=spec.scale*boxScaleY,headerHeight=CARD_HEADER_HEIGHT*boxScaleY;
  const start=g.rows[rowStart];if(!start)return null;
  // A manually sized box is a viewport onto the original engraving, not a
  // wrapping request. Cropped systems are not emitted again on later sheets.
@@ -34,16 +34,16 @@ export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-b
   // The engraving includes blank bottom padding. Do not flag a crop of that
   // padding alone; retain allowance for ties, staccato and lyric descenders.
   const lyrics=phraseLyricsVisible(p)&&last.bars.some(b=>barLyric(p,b.bar).trim()),padding=last.reminderLines.length?16:g.staves===2?24:lyrics?20:48;
-  const cropY=box.cropY??0,hiddenBelow=(notationHeight-padding)*scale-cropY>box.height-headerHeight+.5*boxScale;
-  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,boxScale,headerHeight,continuation:false,cropped:true,cropX:box.cropX??0,cropY,hiddenBelow};
+  const cropY=box.cropY??0,hiddenBelow=(notationHeight-padding)*scale-cropY>box.height-headerHeight+.5*boxScaleY;
+  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scaleX,notationHeight,scale,scaleX,boxScaleX,boxScaleY,headerHeight,continuation:false,cropped:true,cropX:box.cropX??0,cropY,hiddenBelow};
  }
  // A box can continue on another sheet; spacing never rescales the symbols.
  if(rowStart===0)capacity=Math.min(capacity,box.flowHeight??capacity);
  let rowEnd=rowStart+1;
  while(rowEnd<g.rows.length&&headerHeight+(g.rows[rowEnd].y+g.rows[rowEnd].height-start.y)*scale<=capacity+.001)rowEnd++;
  const notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y,height=headerHeight+notationHeight*scale;
- const displayBox={...box,width:Math.max(160*boxScale,g.width*scale),height,y:Math.min(box.y,PAGE_CONTENT_HEIGHT-height)};
- return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:displayBox.x,y:displayBox.y,width:displayBox.width,height,notationWidth:g.width*scale,notationHeight,scale,boxScale,headerHeight,continuation:rowStart>0};
+ const displayBox={...box,width:Math.max(160*boxScaleX,g.width*scaleX),height,y:Math.min(box.y,PAGE_CONTENT_HEIGHT-height)};
+ return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:displayBox.x,y:displayBox.y,width:displayBox.width,height,notationWidth:g.width*scaleX,notationHeight,scale,scaleX,boxScaleX,boxScaleY,headerHeight,continuation:rowStart>0};
 }
 function practicePages(song){
  const layout=song.practiceLayout,pages=Array.from({length:layout.pages},(_,logical)=>({logical,texts:layout.items.filter(i=>i.type==='text'&&i.page===logical),pieces:[]})),continuations=[];
