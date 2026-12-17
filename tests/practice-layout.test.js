@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {freshSong,hasContent} from '../dist/notebook.js';
 import {makePhrase,validateSong,spell,geometry} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
-import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,practicePlaybackSelection,initialPracticeSelection,practiceZoom,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
+import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,practicePlaybackSelection,initialPracticeSelection,practiceZoom,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,scalePracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
 import {pageLayout,pagePhraseSVG} from '../dist/page-layout.js';
 import {playbackPlan,playbackFrame} from '../dist/playback-state.js';
 const add=(p,s,at,length=1,n=60)=>insertEvent(p,s,cursorAt(at,s),[spell(n,s.key)],length).id;
@@ -262,4 +262,33 @@ test('practice reorder repacks only phrase boxes, preserves text and cropped/cop
  const unchanged=structuredClone(s.practiceLayout);assert.throws(()=>reorderPracticePhrases(s,newOrder.slice(1)),/phrases have changed/);assert.deepEqual(s.practiceLayout,unchanged);
  s.phrases.reverse();ensurePracticeLayout(s,true);assert.deepEqual(practiceOrderedBoxes(s).map(i=>i.id),newOrder);
  restoreLayout(s,before);assert.deepEqual(practiceOrderedBoxes(s).map(i=>i.id),order);assert.deepEqual(s.phrases,music.slice().reverse());
+});
+
+
+test('both proportional grips retain the original wrapping, crop and music, and the corner still reflows at the new size',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=8;for(let i=0;i<32;i++)add(p,s,i);
+ const box=lockPracticeOrder(s).items[0];Object.assign(box,{x:40,y:30});reflowPracticeItem(box,500,250,s);box.cropX=12;box.cropY=8;
+ const before=pageLayout(s)[0].pieces[0],music=structuredClone(s.phrases);
+ for(const axis of ['x','y']){
+  const copy=structuredClone(s),item=copy.practiceLayout.items[0];scalePracticeItem(item,axis,axis==='x'?-125:-62.5);fitPracticeItem(item,copy);
+  const piece=pageLayout(copy)[0].pieces[0];assert.deepEqual([item.x,item.y,item.width,item.height,item.wrapWidth,item.boxScale,item.cropX,item.cropY],[40,30,375,187.5,500,.75,9,6]);
+  assert.deepEqual(piece.spec.geometry,before.spec.geometry);assert.equal(piece.rowEnd,before.rowEnd);assert.equal(piece.scale,before.scale*.75);assert.equal(piece.headerHeight,before.headerHeight*.75);assert.equal(piece.hiddenBelow,before.hiddenBelow);
+  assert.equal(pagePhraseSVG(piece,copy),pagePhraseSVG(before,s));assert.deepEqual(copy.phrases,music);
+  const saved=validateSong(JSON.parse(JSON.stringify(copy)));tidyPracticePhrases(saved);assert.equal(saved.practiceLayout.items[0].boxScale,.75);
+  scalePracticeItem(item,'x',125);assert.deepEqual([item.width,item.height,item.cropX,item.cropY,item.boxScale],[500,250,12,8,1]);
+  scalePracticeItem(item,'y',-1000);assert.equal(item.boxScale,.5);assert.equal(item.width,250);assert.equal(item.height,125);
+  reflowPracticeItem(item,180,200,copy);assert.equal(item.boxScale,.5);assert.equal(item.wrapWidth,360);assert.equal(item.height,200);assert.ok(pageLayout(copy)[0].pieces[0].spec.geometry.rows[0].bars.length<=before.spec.geometry.rows[0].bars.length);validateSong(copy);
+ }
+ const invalid=structuredClone(s);invalid.practiceLayout.items[0].boxScale=.49;assert.throws(()=>validateSong(invalid),/scale/);
+});
+
+test('scaling an automatic phrase keeps its first visible systems and all continuing bars',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=32;for(let i=0;i<128;i++)add(p,s,i);
+ const box=lockPracticeOrder(s).items[0];Object.assign(box,{width:200,wrapWidth:200,x:0,y:0});fitPracticeItem(box,s);
+ const before=pageLayout(s).flatMap(page=>page.pieces);assert.ok(before.length>1);
+ const width=box.width,height=box.height;scalePracticeItem(box,'x',-width/2);fitPracticeItem(box,s);
+ const after=pageLayout(s).flatMap(page=>page.pieces);assert.equal(after[0].rowEnd,before[0].rowEnd);assert.equal(box.width,width/2);assert.equal(box.height,height/2);
+ assert.deepEqual(after[0].spec.geometry,before[0].spec.geometry);
+ assert.deepEqual(after.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(r=>r.bars.map(b=>b.bar))),Array.from({length:32},(_,i)=>i));
+ validateSong(JSON.parse(JSON.stringify(s)));
 });
