@@ -159,13 +159,16 @@ export function resizePracticeEdge(item,edge,dx,dy){
  return item;
 }
 
-// A corner drag changes the wrapping limit and requested height. Fit to complete
-// musical systems, allowing overflow to continue rather than clipping notation.
+// The corner follows the pointer in both axes. Width controls wrapping; height
+// is a viewport, never snapped to a complete system. Preserve the existing
+// wrap/crop when only the height changes (including old cropped layouts).
 export function reflowPracticeItem(item,width,height,song){
  if(item.type!=='phrase')return resizePracticeItem(item,width,height);
- item.wrapWidth=clamp(width,160,PRACTICE_WIDTH-item.x);item.flowHeight=clamp(height,90,PRACTICE_HEIGHT-item.y);
- item.manualSize=false;item.cropX=0;item.cropY=0;
- return fitPracticeItem(item,song);
+ const oldWidth=item.width;
+ resizePracticeItem(item,width,height);
+ if(Math.abs(item.width-oldWidth)>.001){item.wrapWidth=item.width;item.cropX=0;item.cropY=0;}
+ item.flowHeight=null;
+ return item;
 }
 
 

@@ -478,7 +478,7 @@
  .page-zoom{margin-left:0}
 }
 @media print{
- .practice-toolbar,.layout-resize,.text-box-handle,.practice-phrase .card-play,.practice-text,#add-page{display:none!important}
+ .practice-toolbar,.layout-resize,.practice-overflow,.text-box-handle,.practice-phrase .card-play,.practice-text,#add-page{display:none!important}
  .practice-phrase,.practice-phrase.active,.page-text-box,.page-text-box.active{border:0!important;outline:0!important;box-shadow:none!important;background:transparent}
  .page-text-box{position:absolute;z-index:3}
  .practice-text-print{display:block;box-sizing:border-box;width:100%;height:100%;overflow:hidden;margin:0;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;line-height:1.35;color:#243b31}
@@ -1244,8 +1244,8 @@
 /* Song deletion is adjacent to New Song; PDF is a practice-page action. */
 
 
-/* Practice-area guides are screen-only. Edge grips crop; the diagonal
-   corner handle reflows complete systems. */
+/* Practice-area guides and the hidden-music notice are screen-only.
+   The corner handle controls width and height independently. */
 #papers .phrase-layer{top:112px;height:918px;overflow:visible}
 #papers .paper-heading h2{margin-bottom:4px}
 #papers .paper-heading{max-height:68px;pointer-events:none}
@@ -1254,19 +1254,14 @@
  #papers .paper::before,#papers .paper::after{content:'';position:absolute;left:47px;right:47px;height:1px;background:#d7d9d7;z-index:1;pointer-events:none}
  #papers .paper::before{top:112px}
  #papers .paper::after{top:1030px}
- #papers :is(.layout-resize-left,.layout-resize-right){top:50%;bottom:auto;transform:translateY(-50%);width:18px;height:34px;min-height:34px;cursor:ew-resize}
- #papers .layout-resize-left{left:0;right:auto}
- #papers .layout-resize-right{right:0;left:auto}
- #papers :is(.layout-resize-top,.layout-resize-bottom){left:50%;right:auto;transform:translateX(-50%);width:34px;height:18px;min-height:18px;cursor:ns-resize}
- #papers .layout-resize-top{top:0;bottom:auto}
- #papers .layout-resize-bottom{bottom:0;top:auto}
- #papers :is(.layout-resize-left,.layout-resize-right)::after{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:0;height:20px;border:0;border-left:2px solid #648a72}
- #papers :is(.layout-resize-top,.layout-resize-bottom)::after{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:20px;height:0;border:0;border-top:2px solid #648a72}
- #papers .practice-phrase.active :is(.layout-resize-left,.layout-resize-right,.layout-resize-top,.layout-resize-bottom)::after{border-color:white}
- #papers .layout-resize-flow::after{width:11px;height:11px;right:3px;bottom:3px}
+ #papers .practice-overflow{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:4;padding:1px 6px;border:1px solid #d5dfd4;border-radius:3px;background:#fff;color:#56645b;font:13px/1.3 Georgia,"Times New Roman",serif;white-space:nowrap;pointer-events:none}
+ #papers .layout-resize-flow,#papers .practice-phrase.active .layout-resize-flow{width:36px;height:36px;min-height:36px;background:transparent}
+ #papers .layout-resize-flow::after{width:12px;height:12px;right:3px;bottom:3px}
  #papers .layout-resize-flow::before{content:'';position:absolute;right:6px;bottom:6px;width:13px;border-top:2px solid #648a72;transform:rotate(45deg);transform-origin:right center}
- #papers .practice-phrase.active .layout-resize-flow::before{border-color:white}
+ #papers .practice-phrase.active .layout-resize-flow::before,#papers .practice-phrase.active .layout-resize-flow::after{border-color:var(--green)}
 }
+
+@media screen and (any-pointer:coarse){#papers .layout-resize-flow,#papers .practice-phrase.active .layout-resize-flow{width:44px;height:44px;min-height:44px}}
 
 /* Text formatting shares the fixed practice tools row, with no inspector. */
 #papers .practice-engraving{transform-origin:top left}

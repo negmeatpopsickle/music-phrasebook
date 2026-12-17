@@ -181,17 +181,33 @@ test('four edge grips preserve engraving and source music while clipping from th
   resizePracticeEdge(item,edge,-dx,-dy);assert.deepEqual([item.x,item.y,item.width,item.height,item.cropX??0,item.cropY??0],[40,40,500,300,0,0]);
  }
 });
-test('diagonal reflow changes wrapping, clears cropping and retains every bar in complete systems',()=>{
+test('corner follows width and height independently, reflows bars and flags clipped music',()=>{
  const s=freshSong(),p=s.phrases[0];p.bars=16;for(let i=0;i<64;i++)add(p,s,i);
  const box=ensurePracticeLayout(s).items[0];lockPracticeOrder(s);reflowPracticeItem(box,700,900,s);
  const wide=pageLayout(s)[0].pieces[0],music=structuredClone(p);
  resizePracticeEdge(box,'left',25,0);assert.equal(box.cropX,25);
- reflowPracticeItem(box,350,250,s);assert.equal(box.manualSize,false);assert.equal(box.cropX,0);assert.equal(box.cropY,0);assert.equal(box.wrapWidth,350);assert.equal(box.flowHeight,250);
- const pages=pageLayout(s),pieces=pages.flatMap(page=>page.pieces);
- assert.ok(pieces[0].spec.geometry.rows[0].bars.length<wide.spec.geometry.rows[0].bars.length);assert.equal(pieces[0].scale,wide.scale);assert.ok(pieces.length>1);
- assert.deepEqual(pieces.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(row=>row.bars.map(b=>b.bar))),Array.from({length:16},(_,i)=>i));
+ reflowPracticeItem(box,350,253,s);assert.equal(box.manualSize,true);assert.equal(box.cropX,0);assert.equal(box.cropY,0);assert.equal(box.wrapWidth,350);assert.equal(box.flowHeight,null);
+ const [piece,...rest]=pageLayout(s).flatMap(page=>page.pieces);
+ assert.equal(rest.length,0);assert.equal(piece.width,350);assert.equal(piece.height,253);assert.equal(piece.hiddenBelow,true);
+ assert.ok(piece.spec.geometry.rows[0].bars.length<wide.spec.geometry.rows[0].bars.length);assert.equal(piece.scale,wide.scale);
+ assert.deepEqual(piece.spec.geometry.rows.flatMap(row=>row.bars.map(b=>b.bar)),Array.from({length:16},(_,i)=>i));
+ // A vertical movement follows the exact pointer delta without changing wrapping.
+ reflowPracticeItem(box,350,254,s);const taller=pageLayout(s)[0].pieces[0];assert.equal(taller.height,254);assert.deepEqual(taller.spec.geometry,piece.spec.geometry);
+ reflowPracticeItem(box,675,900,s);const revealed=pageLayout(s)[0].pieces[0];assert.equal(revealed.hiddenBelow,false);assert.equal(revealed.height,900);assert.equal(revealed.width,675);
  assert.deepEqual(s.phrases[0],music);
- const saved=validateSong(JSON.parse(JSON.stringify(s)));assert.equal(saved.practiceLayout.items[0].flowHeight,250);tidyPracticePhrases(saved);assert.equal(saved.practiceLayout.items[0].flowHeight,250);
+ const saved=validateSong(JSON.parse(JSON.stringify(s)));tidyPracticePhrases(saved);const item=saved.practiceLayout.items[0];assert.equal(item.width,675);assert.equal(item.height,900);assert.equal(item.manualSize,true);assert.equal(pageLayout(saved)[0].pieces[0].hiddenBelow,false);
+});
+test('height-only corner resizing preserves existing wrap limit and offsets; hidden notice updates both ways',()=>{
+ const s=freshSong(),p=s.phrases[0];p.bars=6;for(let i=0;i<24;i++)add(p,s,i);const box=ensurePracticeLayout(s).items[0];
+ Object.assign(box,{x:10,y:15,width:310,height:450,wrapWidth:560,cropX:5,cropY:10,manualSize:true});
+ const before=pageLayout(s)[0].pieces[0];reflowPracticeItem(box,310,91,s);const clipped=pageLayout(s)[0].pieces[0];
+ assert.equal(clipped.hiddenBelow,true);assert.equal(clipped.height,91);assert.equal(clipped.x,10);assert.equal(clipped.y,15);
+ assert.equal(box.wrapWidth,560);assert.equal(box.cropX,5);assert.equal(box.cropY,10);assert.deepEqual(clipped.spec.geometry,before.spec.geometry);
+ reflowPracticeItem(box,310,600,s);assert.equal(pageLayout(s)[0].pieces[0].hiddenBelow,false);assert.equal(box.height,600);
+ const complete=pageLayout(s)[0].pieces[0],marginOnly=Math.max(90,35+complete.notationHeight*complete.scale-box.cropY-3);
+ reflowPracticeItem(box,310,marginOnly,s);assert.equal(pageLayout(s)[0].pieces[0].hiddenBelow,false);
+
+ reflowPracticeItem(box,310,9999,s);assert.equal(box.height,PRACTICE_HEIGHT-15);validateSong(s);
 });
 
 test('practice play selects exactly one layout phrase, including a copied song or duplicate, never text or an empty selection',()=>{
