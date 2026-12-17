@@ -1,6 +1,7 @@
 // Interface preferences never change a song's notes or printed layout.
 export function controlMode(value){return value==='expanded'?'expanded':'compact';}
 export function workspaceView(mode,requested){return requested==='arrange'?'arrange':'create';}
+export function rememberWorkspaceView(notebook,requested){const view=workspaceView(null,requested);notebook.preferences={...notebook.preferences,workspaceView:view};return view;}
 export function rememberControlMode(notebook,value){const mode=controlMode(value);notebook.preferences={...notebook.preferences,controlsMode:mode};return mode;}
 export function pianoKeyHeight(request,{bodyHeight=900,pianoChrome=180,minimumScore=120}={}){
  const ceiling=Math.max(64,Math.min(180,bodyHeight-pianoChrome-minimumScore-16));
