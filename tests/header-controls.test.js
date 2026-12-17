@@ -209,3 +209,11 @@ test('named users keep a full-width text greeting on desktop and tablets, not an
  assert.match(css,/\.profile-trigger\{display:flex;align-items:center;gap:3px;width:auto;min-width:0;max-width:100%;height:44px;min-height:44px;padding:0/);
  assert.match(css,/@media screen and \(max-width:700px\)\{[^}]*\}\s*[^}]*\}\s*\.profile-welcome #profile-greeting\{display:none\}/);
 });
+
+
+test('practice phrase boxes expose distinct reflow and proportional scaling grips',()=>{
+ const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(app,/data-layout-resize="flow"/);assert.match(app,/data-layout-resize="x"/);assert.match(app,/data-layout-resize="y"/);
+ assert.match(app,/scalePracticeItem\(copy,axis,axis==='x'\?dx:dy\)/);
+ assert.match(css,/\.layout-resize-scale-x[^}]*cursor:ew-resize/);assert.match(css,/\.layout-resize-scale-y[^}]*cursor:ns-resize/);
+});
