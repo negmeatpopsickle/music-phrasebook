@@ -1,5 +1,7 @@
 import {uid,geometry} from './music.js';
 export const PRACTICE_WIDTH=700,PRACTICE_HEIGHT=918,PRACTICE_TOP=112,PRACTICE_TEXT_MIN_Y=47-PRACTICE_TOP;
+export const PRACTICE_MIN_BOX_SCALE=.5,PRACTICE_MAX_BOX_SCALE=1,PRACTICE_HEADER_HEIGHT=35;
+export const practiceBoxScale=item=>item.boxScale??1;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 
 export function ensurePracticeLayout(song,reflow=false){
@@ -65,20 +67,22 @@ function placeAtEnd(layout,item){
 export const PRACTICE_NOTE_SCALE=.72;
 export function practiceMetrics(item,song){
  const source=practiceSource(item,song);if(!source)return null;
- const phrase={...source.phrase,noteSpacing:item.spacing},options={maxWidth:(item.wrapWidth??item.width)/PRACTICE_NOTE_SCALE,practiceSpacing:true,barRanges:item.ranges};
- const g=geometry(phrase,source.score,options),scale=Math.min(PRACTICE_NOTE_SCALE,(item.wrapWidth??item.width)/g.width);
+ const wrapWidth=item.wrapWidth??item.width/practiceBoxScale(item);
+ const phrase={...source.phrase,noteSpacing:item.spacing},options={maxWidth:wrapWidth/PRACTICE_NOTE_SCALE,practiceSpacing:true,barRanges:item.ranges};
+ const g=geometry(phrase,source.score,options),scale=Math.min(PRACTICE_NOTE_SCALE,wrapWidth/g.width);
  return {phrase,options,geometry:g,scale};
 }
-export function fitPracticeItem(item,song){
+export function fitPracticeItem(item,song,cachedSpec=null){
  if(item.type!=='phrase')return item;
- item.wrapWidth??=item.width;
- if(item.manualSize){item.width=clamp(item.width,160,700);item.height=clamp(item.height,90,PRACTICE_HEIGHT);item.x=clamp(item.x,0,700-item.width);item.y=clamp(item.y,0,PRACTICE_HEIGHT-item.height);return item;}
- const spec=practiceMetrics(item,song);if(!spec)return item;
- const {geometry:g,scale}=spec,minimum=35+g.rows[0].height*scale;
- item.width=Math.max(160,g.width*scale);item.x=clamp(item.x,0,700-item.width);item.y=clamp(item.y,0,PRACTICE_HEIGHT-minimum);
+ const factor=practiceBoxScale(item),header=PRACTICE_HEADER_HEIGHT*factor;
+ item.wrapWidth??=item.width/factor;
+ if(item.manualSize){item.width=clamp(item.width,160*factor,700);item.height=clamp(item.height,90*factor,PRACTICE_HEIGHT);item.x=clamp(item.x,0,700-item.width);item.y=clamp(item.y,0,PRACTICE_HEIGHT-item.height);return item;}
+ const spec=cachedSpec??practiceMetrics(item,song);if(!spec)return item;
+ const g=spec.geometry,scale=spec.scale*factor,minimum=header+g.rows[0].height*scale;
+ item.width=Math.max(160*factor,g.width*scale);item.x=clamp(item.x,0,700-item.width);item.y=clamp(item.y,0,PRACTICE_HEIGHT-minimum);
  const capacity=Math.min(PRACTICE_HEIGHT-item.y,item.flowHeight??PRACTICE_HEIGHT);
- let end=1;while(end<g.rows.length&&35+(g.rows[end].y+g.rows[end].height)*scale<=capacity+.001)end++;
- item.height=35+(g.rows[end-1].y+g.rows[end-1].height)*scale;return item;
+ let end=1;while(end<g.rows.length&&header+(g.rows[end].y+g.rows[end].height)*scale<=capacity+.001)end++;
+ item.height=header+(g.rows[end-1].y+g.rows[end-1].height)*scale;return item;
 }
 function packPracticeItems(phrases,song){
  let page=0,y=0;
@@ -88,12 +92,13 @@ function packPracticeItems(phrases,song){
    Object.assign(item,{page,x:0,y});fitPracticeItem(item,song);y+=item.height+18;
    if(page>=30)throw Error('These phrases need more than 30 pages.');continue;
   }
-  item.wrapWidth??=item.width;const spec=practiceMetrics(item,song),rows=spec.geometry.rows,scale=spec.scale;
-  if(y&&y+35+rows[0].height*scale>PRACTICE_HEIGHT){page++;y=0;}
-  Object.assign(item,{page,x:0,y});fitPracticeItem(item,song);
+  const factor=practiceBoxScale(item),header=PRACTICE_HEADER_HEIGHT*factor;
+  item.wrapWidth??=item.width/factor;const spec=practiceMetrics(item,song),rows=spec.geometry.rows,scale=spec.scale*factor;
+  if(y&&y+header+rows[0].height*scale>PRACTICE_HEIGHT){page++;y=0;}
+  Object.assign(item,{page,x:0,y});fitPracticeItem(item,song,spec);
   let start=0;
-  while(start<rows.length){const capacity=Math.min(PRACTICE_HEIGHT-y,start===0?(item.flowHeight??PRACTICE_HEIGHT):PRACTICE_HEIGHT);let end=start+1;while(end<rows.length&&35+(rows[end].y+rows[end].height-rows[start].y)*scale<=capacity+.001)end++;
-   y+=35+(rows[end-1].y+rows[end-1].height-rows[start].y)*scale+18;start=end;if(start<rows.length){page++;y=0;}
+  while(start<rows.length){const capacity=Math.min(PRACTICE_HEIGHT-y,start===0?(item.flowHeight??PRACTICE_HEIGHT):PRACTICE_HEIGHT);let end=start+1;while(end<rows.length&&header+(rows[end].y+rows[end].height-rows[start].y)*scale<=capacity+.001)end++;
+   y+=header+(rows[end-1].y+rows[end-1].height-rows[start].y)*scale+18;start=end;if(start<rows.length){page++;y=0;}
   }
   if(page>=30)throw Error('These phrases need more than 30 pages.');
  }
@@ -139,13 +144,31 @@ export function removePracticeItem(song,id){
  if(item?.phraseId&&!layout.items.some(i=>i.phraseId===item.phraseId)&&!layout.omitted.includes(item.phraseId))layout.omitted.push(item.phraseId);
 }
 export function movePracticeItem(item,x,y){item.x=clamp(x,0,700-item.width);item.y=clamp(y,item.type==='text'?PRACTICE_TEXT_MIN_Y:0,PRACTICE_HEIGHT-item.height);return item;}
-export function resizePracticeItem(item,width,height){if(item.type==='phrase'){item.wrapWidth??=item.width;item.manualSize=true;}item.width=clamp(width,item.type==='text'?80:160,700-item.x);item.height=clamp(height,item.type==='text'?32:90,Math.min(PRACTICE_HEIGHT,PRACTICE_HEIGHT-item.y));return item;}
+export function resizePracticeItem(item,width,height){const factor=item.type==='phrase'?practiceBoxScale(item):1;if(item.type==='phrase'){item.wrapWidth??=item.width/factor;item.manualSize=true;}item.width=clamp(width,item.type==='text'?80:160*factor,700-item.x);item.height=clamp(height,item.type==='text'?32:90*factor,Math.min(PRACTICE_HEIGHT,PRACTICE_HEIGHT-item.y));return item;}
+
+// Side grips magnify the whole existing view, not its wrapping or crop. Keep
+// the top-left fixed and cap enlargement at normal notation size/page bounds.
+export function scalePracticeItem(item,axis,delta){
+ if(item.type!=='phrase'||!['x','y'].includes(axis))return item;
+ const before=practiceBoxScale(item),dimension=axis==='x'?item.width:item.height;
+ const maximum=Math.min(PRACTICE_MAX_BOX_SCALE,before*(PRACTICE_WIDTH-item.x)/item.width,before*(PRACTICE_HEIGHT-item.y)/item.height);
+ const factor=clamp(before*(dimension+delta)/dimension,PRACTICE_MIN_BOX_SCALE,maximum),ratio=factor/before;
+ if(Math.abs(ratio-1)<1e-8)return item;
+ item.wrapWidth??=item.width/before;
+ item.width*=ratio;item.height*=ratio;item.boxScale=factor;
+ if(item.cropX!=null)item.cropX*=ratio;if(item.cropY!=null)item.cropY*=ratio;
+ // Preserve the systems already shown on an automatic first box, rather
+ // than pulling previously continued music into its now smaller outline.
+ if(!item.manualSize)item.flowHeight=item.height;
+ else if(item.flowHeight!=null)item.flowHeight*=ratio;
+ return item;
+}
 
 // The middle handles resize the viewport without changing any musical wrapping.
 // Left/top move the window over the same engraving; right/bottom keep its origin.
 export function resizePracticeEdge(item,edge,dx,dy){
- const minWidth=item.type==='text'?80:160,minHeight=item.type==='text'?32:90;
- if(item.type==='phrase'){item.wrapWidth??=item.width;item.manualSize=true;item.flowHeight=null;}
+ const factor=item.type==='phrase'?practiceBoxScale(item):1,minWidth=item.type==='text'?80:160*factor,minHeight=item.type==='text'?32:90*factor;
+ if(item.type==='phrase'){item.wrapWidth??=item.width/factor;item.manualSize=true;item.flowHeight=null;}
  if(edge==='left'){
   const right=item.x+item.width,x=clamp(item.x+dx,0,right-minWidth);
   if(item.type==='phrase')item.cropX=clamp((item.cropX??0)+x-item.x,-PRACTICE_WIDTH,PRACTICE_WIDTH);
@@ -166,7 +189,7 @@ export function reflowPracticeItem(item,width,height,song){
  if(item.type!=='phrase')return resizePracticeItem(item,width,height);
  const oldWidth=item.width;
  resizePracticeItem(item,width,height);
- if(Math.abs(item.width-oldWidth)>.001){item.wrapWidth=item.width;item.cropX=0;item.cropY=0;}
+ if(Math.abs(item.width-oldWidth)>.001){item.wrapWidth=item.width/practiceBoxScale(item);item.cropX=0;item.cropY=0;}
  item.flowHeight=null;
  return item;
 }
@@ -188,5 +211,5 @@ export function practiceDropPosition(item,point,pages,scale=1){
  const minY=item.type==='text'?PRACTICE_TEXT_MIN_Y:0;
  const distance=r=>Math.max(r.left-point.x,0,point.x-r.right)**2+Math.max(r.top+minY*scale-point.y,0,point.y-r.bottom)**2;
  const page=pages.reduce((best,p)=>distance(p)<distance(best)?p:best,pages[0]);
- const next={...item,page:page.page};next.x=clamp((point.x-page.left)/scale,0,700-item.width);next.y=clamp((point.y-page.top)/scale,minY,PRACTICE_HEIGHT-(item.type==='phrase'&&!item.manualSize?90:item.height));return next;
+ const next={...item,page:page.page};next.x=clamp((point.x-page.left)/scale,0,700-item.width);next.y=clamp((point.y-page.top)/scale,minY,PRACTICE_HEIGHT-(item.type==='phrase'&&!item.manualSize?90*practiceBoxScale(item):item.height));return next;
 }
