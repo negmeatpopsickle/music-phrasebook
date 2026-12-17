@@ -20,13 +20,15 @@ test('PDF export places fitted music and printable text in the same page coordin
   assert.ok(!calls.some(c=>c[0]==='text'&&/Resize|Remove from page|Add phrase/.test(c[1])));
   assert.ok(calls.some(c=>c[0]==='text'&&c[1]==='Print rehearsal'));
   scalePracticeItem(box,'x',-80);calls.length=0;await exportPDF(s);
-  const scaled=pageLayout(s)[0].pieces[0];assert.equal(scaled.headerHeight,17.5);
-  assert.deepEqual(calls.find(c=>c[0]==='music').slice(1),[87-11.5,PAGE_CONTENT_TOP+70+17.5-6,scaled.notationWidth,scaled.notationHeight*scaled.scale]);
-  assert.ok(calls.some(c=>JSON.stringify(c)===JSON.stringify(['clip-rect',87,PAGE_CONTENT_TOP+70,80,45])));
-  s.composer='Test composer';for(const field of ['title','composer','key','tempo'])setPracticeHeading(s,field,false);
+  const scaled=pageLayout(s)[0].pieces[0];assert.equal(scaled.headerHeight,35);
+  assert.deepEqual(calls.find(c=>c[0]==='music').slice(1),[87-11.5,PAGE_CONTENT_TOP+70+35-12,scaled.notationWidth,scaled.notationHeight*scaled.scale]);
+  assert.ok(calls.some(c=>JSON.stringify(c)===JSON.stringify(['clip-rect',87,PAGE_CONTENT_TOP+70,80,90])));
+  scalePracticeItem(box,'y',-45);calls.length=0;await exportPDF(s);const shorter=pageLayout(s)[0].pieces[0];assert.equal(shorter.headerHeight,17.5);assert.deepEqual(calls.find(c=>c[0]==='music').slice(1),[87-11.5,PAGE_CONTENT_TOP+70+17.5-6,shorter.notationWidth,shorter.notationHeight*shorter.scale]);
+  assert.ok(calls.some(c=>c[0]==='text'&&c[1]==='Music Phrasebook'));
+  s.composer='Test composer';for(const field of ['title','composer','key','tempo','footer'])setPracticeHeading(s,field,false);
   movePracticeItem(text,0,PRACTICE_TEXT_MIN_Y);text.text='Replacement heading';calls.length=0;
   await exportPDF(s);
-  for(const label of ['Print rehearsal','Test composer','C major · 4/4','♩ = 60'])assert.ok(!calls.some(c=>c[0]==='text'&&c[1]===label));
+  for(const label of ['Print rehearsal','Test composer','C major · 4/4','♩ = 60','Music Phrasebook','1 / 1'])assert.ok(!calls.some(c=>c[0]==='text'&&c[1]===label));
   assert.ok(calls.some(c=>c[0]==='clip-rect'&&c[1]===47&&c[2]===47));
   assert.ok(calls.some(c=>c[0]==='text'&&c[1]==='Replacement heading'));
 
