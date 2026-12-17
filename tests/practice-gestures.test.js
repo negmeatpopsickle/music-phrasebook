@@ -63,3 +63,16 @@ test('dedicated vertical reorder grip stages a swipe only on release; cancellati
  send('pointerdown',25);send('pointermove',140);send('pointerup',140);assert.deepEqual(moves,[['a',2]]);
  send('pointerdown',125,rows[2].grip);send('pointermove',5,rows[2].grip);send('pointerup',5,rows[2].grip);assert.deepEqual(moves,[['a',2],['c',0]]);
 });
+
+test('resize paints only the latest pointer position per frame and flushes pending movement at release',()=>{
+ const handlers=new Map(),frames=new Map(),previews=[],captures=new Set(),item={id:'box',type:'text',x:10,y:20,width:280,height:90};let index=0,commits=0,cancels=0,layerTop=100;
+ const node={style:{},dataset:{layoutItem:'box'},parentElement:{getBoundingClientRect:()=>({left:0,top:layerTop})}};
+ const control={closest:()=>node,hasAttribute:()=>true,getAttribute:()=> 'both',setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)};
+ const surface={addEventListener:(name,fn)=>handlers.set(name,fn)};
+ mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview:(original,dx,dy)=>resizePracticeItem(original,original.width+dx,original.height+dy),commit:(id,next)=>{Object.assign(item,next);commits++;},cancel:()=>cancels++,onPreview:next=>previews.push(structuredClone(next)),requestFrame:fn=>{frames.set(++index,fn);return index;},cancelFrame:id=>frames.delete(id)});
+ const send=(type,x=0,y=0)=>handlers.get(type)?.({button:0,isPrimary:true,pointerId:1,clientX:x,clientY:y,target:{closest:selector=>selector.startsWith('[data-layout')?control:null},preventDefault(){},stopImmediatePropagation(){}});
+ const flush=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());};
+ send('pointerdown');send('pointermove',10,10);send('pointermove',20,30);assert.equal(frames.size,1);assert.equal(previews.length,0);flush();assert.deepEqual([previews[0].width,previews[0].height],[320,150]);assert.equal(commits,0);
+ layerTop=90;send('pointermove',40,50);send('pointerup',40,50);assert.equal(frames.size,0);assert.deepEqual([item.width,item.height],[360,210]);assert.equal(commits,1);
+ send('pointerdown');send('pointermove',30,20);send('pointercancel');assert.equal(frames.size,0);assert.equal(cancels,1);assert.equal(commits,1);
+});
