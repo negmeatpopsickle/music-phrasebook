@@ -15,9 +15,9 @@ export async function exportPDF(song){
     ctx.fillStyle='#7a8e7c';ctx.font='12px UI';if(heading.composer!==null)ctx.fillText(heading.composer,47,heading.title!==null?98:77);
     ctx.font='10px UI';ctx.textAlign='right';if(heading.key!==null)ctx.fillText(heading.key,747,heading.tempo!==null?83:98);if(heading.tempo!==null)ctx.fillText(heading.tempo,747,98);ctx.textAlign='left';
     for(const piece of pages[page].pieces){
-      const p=piece.phrase,x=PAGE_CONTENT_LEFT+piece.x,y=PAGE_CONTENT_TOP+piece.y,factor=piece.boxScale??1,headerHeight=piece.headerHeight??35;
+      const p=piece.phrase,x=PAGE_CONTENT_LEFT+piece.x,y=PAGE_CONTENT_TOP+piece.y,factorX=piece.boxScaleX??1,factorY=piece.boxScaleY??1,headerHeight=piece.headerHeight??35;
       ctx.save();ctx.beginPath();ctx.rect(x,y,piece.width,piece.height);ctx.clip();
-      ctx.fillStyle='#8a9981';ctx.font=`${12*factor}px UI`;ctx.fillText(p.name+(piece.continuation?' (continued)':''),x+8*factor,y+20*factor);
+      ctx.save();ctx.scale(factorX,factorY);ctx.fillStyle='#8a9981';ctx.font='12px UI';ctx.fillText(p.name+(piece.continuation?' (continued)':''),x/factorX+8,y/factorY+20);ctx.restore();
       let svg=pagePhraseSVG(piece,song).replace('<style>',`<style>@font-face{font-family:Music;src:url(data:font/ttf;base64,${font})}`);
       const image=await loadImage('data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))));
       ctx.save();ctx.beginPath();ctx.rect(x,y+headerHeight,piece.width,piece.height-headerHeight);ctx.clip();ctx.drawImage(image,x-(piece.cropX??0),y+headerHeight-(piece.cropY??0),piece.notationWidth??piece.width,piece.notationHeight*piece.scale);ctx.restore();ctx.restore();
@@ -27,8 +27,8 @@ export async function exportPDF(song){
       const lines=wrapPracticeText(text.text,text.width-12,value=>ctx.measureText(value).width),left=text.align==='center'?x+text.width/2:text.align==='right'?x+text.width-6:x+6;
       lines.forEach((line,i)=>ctx.fillText(line,left,y+6+text.fontSize*.85+i*text.fontSize*1.35));ctx.restore();
     }
-    ctx.fillStyle='#9ca994';ctx.font='16px Display';ctx.fillText('Music Phrasebook',47,1090);
-    ctx.font='9px UI';ctx.textAlign='right';ctx.fillText(`${page+1} / ${pages.length}`,747,1090);ctx.textAlign='left';
+    if(heading.footer){ctx.fillStyle='#9ca994';ctx.font='16px Display';ctx.fillText('Music Phrasebook',47,1090);
+    ctx.font='9px UI';ctx.textAlign='right';ctx.fillText(`${page+1} / ${pages.length}`,747,1090);ctx.textAlign='left';}
     images.push({data:atob(canvas.toDataURL('image/jpeg',.95).split(',')[1]),width:canvas.width,height:canvas.height});
   }
   download(new Blob([buildPDF(images)],{type:'application/pdf'}),safeName(song.title)+'.pdf');
