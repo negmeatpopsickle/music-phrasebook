@@ -219,9 +219,9 @@ test('practice phrase boxes expose distinct reflow and independent compression g
 });
 
 
-test('practice starts at half-page height, restores the local-user view and conditionally renders the footer',()=>{
+test('practice uses responsive opening zoom, restores the local-user view and conditionally renders the footer',()=>{
  const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
- assert.match(app,/pageFitMode='half'/);assert.match(app,/rememberWorkspaceView\(db,next\)/);assert.match(app,/setView\(db.preferences\?\.workspaceView\)/);
+ assert.match(app,/pageFitMode='auto'/);assert.match(app,/practiceZoom\(width,height,resolvedPracticeFit\(\)\)/);assert.match(css,/\.paper-wrap\{flex:none;overflow:hidden;overflow:clip/);assert.match(app,/rememberWorkspaceView\(db,next\)/);assert.match(app,/setView\(db.preferences\?\.workspaceView\)/);
  assert.match(app,/showFooter=practiceHeadingVisibility\(song\).footer/);assert.match(app,/showFooter\?`<footer class="paper-footer"/);
  assert.match(app,/scale\(\$\{piece.boxScaleX\?\?1\}, \$\{piece.boxScaleY\?\?1\}\)/);
  assert.match(css,/justify-content:space-evenly/);
