@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mountPracticeGestures} from '../dist/practice-gestures.js';
-import {movePracticeItem,resizePracticeItem,resizePracticeEdge} from '../dist/practice-layout.js';
+import {movePracticeItem,resizePracticeItem,resizePracticeEdge,scalePracticeItem} from '../dist/practice-layout.js';
 function setup(resize=false,axis='both'){
  const handlers=new Map(),item={id:'box',type:'phrase',x:20,y:20,width:320,height:160},node={dataset:{layoutItem:'box'},style:{}},captures=new Set(),control={closest:()=>node,hasAttribute:()=>resize,getAttribute:()=>axis,setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)},surface={addEventListener:(name,fn)=>handlers.set(name,fn)};let cancelled=0,commits=0,previews=[];
- mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview:(original,dx,dy,isResize,axis)=>isResize?(['left','right','top','bottom'].includes(axis)?resizePracticeEdge(original,axis,dx,dy):resizePracticeItem(original,original.width+dx,original.height+dy)):movePracticeItem(original,original.x+dx,original.y+dy),commit:(id,next)=>{Object.assign(item,next);commits++;},onPreview:(next)=>previews.push(structuredClone(next)),cancel:()=>cancelled++});
+ mountPracticeGestures(surface,{zoom:()=>.5,find:()=>item,select(){},preview:(original,dx,dy,isResize,axis)=>isResize?(['x','y'].includes(axis)?scalePracticeItem(original,axis,axis==='x'?dx:dy):['left','right','top','bottom'].includes(axis)?resizePracticeEdge(original,axis,dx,dy):resizePracticeItem(original,original.width+dx,original.height+dy)):movePracticeItem(original,original.x+dx,original.y+dy),commit:(id,next)=>{Object.assign(item,next);commits++;},onPreview:(next)=>previews.push(structuredClone(next)),cancel:()=>cancelled++});
  const send=(type,x=0,y=0)=>handlers.get(type)?.({button:0,isPrimary:true,pointerId:1,clientX:x,clientY:y,target:{closest:selector=>selector.startsWith('[data-layout')?control:null},preventDefault(){},stopImmediatePropagation(){}});
  return {item,send,previews,cancelled:()=>cancelled,commits:()=>commits};
 }
@@ -32,12 +32,12 @@ test('a cross-page preview commits the target page and preserves free horizontal
 });
 
 
-test('horizontal and vertical handles change only their own axis at any zoom',()=>{
+test('midpoint handles use their respective pointer axis to scale both dimensions at page zoom',()=>{
  for(const axis of ['x','y']){
-  const h=setup(true,axis);h.send('pointerdown');h.send('pointermove',50,30);h.send('pointerup',50,30);
-  assert.equal(h.item.width,axis==='x'?420:320);
-  assert.equal(h.item.height,axis==='y'?220:160);
-  assert.equal(h.item.wrapWidth,320);assert.equal(h.item.manualSize,true);
+  const h=setup(true,axis);h.send('pointerdown');const x=axis==='x'?-40:200,y=axis==='y'?-20:200;
+  h.send('pointermove',x,y);assert.equal(h.item.width,320);h.send('pointerup',x,y);
+  assert.deepEqual([h.item.x,h.item.y,h.item.width,h.item.height,h.item.wrapWidth,h.item.boxScale,h.item.flowHeight],[20,20,240,120,320,.75,120]);
+  assert.equal(h.item.manualSize,undefined);
  }
 });
 

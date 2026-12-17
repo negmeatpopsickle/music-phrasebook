@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {freshSong} from '../dist/notebook.js';
-import {ensurePracticeLayout,addPracticeText,resizePracticeItem,setPracticeHeading,movePracticeItem,PRACTICE_TEXT_MIN_Y} from '../dist/practice-layout.js';
+import {ensurePracticeLayout,addPracticeText,resizePracticeItem,scalePracticeItem,setPracticeHeading,movePracticeItem,PRACTICE_TEXT_MIN_Y} from '../dist/practice-layout.js';
 import {pageLayout,PAGE_CONTENT_TOP} from '../dist/page-layout.js';
 import {exportPDF} from '../dist/pdf.js';
 
@@ -19,6 +19,10 @@ test('PDF export places fitted music and printable text in the same page coordin
   const overlay=calls.find(c=>c[0]==='text'&&c[1]==='Chorus twice');assert.ok(overlay);assert.ok(calls.indexOf(overlay)>calls.indexOf(music));assert.equal(overlay[2],113);
   assert.ok(!calls.some(c=>c[0]==='text'&&/Resize|Remove from page|Add phrase/.test(c[1])));
   assert.ok(calls.some(c=>c[0]==='text'&&c[1]==='Print rehearsal'));
+  scalePracticeItem(box,'x',-80);calls.length=0;await exportPDF(s);
+  const scaled=pageLayout(s)[0].pieces[0];assert.equal(scaled.headerHeight,17.5);
+  assert.deepEqual(calls.find(c=>c[0]==='music').slice(1),[87-11.5,PAGE_CONTENT_TOP+70+17.5-6,scaled.notationWidth,scaled.notationHeight*scaled.scale]);
+  assert.ok(calls.some(c=>JSON.stringify(c)===JSON.stringify(['clip-rect',87,PAGE_CONTENT_TOP+70,80,45])));
   s.composer='Test composer';for(const field of ['title','composer','key','tempo'])setPracticeHeading(s,field,false);
   movePracticeItem(text,0,PRACTICE_TEXT_MIN_Y);text.text='Replacement heading';calls.length=0;
   await exportPDF(s);
