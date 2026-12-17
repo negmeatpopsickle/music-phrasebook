@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {freshSong,hasContent} from '../dist/notebook.js';
 import {makePhrase,validateSong,spell,geometry} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
-import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,practicePlaybackSelection,initialPracticeSelection,practiceZoom,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,scalePracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
+import {ensurePracticeLayout,lockPracticeOrder,fitPracticeItem,tidyPracticePhrases,PRACTICE_HEIGHT,practiceSource,practiceSequence,practicePlaybackSelection,initialPracticeSelection,practiceZoom,practiceFitMode,addPracticePhrase,addPracticeText,removePracticeItem,movePracticeItem,resizePracticeItem,resizePracticeEdge,reflowPracticeItem,scalePracticeItem,wrapPracticeText} from '../dist/practice-layout.js';
 import {pageLayout,pagePhraseSVG} from '../dist/page-layout.js';
 import {playbackPlan,playbackFrame} from '../dist/playback-state.js';
 const add=(p,s,at,length=1,n=60)=>insertEvent(p,s,cursorAt(at,s),[spell(n,s.key)],length).id;
@@ -296,4 +296,15 @@ test('scaling an automatic phrase keeps its first visible systems and all contin
  assert.deepEqual(after[0].spec.geometry,before[0].spec.geometry);
  assert.deepEqual(after.flatMap(piece=>piece.spec.geometry.rows.slice(piece.rowStart,piece.rowEnd).flatMap(r=>r.bars.map(b=>b.bar))),Array.from({length:32},(_,i)=>i));
  validateSong(JSON.parse(JSON.stringify(s)));
+});
+
+
+test('automatic practice zoom fits phone width in either orientation and keeps half-page height on wider devices',()=>{
+ for(const [w,h,touch] of [[393,780,true],[360,740,true],[844,390,true],[700,900,false]]){
+  assert.equal(practiceFitMode('auto',w,h,touch),'width');
+  assert.ok(Math.abs(794*practiceZoom(w-8,h,practiceFitMode('auto',w,h,touch))-(w-8))<.001);
+ }
+ assert.equal(practiceFitMode('auto',1440,900,false),'half');
+ assert.equal(practiceFitMode('auto',1180,720,true),'half');
+ assert.equal(practiceFitMode('page',390,800,true),'page');assert.equal(practiceFitMode('width',1440,900,false),'width');
 });
