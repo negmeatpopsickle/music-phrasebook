@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {controlMode,workspaceView,pianoKeyHeight,pianoKeyWidth,keyboardAction} from '../dist/controls.js';
+import {controlMode,workspaceView,rememberWorkspaceView,pianoKeyHeight,pianoKeyWidth,keyboardAction} from '../dist/controls.js';
 import {pianoViewport} from '../dist/piano-range.js';
 const key=(key,flags={},context={})=>keyboardAction({key,...flags},context);
 test('new controls start compact with explicit expanded access and bound piano height to usable score space',()=>{
@@ -65,4 +65,14 @@ test('compact note entry exposes only whole, half and quarter lengths through sh
 
 test('both Compact and Expanded can open the editor or A4 practice workspace',()=>{
  for(const mode of [undefined,'compact','expanded'])for(const request of ['create','arrange'])assert.equal(workspaceView(mode,request),request);
+});
+
+
+test('last workspace is stored per notebook, independent of Compact and Expanded',()=>{
+ const first={preferences:{controlsMode:'compact'}},second={preferences:{controlsMode:'expanded'}};
+ assert.equal(rememberWorkspaceView(first,'arrange'),'arrange');
+ const restored=JSON.parse(JSON.stringify(first));assert.equal(workspaceView(restored.preferences.controlsMode,restored.preferences.workspaceView),'arrange');
+ assert.equal(workspaceView(second.preferences.controlsMode,second.preferences.workspaceView),'create');
+ rememberWorkspaceView(first,'create');assert.deepEqual(first.preferences,{controlsMode:'compact',workspaceView:'create'});
+ assert.equal(rememberWorkspaceView(second,'invalid'),'create');
 });
