@@ -1,5 +1,6 @@
 import {practiceSource,practiceMetrics,PRACTICE_HEIGHT,PRACTICE_TOP,practiceHeadingVisibility} from './practice-layout.js';
 import {geometry,phraseSVG,keyLabel} from './music.js';
+import {barLyric,phraseLyricsVisible} from './bar-lyrics.js';
 export const PAGE_CONTENT_HEIGHT=PRACTICE_HEIGHT;
 export const PAGE_CONTENT_TOP=PRACTICE_TOP;
 export const PAGE_CONTENT_LEFT=47;
@@ -22,15 +23,19 @@ export function pagePhraseSVG(piece,s){
  const spec=piece.spec||pageNotation(piece.phrase,piece.score||s);
  return phraseSVG(spec.phrase,piece.score||s,null,null,{...spec.options,rowStart:piece.rowStart,rowEnd:piece.rowEnd});
 }
-export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-box.y){
+export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-box.y,cachedSpec=null){
  const source=practiceSource(box,song);if(!source)return null;
- const {phrase:p,score}=source,spec=pageNotation(p,score),g=spec.geometry,scale=spec.scale;
+ const {phrase:p,score}=source,spec=cachedSpec||pageNotation(p,score),g=spec.geometry,scale=spec.scale;
  const start=g.rows[rowStart];if(!start)return null;
  // A manually sized box is a viewport onto the original engraving, not a
  // wrapping request. Cropped systems are not emitted again on later sheets.
  if(box.manualSize){
-  const displayBox={...box},rowEnd=g.rows.length,notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y;
-  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,continuation:false,cropped:true,cropX:box.cropX??0,cropY:box.cropY??0};
+  const displayBox={...box},rowEnd=g.rows.length,last=g.rows[rowEnd-1],notationHeight=last.y+last.height-start.y;
+  // The engraving includes blank bottom padding. Do not flag a crop of that
+  // padding alone; retain allowance for ties, staccato and lyric descenders.
+  const lyrics=phraseLyricsVisible(p)&&last.bars.some(b=>barLyric(p,b.bar).trim()),padding=last.reminderLines.length?16:g.staves===2?24:lyrics?20:48;
+  const cropY=box.cropY??0,hiddenBelow=(notationHeight-padding)*scale-cropY>box.height-CARD_HEADER_HEIGHT+.5;
+  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,continuation:false,cropped:true,cropX:box.cropX??0,cropY,hiddenBelow};
  }
  // A box can continue on another sheet; spacing never rescales the symbols.
  if(rowStart===0)capacity=Math.min(capacity,box.flowHeight??capacity);
