@@ -1250,12 +1250,9 @@
 #papers .paper-heading h2{margin-bottom:4px}
 #papers .paper-heading{max-height:68px;pointer-events:none}
 #papers .practice-phrase{overflow:hidden}
- .practice-phrase>.card-header{height:calc(35px * var(--practice-box-scale,1));padding-inline:calc(8px * var(--practice-box-scale,1));gap:calc(5px * var(--practice-box-scale,1))}
-@media print{.practice-phrase .card-title{font-size:calc(10px * var(--practice-box-scale,1))}}
+ .practice-phrase>.card-header{height:calc(35px * var(--practice-box-scale-y,1));padding:0;display:block;position:relative;overflow:hidden}
+ .practice-card-heading{display:flex;align-items:center;width:calc(100% / var(--practice-box-scale-x,1));height:35px;padding:0 8px;gap:5px;transform:scale(var(--practice-box-scale-x,1),var(--practice-box-scale-y,1));transform-origin:top left;box-sizing:border-box}
 @media screen{
- .practice-phrase .card-title{font-size:calc(12px * var(--practice-box-scale,1))}
- .practice-phrase .card-play{width:calc(28px * var(--practice-box-scale,1));height:calc(28px * var(--practice-box-scale,1));min-height:calc(28px * var(--practice-box-scale,1));padding:calc(5px * var(--practice-box-scale,1))}
- .practice-phrase .card-play svg{width:calc(16px * var(--practice-box-scale,1));height:calc(16px * var(--practice-box-scale,1))}
 
  #papers .paper::before,#papers .paper::after{content:'';position:absolute;left:47px;right:47px;height:1px;background:#d7d9d7;z-index:1;pointer-events:none}
  #papers .paper::before{top:112px}
@@ -1276,7 +1273,7 @@
 @media screen and (any-pointer:coarse){#papers .layout-resize-flow,#papers .practice-phrase.active .layout-resize-flow{width:44px;height:44px;min-height:44px}#papers .layout-resize-scale-x,#papers .practice-phrase.active .layout-resize-scale-x{width:32px;height:44px;min-height:0}#papers .layout-resize-scale-y,#papers .practice-phrase.active .layout-resize-scale-y{width:44px;height:32px;min-height:32px}}
 
 /* Text formatting shares the fixed practice tools row, with no inspector. */
-#papers .practice-engraving{transform-origin:top left}
+.practice-engraving{transform-origin:top left}
 @media screen and (max-width:850px){
  #arrangement #layout-size::-webkit-inner-spin-button,#arrangement #layout-size::-webkit-outer-spin-button{appearance:none;margin:0}
  body.arrange-view #arrangement{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
@@ -1287,7 +1284,7 @@
 @media screen{
  #arrangement .practice-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:14px;min-width:0;padding:6px;overflow:visible}
  #arrangement .practice-edit-controls,#arrangement .practice-tool-group,#arrangement .practice-zoom-controls{display:flex;align-items:center;min-width:0;flex-wrap:nowrap}
- #arrangement .practice-edit-controls{gap:18px;flex:none}
+ #arrangement .practice-edit-controls{gap:clamp(12px,2vw,32px);flex:1;justify-content:space-evenly}
  #arrangement .practice-tool-group{gap:3px;flex:none}
  #arrangement .practice-tool-group>button,#arrangement :is(#layout-spacing-menu,#layout-heading-menu)>summary{flex:none;width:36px;height:36px;min-height:36px;padding:7px;display:inline-flex;align-items:center;justify-content:center}
  #arrangement .practice-toolbar svg{width:20px;height:20px;flex:none}
@@ -1311,7 +1308,7 @@
 }
 @media screen and (max-width:950px){
  #arrangement .practice-toolbar{gap:0;padding:4px}
- #arrangement .practice-edit-controls{flex:1;justify-content:flex-start;gap:clamp(5px,1.6vw,12px);--practice-icon-width:clamp(21px,5.7vw,34px)}
+ #arrangement .practice-edit-controls{flex:1;justify-content:space-evenly;gap:clamp(5px,1.6vw,12px);--practice-icon-width:clamp(21px,5.7vw,34px)}
  #arrangement .practice-tool-group{gap:2px}
  #arrangement .practice-tool-group>button,#arrangement :is(#layout-spacing-menu,#layout-heading-menu)>summary{width:var(--practice-icon-width);height:34px;min-height:34px;padding:2px}
  #arrangement .practice-toolbar svg{width:clamp(17px,4.7vw,20px);height:clamp(17px,4.7vw,20px);aspect-ratio:1}
