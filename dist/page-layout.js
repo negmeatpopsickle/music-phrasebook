@@ -1,10 +1,10 @@
-import {practiceSource,practiceMetrics,PRACTICE_HEIGHT,PRACTICE_TOP,practiceHeadingVisibility} from './practice-layout.js';
+import {practiceSource,practiceMetrics,practiceBoxScale,PRACTICE_HEADER_HEIGHT,PRACTICE_HEIGHT,PRACTICE_TOP,practiceHeadingVisibility} from './practice-layout.js';
 import {geometry,phraseSVG,keyLabel} from './music.js';
 import {barLyric,phraseLyricsVisible} from './bar-lyrics.js';
 export const PAGE_CONTENT_HEIGHT=PRACTICE_HEIGHT;
 export const PAGE_CONTENT_TOP=PRACTICE_TOP;
 export const PAGE_CONTENT_LEFT=47;
-export const CARD_HEADER_HEIGHT=35;
+export const CARD_HEADER_HEIGHT=PRACTICE_HEADER_HEIGHT;
 export function practiceHeading(song){
  const show=practiceHeadingVisibility(song);
  return {title:show.title?(song.title||'Untitled song'):null,composer:show.composer?song.composer:null,key:show.key?keyLabel(song.key)+' · '+song.time.join('/'):null,tempo:show.tempo?'♩ = '+song.tempo:null};
@@ -25,7 +25,7 @@ export function pagePhraseSVG(piece,s){
 }
 export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-box.y,cachedSpec=null){
  const source=practiceSource(box,song);if(!source)return null;
- const {phrase:p,score}=source,spec=cachedSpec||pageNotation(p,score),g=spec.geometry,scale=spec.scale;
+ const {phrase:p,score}=source,spec=cachedSpec||pageNotation(p,score),g=spec.geometry,boxScale=practiceBoxScale(box),scale=spec.scale*boxScale,headerHeight=CARD_HEADER_HEIGHT*boxScale;
  const start=g.rows[rowStart];if(!start)return null;
  // A manually sized box is a viewport onto the original engraving, not a
  // wrapping request. Cropped systems are not emitted again on later sheets.
@@ -34,16 +34,16 @@ export function practicePiece(box,song,rowStart=0,capacity=PAGE_CONTENT_HEIGHT-b
   // The engraving includes blank bottom padding. Do not flag a crop of that
   // padding alone; retain allowance for ties, staccato and lyric descenders.
   const lyrics=phraseLyricsVisible(p)&&last.bars.some(b=>barLyric(p,b.bar).trim()),padding=last.reminderLines.length?16:g.staves===2?24:lyrics?20:48;
-  const cropY=box.cropY??0,hiddenBelow=(notationHeight-padding)*scale-cropY>box.height-CARD_HEADER_HEIGHT+.5;
-  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,continuation:false,cropped:true,cropX:box.cropX??0,cropY,hiddenBelow};
+  const cropY=box.cropY??0,hiddenBelow=(notationHeight-padding)*scale-cropY>box.height-headerHeight+.5*boxScale;
+  return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:box.x,y:box.y,width:box.width,height:box.height,notationWidth:g.width*scale,notationHeight,scale,boxScale,headerHeight,continuation:false,cropped:true,cropX:box.cropX??0,cropY,hiddenBelow};
  }
  // A box can continue on another sheet; spacing never rescales the symbols.
  if(rowStart===0)capacity=Math.min(capacity,box.flowHeight??capacity);
  let rowEnd=rowStart+1;
- while(rowEnd<g.rows.length&&CARD_HEADER_HEIGHT+(g.rows[rowEnd].y+g.rows[rowEnd].height-start.y)*scale<=capacity+.001)rowEnd++;
- const notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y,height=CARD_HEADER_HEIGHT+notationHeight*scale;
- const displayBox={...box,width:Math.max(160,g.width*scale),height,y:Math.min(box.y,PAGE_CONTENT_HEIGHT-height)};
- return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:displayBox.x,y:displayBox.y,width:displayBox.width,height,notationWidth:g.width*scale,notationHeight,scale,continuation:rowStart>0};
+ while(rowEnd<g.rows.length&&headerHeight+(g.rows[rowEnd].y+g.rows[rowEnd].height-start.y)*scale<=capacity+.001)rowEnd++;
+ const notationHeight=g.rows[rowEnd-1].y+g.rows[rowEnd-1].height-start.y,height=headerHeight+notationHeight*scale;
+ const displayBox={...box,width:Math.max(160*boxScale,g.width*scale),height,y:Math.min(box.y,PAGE_CONTENT_HEIGHT-height)};
+ return {phrase:p,score,spec,box:displayBox,sourceBoxId:box.id,practice:true,rowStart,rowEnd,x:displayBox.x,y:displayBox.y,width:displayBox.width,height,notationWidth:g.width*scale,notationHeight,scale,boxScale,headerHeight,continuation:rowStart>0};
 }
 function practicePages(song){
  const layout=song.practiceLayout,pages=Array.from({length:layout.pages},(_,logical)=>({logical,texts:layout.items.filter(i=>i.type==='text'&&i.page===logical),pieces:[]})),continuations=[];
@@ -55,12 +55,12 @@ function practicePages(song){
   while(start<rows){
    if(!pages[page])pages[page]={logical:page,texts:[],pieces:[]};
    const occupied=pages[page].pieces.filter(p=>p.x<box.x+box.width&&p.x+p.width>box.x).sort((a,b)=>a.y-b.y);
-   const row=practicePiece(box,song,start,PAGE_CONTENT_HEIGHT),minimum=35+(row.spec.geometry.rows[start].height)*row.scale;let y=0;
+   const row=practicePiece(box,song,start,PAGE_CONTENT_HEIGHT),minimum=row.headerHeight+(row.spec.geometry.rows[start].height)*row.scale;let y=0;
    for(const p of occupied){if(y+minimum<=p.y)break;y=Math.max(y,p.y+p.height+18);}
    if(y+minimum>PAGE_CONTENT_HEIGHT){page++;continue;}
    const following=occupied.find(p=>p.y>y),capacity=(following?following.y-18:PAGE_CONTENT_HEIGHT)-y;
    const display={...box,id:box.id+'-continued-'+part,continuationOf:box.id,page,y,height:capacity},piece=practicePiece(display,song,start,capacity);
-   piece.sourceBoxId=box.id;piece.box.height=piece.height=35+piece.notationHeight*piece.scale;
+   piece.sourceBoxId=box.id;piece.box.height=piece.height=piece.headerHeight+piece.notationHeight*piece.scale;
    pages[page].pieces.push(piece);start=piece.rowEnd;page++;part++;
   }
  }
