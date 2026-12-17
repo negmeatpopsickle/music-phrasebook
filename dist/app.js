@@ -22,7 +22,7 @@ import {organiseWorkspace,mountPlayback,organisePiano,placeSelectionSound,reveal
 import {controlMode,workspaceView,rememberControlMode,pianoPanelSplit,pianoKeyWidth,keyboardAction,SHORTCUTS} from './controls.js';
 import {songOrder,playingSequence,movePhrase,duplicatePhrase,removePhrase} from './song-structure.js';
 import {validVoicing,captureVoicing,mergeVoicings,insertVoicing,pendingHandNotes} from './voicings.js';
-import {editorScoreFit,editorScrollTarget,editorNotationLayout,fitEditorPhraseSpacing} from './editor-layout.js';
+import {editorScoreFit,editorScrollTarget} from './editor-layout.js';
 import {watchEditorWidth,reflowLyricInputs} from './editor-viewport.js';
 import {barLyric,setBarLyric,lyricFit,lyricBoxes,phraseLyricsVisible} from './bar-lyrics.js';
 import {copyBarAfter,setRepeat,selectedBarRange} from './repeats.js';
@@ -35,7 +35,7 @@ import {noteSymbol} from './notation.js';
 import {ticks,TICKS,near,logicalEvent,insertEvent,resizeEvents,selectedItems,tripletEvents,tripletSelectionStatus,tieEvents,duplicateEvents,cursorAt,closeMeasureGaps,repairTieLinks} from './rhythm.js';
 import {icon,iconButton,hydrateIcons} from './icons.js';
 import {chordInversions,canInvertSelection,editorPhrase,pianoContext,toggleChordPitch,pianoEditNotes,choosePianoNote,entryPitches,keyboardLabel,keyboardPitch} from './editor-view.js';
-import {durationInfo,KEYS,uid,midi,spell,pitchName,beats,makePhrase,recognise,transposed,validateSong,esc,geometry,phraseSVG,rebar,positionAt,pointToNote,keyLabel,removeBar} from './music.js';
+import {durationInfo,KEYS,uid,midi,spell,pitchName,beats,makePhrase,recognise,transposed,validateSong,esc,geometry,phraseSVG,rebar,positionAt,pointToNote,keyLabel,removeBar,fitPhraseSpacing} from './music.js';
 import {audition,stop,playback,setPlaybackTempo} from './audio.js';
 import {download,exportPDF,safeName,cardHeight} from './pdf.js';
 import {pageLayout,pagePhraseSVG,practicePiece,practiceHeading} from './page-layout.js';
@@ -185,16 +185,7 @@ function displayPhrase(p=phrase()){
  if(explorerSession?.target&&explorerSession.phrase===p.id){source=structuredClone(p);const ids=explorerSession.targets?.length?explorerSession.targets:[explorerSession.target],ties=new Set(source.events.filter(e=>ids.includes(e.id)).map(e=>e.tieGroup).filter(Boolean));source.events=source.events.filter(e=>!ids.includes(e.id));for(const e of source.events)if(ties.has(e.tieGroup)){delete e.tieGroup;e.tieFrom=false;e.tieTo=false;}}
  return editorPhrase(source,{song,pending:pianoNotes,pendingHands:pendingHands(),cursor,duration});
 }
-let editorLayout;
-const editingScoreText=()=>document.activeElement?.matches('[data-bar-lyric],#chord-name');
-function layoutEditor(dp,pane=$('.editor-stave-wrap')){
- const width=pane?.clientWidth||editorWidth()+48;
- // A touch keyboard opening must not rewrap the system beneath its text field.
- const height=editingScoreText()&&editorLayout?.phrase===dp.id&&editorLayout.paneWidth===width?editorLayout.paneHeight:pane?.clientHeight||0;
- editorLayout=editorNotationLayout(dp,song,width,height);
- return editorLayout.g;
-}
-function editorGeometry(p=phrase()){return editorLayout?.phrase===p.id?editorLayout.g:editorNotationLayout(displayPhrase(p),song,editorWidth()+48,0).g;}
+function editorGeometry(p=phrase()){return geometry(displayPhrase(p),song,{maxWidth:editorWidth(),editSignatures:true,proportional:true});}
 function currentBar(){return Math.min(phrase()?.bars-1||0,event()?.bar??cursor.bar);}
 function renderTools(){
   const roman=$('#roman-numeral-btn');roman.disabled=!romanTarget();roman.title=roman.disabled?'Select a named chord':'Add or edit a Roman numeral';
@@ -210,7 +201,7 @@ function renderEditor({follow=false}={}){
   if(!p){$('#editor-body').innerHTML='<div class="empty-editor">Start with a blank stave.<button id="editor-add">Create a phrase</button></div>';return;}
   const scroll=$('.keyboard-scroll')?.scrollLeft||0,initialRange=centerPiano;
   const toolbarScroll=$('.piano-toolbar-scroll')?.scrollLeft||0,noteRowScroll=$('.piano-note-row')?.scrollLeft||0;
-  let dp=displayPhrase(p),g=layoutEditor(dp,oldPane),e=event();
+  let dp=displayPhrase(p),g=editorGeometry(p),e=event();
   const editTarget=pianoEditTarget(),items=selectionItems(),canInvert=canInvertSelection(items,selected.pitch),labelTarget=chordLabelTarget(),multiple=items.length>1,mixed=items.some(i=>i.length!==items[0]?.length);
   let canTie=false;try{if(items.length){tieEvents(structuredClone(p),song,selectionIds(),WRITTEN);canTie=true;}}catch{}
   const canTriplet=!items.length||tripletSelectionStatus(p,song,selectionIds(),WRITTEN).ok;
@@ -220,7 +211,7 @@ function renderEditor({follow=false}={}){
   const context=pianoContext(p,{events:items.map(i=>i.event),pitch:selected.pitch,pending:pianoNotes,details:entryDetails,cursor});
   $('#phrase-options-content').replaceChildren();
   $('#editor-body').innerHTML=`
-  <div class="editor-stave-wrap" data-score-phrase="${esc(p.id)}" tabindex="0" aria-label="Score · scroll through your bars"><div class="score-canvas"><div class="editor-stave" style="width:${g.width}px;height:${g.height}px">${withBeatGuides(phraseSVG(dp,song,pianoNotes.length?{event:'piano-preview'}:notationSelection(),playing,editorLayout.options),g,dp,song,showBeatGuides)}${lyricsVisible?lyricInputs(g,p):''}</div><button id="score-add-bar" class="score-add-bar icon-button" aria-label="Add a bar at the end" title="Add a bar" ${p.bars>=32?'disabled':''}>${icon('plus')}</button><button id="score-remove-bar" class="score-remove-bar icon-button" aria-label="Delete last bar" title="Delete last bar (${p.bars}) · Undo restores it" ${p.bars<=1?'disabled':''}>${icon('minus')}</button></div></div>
+  <div class="editor-stave-wrap" data-score-phrase="${esc(p.id)}" tabindex="0" aria-label="Score · scroll through your bars"><div class="score-canvas"><div class="editor-stave" style="width:${g.width}px;height:${g.height}px">${withBeatGuides(phraseSVG(dp,song,pianoNotes.length?{event:'piano-preview'}:notationSelection(),playing,{maxWidth:editorWidth(),editSignatures:true,proportional:true}),g,dp,song,showBeatGuides)}${lyricsVisible?lyricInputs(g,p):''}</div><button id="score-add-bar" class="score-add-bar icon-button" aria-label="Add a bar at the end" title="Add a bar" ${p.bars>=32?'disabled':''}>${icon('plus')}</button><button id="score-remove-bar" class="score-remove-bar icon-button" aria-label="Delete last bar" title="Delete last bar (${p.bars}) · Undo restores it" ${p.bars<=1?'disabled':''}>${icon('minus')}</button></div></div>
 
   <div id="piano-resize" class="piano-resize" role="separator" aria-label="Resize piano" aria-orientation="horizontal" aria-valuemin="40" aria-valuemax="60" aria-valuenow="40" tabindex="0" title="Drag up for taller piano keys, down for more score"><span aria-hidden="true"></span></div>
   <section class="piano-section" aria-label="Piano keyboard"><div class="piano-entry-toolbar"><div class="piano-duration"><span>Note length</span><div class="duration-tools" role="group" aria-label="Note duration">${[[4,'Semibreve (whole)'],[2,'Minim (half)'],[1,'Crotchet (quarter)'],[.5,'Quaver (eighth)'],[.25,'Semiquaver (sixteenth)']].map(([v,label])=>`<button ${v<1?'data-expanded':''} data-duration="${v}" aria-label="${label} note" title="${label} note" aria-pressed="${!mixed&&durationInfo(duration).base===v}">${noteSymbol(v)}</button>`).join('')}<button id="dot-toggle" data-expanded aria-label="Dotted note" title="Dotted: adds half the note length" aria-pressed="${!mixed&&durationInfo(duration).dotted}" ${![4,2,1,.5,.25].includes(durationInfo(duration).base)?'disabled':''}>·</button><button id="staccato-toggle" data-expanded type="button" aria-label="Staccato" title="Staccato: shorten the sound without changing the note length" aria-pressed="${allStaccato}" ${canStaccato?'':'disabled'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><ellipse cx="10" cy="13" rx="4.3" ry="3" transform="rotate(-20 10 13)" fill="currentColor"/><path d="M14 12V3" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="20" r="1.7" fill="currentColor"/></svg></button>${iconButton('triplet-toggle','triplet',items.length?'Make a triplet from three selected notes':'Triplet: three notes in the time of two',`aria-pressed="${!mixed&&durationInfo(duration).triplet}" ${!canTriplet||![4,2,1,.5,.25].includes(durationInfo(duration).base)?'disabled':''}`)}${iconButton('tie-toggle','tie',items.length===1&&e?.tieGroup?'Remove tie':'Tie matching selected notes',`aria-pressed="${items.length===1&&Boolean(e?.tieGroup)}" ${canTie?'':'disabled'}`)}</div></div><button id="insert-rest" title="Add a rest using the chosen note length" aria-label="Add a rest" class="rest-button">𝄽</button><div class="edit-end-tools">${iconButton('clear-selection','close','Clear selection',items.length||labelTarget?'':'disabled')}${iconButton('copy-notes','copy','Copy selection (Ctrl/⌘ C)',`data-expanded ${items.length?'':'disabled'}`)}${iconButton('paste-notes','paste','Paste at cursor (Ctrl/⌘ V)',`data-expanded ${musicClipboard?'':'disabled'}`)}${iconButton('duplicate-note','duplicate','Duplicate selection (D)',`data-expanded ${items.length?'':'disabled'}`)}${iconButton('delete-note','trash',labelTarget?'Delete chord name':items.length?'Delete selection':'Delete empty bar',labelTarget||items.length||canDeleteBlankBar(p,selected.emptyBar??currentBar())?'':'disabled')}</div></div>
@@ -235,8 +226,7 @@ function renderEditor({follow=false}={}){
 let scoreObserver;
 function fitEditorScore(follow=false){
   const pane=$('.editor-stave-wrap'),stave=$('.editor-stave'),canvas=$('.score-canvas');if(!pane||!stave||!canvas||!pane.clientHeight||!phrase())return;
-  if(editorLayout?.paneWidth!==pane.clientWidth||(!editingScoreText()&&editorLayout?.paneHeight!==pane.clientHeight)){refreshStave();if(!follow)return;}
-  const g=editorGeometry(),bar=Math.min(phrase().bars-1,event()?.bar??cursor.bar),fit=editorScoreFit({...g,width:g.width+48},pane.clientWidth,pane.clientHeight,bar,editorLayout.scale);
+  const g=editorGeometry(),bar=Math.min(phrase().bars-1,event()?.bar??cursor.bar),fit=editorScoreFit({...g,width:g.width+48},pane.clientWidth,pane.clientHeight,bar);
   stave.style.transform=`scale(${fit.scale})`;stave.style.transformOrigin='top left';canvas.style.width=fit.width+'px';canvas.style.height=fit.height+'px';
   const row=g.rows.at(-1),last=row?.bars.at(-1);if(last){const right=(last.x+last.width)*fit.scale+6;for(const [id,top] of [['score-add-bar',row.staffTops[0]*fit.scale-16],['score-remove-bar',(row.staffTops.at(-1)+40)*fit.scale+4]]){const button=$('#'+id);if(button){button.style.left=right+'px';button.style.top=top+'px';if(id==='score-remove-bar')canvas.style.height=Math.max(fit.height,top+36)+'px';}}canvas.style.width=Math.max(fit.width,right+40)+'px';}
   if(follow&&!document.activeElement?.matches('[data-bar-lyric]'))pane.scrollTop=editorScrollTarget(fit,pane.clientHeight,pane.scrollTop,cursor.staff);
@@ -588,7 +578,7 @@ switch(b.id){case'invert-chord-down':invertSelectedChord(-1);break;case'invert-c
 $('#editor-body').addEventListener('toggle',e=>{if(!e.target.isConnected)return;if(e.target.matches('.phrase-more'))moreOpen=e.target.open;if(e.target.matches('.chord-builder')){builderOpen=e.target.open;if(!builderOpen){if(explorerSession){cancelExplorer();return;}const panel=e.target.querySelector('.explorer-panel');if(panel?.matches(':popover-open'))panel.hidePopover();}if(builderOpen&&!explorerSession)startExplorer();else if(builderOpen)positionExplorerPanel();}},true);
 let lyricEditTarget=null;
 function lyricInputs(g,p){return `<div class="stave-lyrics">${lyricBoxes(g,p).map(box=>`<input class="bar-lyric-input" data-bar-lyric="${box.bar}" aria-label="Lyrics for bar ${box.bar+1}" placeholder="Lyrics…" maxlength="2000" value="${esc(box.text)}" style="left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;font-size:${lyricFit(box.text,box.width-10).fontSize}px;letter-spacing:${lyricFit(box.text,box.width-10).spacing}px">`).join('')}</div>`;}
-function refreshStave(){playbackGeometry.clear();const p=phrase(),stave=$('.editor-stave');if(!p||!stave)return;const dp=displayPhrase(p),g=layoutEditor(dp);stave.style.width=g.width+'px';stave.style.height=g.height+'px';stave.querySelector('svg').outerHTML=withBeatGuides(phraseSVG(dp,song,pianoNotes.length?{event:'piano-preview'}:notationSelection(),playing,editorLayout.options),g,dp,song,showBeatGuides);reflowLyricInputs(stave,lyricBoxes(g,p));renderCursor();fitEditorScore();}
+function refreshStave(){playbackGeometry.clear();const p=phrase(),stave=$('.editor-stave');if(!p||!stave)return;const g=editorGeometry(p);stave.style.width=g.width+'px';stave.style.height=g.height+'px';stave.querySelector('svg').outerHTML=withBeatGuides(phraseSVG(displayPhrase(p),song,pianoNotes.length?{event:'piano-preview'}:notationSelection(),playing,{maxWidth:editorWidth(),editSignatures:true,proportional:true}),g,displayPhrase(p),song,showBeatGuides);reflowLyricInputs(stave,lyricBoxes(g,p));renderCursor();fitEditorScore();}
 $('#editor-body').addEventListener('input',e=>{
   const id=e.target.id,isBar=e.target.matches('[data-bar-lyric]');if(!isBar&&id!=='chord-name')return;
   const p=phrase(),n=event();if(!p)return;
@@ -598,7 +588,7 @@ $('#editor-body').addEventListener('input',e=>{
   else{writeChordName(n||selected.chord||cursor,e.target.value);}
   queueSave();renderPages();refreshStave();if(id==='chord-name'&&selected.chord){const button=$('#delete-note');button.disabled=!chordLabelTarget();button.setAttribute('aria-label','Delete chord name');button.title='Delete chord name';}renderHistory();
 });
-$('#editor-body').addEventListener('focusout',e=>{if(e.target.matches('[data-bar-lyric],#chord-name')){lyricEditTarget=null;requestAnimationFrame(()=>fitEditorScore());}});
+$('#editor-body').addEventListener('focusout',e=>{if(e.target.matches('[data-bar-lyric]'))lyricEditTarget=null;});
 document.addEventListener('change',e=>{let p=phrase(),v=e.target.value,id=e.target.id;if(!p)return;switch(id){case'chord-family':syncExplorerDraft();builderState.family=v;filterExplorer(explorerSession,v,builderState.includeInversions);builderState.family=explorerSession.state.family;loadExplorerDraft();break;case'chord-inversions':syncExplorerDraft();builderState.includeInversions=e.target.checked;filterExplorer(explorerSession,builderState.family,builderState.includeInversions);loadExplorerDraft();break;case'chord-root':builderState.root=Number(v);rebuildExplorer();break;case'chord-quality':builderState.quality=v;rebuildExplorer();break;case'chord-name':lyricEditTarget=null;break;case'phrase-bars':if(p.events.some(e=>e.bar>=Number(v))||p.chords.some(c=>c.bar>=Number(v))){toast('Remove the notes and chord labels in those bars first.');renderEditor();}else mutate(()=>p.bars=Number(v));break;case'phrase-clef':setClef(v);break;case'phrase-page':mutate(()=>{p.page=v==='new'?song.pages++:Number(v);activePage=p.page;});break;case'phrase-width':mutate(()=>{p.width=Number(v);p.x=Math.min(p.x,700-p.width);p.y=Math.max(0,Math.min(p.y,850-Math.min(850,cardHeight(p,song))));});break;}});
 function locationOnStave(evt,svg,p){const {x,y}=svgPoint(evt,svg),g=editorGeometry(p),loc=pointToNote(g,p,song,x,y,durationInfo(duration).triplet?durationInfo(duration).base*2/3:Math.min(durationInfo(duration).base,.5));return {bar:loc.bar,beat:loc.beat,staff:loc.staff,pitch:{step:loc.step,alter:0}};}
 let gesture=null;
@@ -716,7 +706,7 @@ document.addEventListener('copy',e=>{if(view!=='create'||typing(e.target)||!sele
 document.addEventListener('paste',e=>{if(view!=='create'||typing(e.target))return;clearTimeout(pasteTimer);const clip=parseMusicClipboard(e.clipboardData?.getData('text/plain'));if(clip){e.preventDefault();musicClipboard=clip;pasteAtCursor(clip);}});
 $('#note-spacing').addEventListener('input',e=>{if(!phrase())return;if(!spacingEdit){checkpoint();spacingEdit=true;}phrase().noteSpacing=Number(e.target.value)/100;changed();});
 $('#note-spacing').addEventListener('change',()=>{spacingEdit=false;});
-$('#fit-line').onclick=()=>{if(!phrase())return;mutate(()=>phrase().noteSpacing=fitEditorPhraseSpacing(phrase(),song,editorLayout.paneWidth,editorLayout.paneHeight));if(editorGeometry().rows.length>1)toast('This phrase is too long for one readable line. Try fewer bars per phrase.');};
+$('#fit-line').onclick=()=>{if(!phrase())return;mutate(()=>phrase().noteSpacing=fitPhraseSpacing(phrase(),song,editorWidth()));if(editorGeometry().rows.length>1)toast('This phrase is too long for one readable line. Try fewer bars per phrase.');};
 $('#reset-spacing').onclick=()=>{if(phrase())mutate(()=>delete phrase().noteSpacing);};
 // Close icon panels before the next action, without rerendering the clicked
 // control or interfering with text selection and native clipboard shortcuts.

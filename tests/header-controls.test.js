@@ -196,3 +196,14 @@ test('Roman numeral editing is in the existing stave menu, not a permanent toolb
  const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
  assert.match(app,/openRomanDialog\(romanAtElement\(roman\)\)/);
 });
+
+
+test('named users keep a full-width text greeting on desktop and tablets, not an icon-width summary',()=>{
+ const css=readFileSync(new URL('../dist/workspace.css',import.meta.url),'utf8');
+ assert.match(html,/<summary id="profile-picker" class="profile-trigger"/);
+ assert.doesNotMatch(html,/<summary id="profile-picker"[^>]*class="[^"]*icon-button/);
+ assert.doesNotMatch(css,/\.app-header nav>details>summary\{[^}]*width:/);
+ assert.match(css,/\.app-header nav>details>summary\.icon-button\{width:44px/);
+ assert.match(css,/\.profile-trigger\{display:flex;align-items:center;gap:3px;width:auto;min-width:0;max-width:100%;height:44px;min-height:44px;padding:0/);
+ assert.match(css,/@media screen and \(max-width:700px\)\{[^}]*\}\s*[^}]*\}\s*\.profile-welcome #profile-greeting\{display:none\}/);
+});
