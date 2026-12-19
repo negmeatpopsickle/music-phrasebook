@@ -1,4 +1,4 @@
-import {practiceSource,practiceMetrics,practiceBoxScale,PRACTICE_HEADER_HEIGHT,PRACTICE_HEIGHT,PRACTICE_TOP,practiceHeadingVisibility} from './practice-layout.js';
+import {practiceSource,practiceMetrics,practiceBoxScale,PRACTICE_HEADER_HEIGHT,PRACTICE_HEIGHT,PRACTICE_TOP,practiceHeadingVisibility,retirePracticeExcerpts} from './practice-layout.js';
 import {geometry,phraseSVG,keyLabel} from './music.js';
 import {barLyric,phraseLyricsVisible} from './bar-lyrics.js';
 export const PAGE_CONTENT_HEIGHT=PRACTICE_HEIGHT;
@@ -68,7 +68,7 @@ function practicePages(song){
 }
 // Every piece contains complete systems. Overflow continues on another A4 sheet.
 export function pageLayout(song){
-  if(song.practiceLayout)return practicePages(song);
+  if(song.practiceLayout){retirePracticeExcerpts(song);return practicePages(song);}
   const pages=[];
   for(let logical=0;logical<song.pages;logical++){
     const sheets=[{logical,pieces:[]}];

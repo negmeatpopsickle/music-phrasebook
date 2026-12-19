@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {freshSong,deleteNotebookSong,commitSongDeletion,restoreNotebookSong} from '../dist/notebook.js';
+import {freshSong,prepareReadableNotebook,deleteNotebookSong,commitSongDeletion,restoreNotebookSong} from '../dist/notebook.js';
 import {spell,midi,phraseSVG,validateSong} from '../dist/music.js';
 import {insertEvent,cursorAt} from '../dist/rhythm.js';
 import {ensurePracticeLayout,fitPracticeItem,practiceDropPosition,tidyPracticePhrases,PRACTICE_HEIGHT,addPracticePhrase,addPracticeText,resizePracticeItem} from '../dist/practice-layout.js';
@@ -18,8 +18,8 @@ test('legacy full-page phrase boxes shrink to their music, retain wrapping room,
 });
 test('Tidy fits two phrases and preserves overlays; a long phrase continues before the next phrase',()=>{
  const s=score(32),box=ensurePracticeLayout(s).items[0];Object.assign(box,{width:200,height:790});
- const second=addPracticePhrase(s,s,s.phrases[0]);second.ranges=[{from:0,to:0,align:'left',label:''}];
- const third=addPracticePhrase(s,s,s.phrases[0]);third.ranges=[{from:1,to:1,align:'left',label:''}];
+ const other=score(1),second=addPracticePhrase(s,other,other.phrases[0]);
+ const alternate=score(1),third=addPracticePhrase(s,alternate,alternate.phrases[0]);
  const overlay=addPracticeText(s,1);overlay.text='Keep this here';const original=structuredClone(overlay),music=structuredClone(s.phrases);
  tidyPracticePhrases(s);const pages=pageLayout(s),long=pages.flatMap(p=>p.pieces).filter(p=>p.sourceBoxId===box.id),next=s.practiceLayout.items.find(i=>i.id===second.id),last=s.practiceLayout.items.find(i=>i.id===third.id),lastLong=long.at(-1);
  assert.ok(long.length>1);assert.deepEqual(long.flatMap(p=>p.spec.geometry.rows.slice(p.rowStart,p.rowEnd).flatMap(r=>r.bars.map(b=>b.bar))),Array.from({length:32},(_,i)=>i));
@@ -31,12 +31,39 @@ test('a phrase can start low on a page, cross sheets, and move right using its a
  const moved=practiceDropPosition(box,{x:380,y:600},[{page:0,left:0,top:0,right:700,bottom:PRACTICE_HEIGHT}],1);fitPracticeItem(moved,s);Object.assign(box,moved);
  const pieces=pageLayout(s).flatMap(p=>p.pieces);assert.ok(box.x>0);assert.ok(box.y>400);assert.ok(pieces.length>1);for(const p of pieces)assert.ok(p.y+p.height<=PRACTICE_HEIGHT+.001);validateSong(s);
 });
-test('legacy saved bar excerpts remain readable without changing music or playback',()=>{
- const s=score(),box=ensurePracticeLayout(s).items[0],original=structuredClone(s.phrases[0]);box.ranges=[{from:0,to:7,align:'left',label:'1.'},{from:14,to:15,align:'right',label:'2.'}];fitPracticeItem(box,s);
- const piece=practicePiece(box,s),g=piece.spec.geometry,ending=g.rows.at(-1);
- assert.deepEqual(g.rows.flatMap(r=>r.bars.map(b=>b.bar)),[0,1,2,3,4,5,6,7,14,15]);assert.ok(ending.startX>0);assert.equal(ending.width,Math.max(...g.rows.map(r=>r.width)));
- const svg=phraseSVG(piece.spec.phrase,s,null,null,piece.spec.options);assert.match(svg,/>2\.<\/text>/);assert.deepEqual(s.phrases[0],original);validateSong(JSON.parse(JSON.stringify(s)));
- box.ranges[1].to=99;assert.throws(()=>validateSong(s),/excerpts/);
+test('old saved bar excerpts restore every bar in order without changing music or other page content',()=>{
+ const s=score(),box=ensurePracticeLayout(s).items[0],original=structuredClone(s.phrases[0]);
+ box.ranges=[{from:0,to:7,align:'left',label:'1.'},{from:14,to:15,align:'right',label:'2.'}];
+ Object.assign(box,{manualSize:true,cropY:20,wrapWidth:300,height:180,width:300});
+ const overlay=addPracticeText(s,0);overlay.text='Keep this annotation';const savedText=structuredClone(overlay);
+ const raw=JSON.parse(JSON.stringify(s)),db=prepareReadableNotebook({songs:{legacy:{song:raw,updated:1}},active:'legacy'}),restored=db.songs.legacy.song,migrated=restored.practiceLayout.items[0];
+ assert.equal(db.active,'legacy');assert.equal(db.unreadableSongs,undefined);
+ assert.ok(!Object.hasOwn(migrated,'ranges'));assert.ok(!migrated.manualSize);assert.equal(migrated.cropY,undefined);assert.equal(migrated.flowHeight,180);assert.equal(migrated.wrapWidth,300);
+ assert.deepEqual(restored.phrases[0],original);assert.deepEqual(restored.practiceLayout.items.find(i=>i.id===overlay.id),savedText);
+ const pieces=pageLayout(restored).flatMap(page=>page.pieces).filter(p=>p.sourceBoxId===box.id);
+ assert.ok(pieces.length>1);assert.deepEqual(pieces.flatMap(p=>p.spec.geometry.rows.slice(p.rowStart,p.rowEnd).flatMap(r=>r.bars.map(b=>b.bar))),Array.from({length:16},(_,i)=>i));
+ assert.ok(pieces.every(p=>p.spec.geometry.rows.every(r=>!r.caption&&!r.startX)));
+ assert.doesNotMatch(phraseSVG(pieces[0].spec.phrase,restored,null,null,pieces[0].spec.options),/>2\.<\/text>/);
+ const once=JSON.stringify(restored);validateSong(restored);assert.equal(JSON.stringify(restored),once);
+});
+
+test('obsolete or stale excerpt ranges cannot make a readable song fail validation',()=>{
+ const s=score(2),box=ensurePracticeLayout(s).items[0],music=structuredClone(s.phrases);
+ box.ranges=[{from:99,to:100,align:'right',label:'2.'}];validateSong(s);
+ assert.ok(!Object.hasOwn(box,'ranges'));assert.deepEqual(s.phrases,music);
+ assert.deepEqual(practicePiece(box,s).spec.geometry.rows.flatMap(r=>r.bars.map(b=>b.bar)),[0,1]);
+});
+
+test('copied phrases and separate editor phrases remain complete, even when old excerpts are loaded directly',()=>{
+ const s=score(4),source=score(3),box=ensurePracticeLayout(s).items[0],copy=addPracticePhrase(s,source,source.phrases[0]);
+ box.ranges=[{from:3,to:3,align:'right',label:'ending'}];copy.ranges=[{from:2,to:2,align:'right',label:'ending'}];
+ const before=structuredClone(copy.source);
+ const pieces=pageLayout(s).flatMap(p=>p.pieces);
+ for(const [item,count] of [[box,4],[copy,3]]){
+  assert.ok(!Object.hasOwn(item,'ranges'));
+  assert.deepEqual(pieces.filter(p=>p.sourceBoxId===item.id).flatMap(p=>p.spec.geometry.rows.slice(p.rowStart,p.rowEnd).flatMap(row=>row.bars.map(b=>b.bar))),Array.from({length:count},(_,i)=>i));
+ }
+ assert.deepEqual(copy.source,before);validateSong(s);
 });
 test('inversion moves the outside voice one octave, preserves accidentals, supports manual edits and rejects range overflow',()=>{
  const notes=[60,64,67].map(n=>spell(n));const up=rotateChord(notes,1);assert.deepEqual(up.map(midi),[64,67,72]);assert.deepEqual(rotateChord(up,-1),notes);

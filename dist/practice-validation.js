@@ -1,4 +1,4 @@
-import {PRACTICE_HEIGHT,PRACTICE_WIDTH,PRACTICE_TEXT_MIN_Y,PRACTICE_HEADING_FIELDS,PRACTICE_MIN_BOX_SCALE,PRACTICE_MAX_BOX_SCALE} from './practice-layout.js';
+import {PRACTICE_HEIGHT,PRACTICE_WIDTH,PRACTICE_TEXT_MIN_Y,PRACTICE_HEADING_FIELDS,PRACTICE_MIN_BOX_SCALE,PRACTICE_MAX_BOX_SCALE,retirePracticeExcerpts} from './practice-layout.js';
 // Old percentage sliders multiplied by .01, so 140% became 1.4000000000000001.
 const legacyMaximumSpacing=140*.01;
 export function hasLegacyPracticeSpacing(song){
@@ -23,13 +23,13 @@ export function validatePracticeLayout(song,validateSong){
    if(item.flowHeight!=null&&!number(item.flowHeight,90*y-.00001,PRACTICE_HEIGHT))throw Error('Invalid reflow height.');
    if(item.cropX!=null&&!number(item.cropX,-PRACTICE_WIDTH,PRACTICE_WIDTH)||item.cropY!=null&&!number(item.cropY,-PRACTICE_HEIGHT,PRACTICE_HEIGHT))throw Error('Invalid phrase crop offset.');
    if(item.wrapWidth!=null&&!number(item.wrapWidth,160-.00001,item.boxScale==null&&item.boxScaleX==null?700:PRACTICE_WIDTH/PRACTICE_MIN_BOX_SCALE+.00001))throw Error('Invalid wrapping width.');
-   const bars=item.source?.phrase.bars??song.phrases.find(p=>p.id===item.phraseId)?.bars;
-   if(item.ranges!=null&&(!Array.isArray(item.ranges)||!item.ranges.length||item.ranges.length>8||item.ranges.some(r=>!r||!Number.isInteger(r.from)||!Number.isInteger(r.to)||r.from<0||r.to<r.from||r.to>=bars||!['left','right'].includes(r.align)||typeof r.label!=='string'||r.label.length>40)))throw Error('Invalid practice bar excerpts.');
    if(item.source){const source=item.source;if(item.phraseId!=null||typeof source.title!=='string'||source.title.length>200)throw Error('Invalid copied phrase.');
     validateSong({format:'phrase-piano',version:1,title:source.title,composer:'',key:source.key,time:source.time,tempo:source.tempo,pages:30,phrases:[source.phrase]});
    }else if(!song.phrases.some(p=>p.id===item.phraseId))throw Error('A practice phrase is missing.');
   }
  }
+ // Migrate old display-only excerpts once all remaining song data validates.
+ retirePracticeExcerpts(song);
  // Only repair the exact old slider result, after the entire layout validates.
  for(const item of layout.items)if(item.type==='phrase'&&item.spacing===legacyMaximumSpacing)item.spacing=1.4;
 }

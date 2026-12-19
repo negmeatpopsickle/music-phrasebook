@@ -87,13 +87,8 @@ export function geometry(p,s,options={}){
   const maxWidth=Math.max(options.practiceSpacing?160:280,options.maxWidth||p.width||700),left=Math.max(71+Math.abs(KEYS[s.key]||0)*8,...(p.clef==='grand'?['treble','bass']:[p.clef]).map(c=>notationLead(c,s.key,s.time)));
   const {width:barWidth,labelWidth}=phraseSpacing(p,s,maxWidth,left,options);
   const staves=p.clef==='grand'?2:1,rows=[];let row={index:0,bars:[],width:left+12};
-  const ranges=options.barRanges?.length?options.barRanges:[{from:0,to:p.bars-1}];
-  for(const range of ranges){if(row.bars.length){rows.push(row);row={index:rows.length,bars:[],width:left+12};}row.align=range.align;row.caption=range.label;
-  for(let b=range.from;b<=range.to;b++){let metric=options.practiceSpacing?practiceBarMetrics(p,s,b,maxWidth-left-12):barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12,align:range.align};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
-  }
+  for(let b=0;b<p.bars;b++){let metric=options.practiceSpacing?practiceBarMetrics(p,s,b,maxWidth-left-12):barMetrics(p,s,b,barWidth,options);if(row.bars.length&&(options.barsPerLine?row.bars.length>=options.barsPerLine:row.width+metric.width+12>maxWidth)){rows.push(row);row={index:rows.length,bars:[],width:left+12};}metric.x=row.width-12;metric.row=row.index;row.bars.push(metric);row.width=metric.x+metric.width+12;}
   if(row.bars.length)rows.push(row);
-  const contentWidth=Math.max(...rows.map(r=>r.width),200);
-  for(const r of rows)if(r.align==='right'){const offset=contentWidth-r.width;r.startX=offset;for(const b of r.bars)b.x+=offset;r.width=contentWidth;}
   // Practice systems use the box width; their bar count still follows the
   // space needed by the music rather than a fixed bars-per-line setting.
   if(options.fillWidth)for(const r of rows){
@@ -140,10 +135,9 @@ export function phraseSVG(p,s,selected=null,play=null,options={}){
   try{p=withVisibleGaps(p,s);}catch{}
   const g=geometry(p,s,options),ctx=new ScoreContext(),drawn=new Map(),eventRows=new Map(),allBeams=[],allTuplets=[];
   for(const row of g.rows){
-    if(row.caption)ctx.out.push(`<text x="${15+(row.startX||0)}" y="${row.y+14}" font-family="Georgia, Times New Roman, serif" font-size="13" fill="#56645b">${esc(row.caption)}</text>`);
     const staves=[];
     for(let staff=0;staff<g.staves;staff++){
-      const y=row.staffTops[staff],clef=p.clef==='grand'?(staff?'bass':'treble'):p.clef,stave=staveAt(15+(row.startX||0),y,row.width-27-(row.startX||0),clef,s.key,s.time,row.index===0);staves.push(stave);
+      const y=row.staffTops[staff],clef=p.clef==='grand'?(staff?'bass':'treble'):p.clef,stave=staveAt(15,y,row.width-27,clef,s.key,s.time,row.index===0);staves.push(stave);
       stave.setEndBarType(row.bars.at(-1).bar===p.bars-1&&p.repeat?.end!==p.bars-1?VF.Barline.type.END:VF.Barline.type.SINGLE);stave.setContext(ctx).draw();
       if(options.editSignatures)for(const modifier of stave.getModifiers()){
         const category=modifier.getCategory(),kind=category==='KeySignature'?'key':category==='TimeSignature'?'time':null;if(!kind)continue;

@@ -4,8 +4,22 @@ export const PRACTICE_MIN_BOX_SCALE=.5,PRACTICE_MAX_BOX_SCALE=1,PRACTICE_HEADER_
 export const practiceBoxScale=(item,axis='x')=>(axis==='y'?item.boxScaleY:item.boxScaleX)??item.boxScale??1;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 
+// Retire the old excerpt display without losing any underlying music or
+// rejecting saved songs. Restore the complete phrase; keep the existing box's
+// footprint as its first-page height so extra systems can continue on later
+// pages rather than cover other deliberately positioned practice content.
+export function retirePracticeExcerpts(song){
+ for(const item of song.practiceLayout?.items||[]){
+  if(item?.type!=='phrase'||!Object.hasOwn(item,'ranges'))continue;
+  delete item.ranges;
+  delete item.manualSize;delete item.cropX;delete item.cropY;
+  item.flowHeight=Math.min(item.flowHeight??item.height,item.height);
+ }
+}
+
 export function ensurePracticeLayout(song,reflow=false){
  if(!song.practiceLayout)song.practiceLayout={version:1,pages:1,items:[],omitted:[],editorOrder:[]};
+ retirePracticeExcerpts(song);
  const layout=song.practiceLayout,order=song.phrases.map(p=>p.id),ids=new Set(order),automatic=Array.isArray(layout.editorOrder);
  layout.items=layout.items.filter(item=>item.type==='text'||item.source||ids.has(item.phraseId));layout.omitted=layout.omitted.filter(id=>ids.has(id));
  for(const p of song.phrases)if(!layout.omitted.includes(p.id)&&!layout.items.some(i=>i.type==='phrase'&&i.phraseId===p.id)){
@@ -14,7 +28,6 @@ export function ensurePracticeLayout(song,reflow=false){
   const item={id:uid(),type:'phrase',phraseId:p.id,page:0,x:0,y:0,width,height,musicSize:p.pageScale??1,spacing:p.pageSpacing??1,barsPerLine:0};
   if(!automatic)placeAtEnd(layout,item);layout.items.push(item);
  }
- for(const item of layout.items.filter(i=>i.type==='phrase'&&i.ranges)){const bars=item.source?.phrase.bars??song.phrases.find(p=>p.id===item.phraseId)?.bars;if(bars)item.ranges=item.ranges.map(r=>({...r,from:Math.min(r.from,bars-1),to:Math.min(r.to,bars-1)}));}
  if(automatic&&(reflow||JSON.stringify(layout.editorOrder)!==JSON.stringify(order))){
   const ordered=order.flatMap(id=>layout.items.filter(i=>i.type==='phrase'&&i.phraseId===id));
   // Generate positions from editor order before any practice formatting. Use
@@ -73,7 +86,7 @@ export const PRACTICE_NOTE_SCALE=.72;
 export function practiceMetrics(item,song){
  const source=practiceSource(item,song);if(!source)return null;
  const wrapWidth=item.wrapWidth??item.width/practiceBoxScale(item);
- const phrase={...source.phrase,noteSpacing:item.spacing},options={maxWidth:wrapWidth/PRACTICE_NOTE_SCALE,practiceSpacing:true,barRanges:item.ranges};
+ const phrase={...source.phrase,noteSpacing:item.spacing},options={maxWidth:wrapWidth/PRACTICE_NOTE_SCALE,practiceSpacing:true};
  const g=geometry(phrase,source.score,options),scale=Math.min(PRACTICE_NOTE_SCALE,wrapWidth/g.width);
  return {phrase,options,geometry:g,scale};
 }

@@ -765,7 +765,7 @@ const practicePreviewSpecs=new WeakMap();
 function previewPracticeItem(item,node=$(`[data-layout-item="${item.id}"]`)){
  if(!node)return;
  if(item.type==='text'){for(const text of node.querySelectorAll('.practice-text,.practice-text-print'))text.style.fontSize=item.fontSize+'px';return;}
- const key=JSON.stringify([item.wrapWidth??item.width/practiceBoxScale(item),item.spacing,item.ranges]),cached=practicePreviewSpecs.get(node);
+ const key=JSON.stringify([item.wrapWidth??item.width/practiceBoxScale(item),item.spacing]),cached=practicePreviewSpecs.get(node);
  const spec=cached?.key===key?cached.spec:null;fitPracticeItem(item,song,spec);
  // The node is replaced on a music edit. Height-only moves can reuse its
  // engraving measurements; the new clipping rectangle still follows the drag.
