@@ -51,6 +51,11 @@ export function initialPracticeSelection(song,currentId,editorPhraseId){
  return (phrases.find(i=>i.id===currentId)||phrases.find(i=>i.phraseId===editorPhraseId)||phrases.slice().sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x)[0])?.id??null;
 }
 // Fit uses available content dimensions; the same bounds apply to manual zoom.
+// A phone opens with the entire A4 width visible, including in landscape.
+export function practiceFitMode(mode,viewportWidth,viewportHeight,touch=false){
+ if(mode!=='auto')return mode;
+ return viewportWidth<=700||(touch&&viewportWidth<=1000&&viewportHeight<=500)?'width':'half';
+}
 export function practiceZoom(width,height,mode='page'){
  const w=width/794,h=height/1123;
  return clamp(mode==='half'?h*2:mode==='width'?w:Math.min(w,h),.25,2);
