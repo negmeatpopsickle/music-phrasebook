@@ -4,14 +4,15 @@ import {audition,stop,playback,setPlaybackTempo} from '../dist/audio.js';
 import {spell} from '../dist/music.js';
 import {freshSong} from '../dist/notebook.js';
 import {insertEvent,cursorAt,tieEvents} from '../dist/rhythm.js';
+import {prepareProfiles,activeProfile,addProfile,selectProfile} from '../dist/profiles.js';
 
 // Record scheduled piano voices without needing a sound device in Node.
 class AudioContext {
   static current;
-  constructor(){AudioContext.current=this;this.state='running';this.currentTime=0;this.sampleRate=48000;this.oscillators=[];this.waiters=[];}
-  createGain(){return {gain:{value:0,holds:[],targets:[],setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},cancelAndHoldAtTime(at){this.holds.push(at);},setTargetAtTime(value,at,rate){this.targets.push({value,at,rate});}},connect(){},disconnect(){}};}
+  constructor(){AudioContext.current=this;this.state='running';this.currentTime=0;this.sampleRate=48000;this.oscillators=[];this.gains=[];this.waiters=[];}
+  createGain(){const node={disconnected:false,gain:{value:0,holds:[],targets:[],setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},cancelAndHoldAtTime(at){this.holds.push(at);},setTargetAtTime(value,at,rate){this.targets.push({value,at,rate});}},connect(){},disconnect(){this.disconnected=true;}};this.gains.push(node);return node;}
   createOscillator(){const oscillator={frequency:{value:0},stops:[],connect(){},disconnect(){},start(at){this.startTime=at;},stop(at){this.stops.push(at);}};this.oscillators.push(oscillator);return oscillator;}
-  resume(){return new Promise(resolve=>this.waiters.push(resolve));}
+  resume(){return new Promise((resolve,reject)=>this.waiters.push({resolve,reject}));}
 }
 globalThis.window={AudioContext};
 
@@ -26,18 +27,23 @@ test('selection preview plays every chord pitch and replaces the previous sound 
 });
 test('stopping a pending audio preview prevents it sounding after the audio context resumes',async()=>{
   const ctx=AudioContext.current;ctx.state='suspended';const before=ctx.oscillators.length;
-  const pending=audition([spell(60)],{replace:true});stop();ctx.state='running';for(const resolve of ctx.waiters.splice(0))resolve();await pending;
+  const pending=audition([spell(60)],{replace:true});stop();ctx.state='running';for(const {resolve} of ctx.waiters.splice(0))resolve();await pending;
   assert.equal(ctx.oscillators.length,before);
 });
 
-test('audio and visual callbacks schedule both repeat passes and continue to the next phrase',async()=>{
+test('audio schedules only a short buffer and follows repeat passes into the next phrase',async()=>{
   const s=freshSong();s.tempo=60;const p=s.phrases[0];p.bars=3;p.repeat={start:1,end:1};for(let bar=0;bar<3;bar++)insertEvent(p,s,cursorAt(bar*4,s),[spell(60+bar)],1);
   const next=structuredClone(p);next.id='next';next.bars=1;delete next.repeat;next.events=next.events.filter(e=>e.bar===0);
-  const ctx=AudioContext.current,start=ctx.oscillators.length,scheduled=[],realTimeout=globalThis.setTimeout;globalThis.setTimeout=(fn,ms)=>{scheduled.push({fn,ms});return 0;};
-  try{await playback(s,[p,next],()=>{},()=>{});const attacks=ctx.oscillators.slice(start).filter((_,i)=>i%7===0);assert.deepEqual(attacks.map(o=>Number(o.startTime.toFixed(2))),[.08,4.08,8.08,12.08,16.08]);assert.deepEqual(scheduled.map(t=>Math.round(t.ms)),[80,4080,8080,12080,16080,20080]);}
-  finally{stop();globalThis.setTimeout=realTimeout;}
+  const ctx=AudioContext.current,start=ctx.oscillators.length;
+  await livePlayback(s,[p,next],({advance,pending,events,ended})=>{
+   assert.equal(ctx.oscillators.length-start,7);assert.equal(pending.size,1);
+   advance(16.08);
+   const attacks=ctx.oscillators.slice(start).filter((_,i)=>i%7===0);
+   assert.deepEqual(attacks.map(o=>Number(o.startTime.toFixed(2))),[.08,4.08,8.08,12.08,16.08]);
+   assert.deepEqual(events.map(e=>e.phrase),[p.id,p.id,p.id,p.id,next.id]);
+   assert.equal(ended(),0);advance(20.08);assert.equal(ended(),1);
+  });
 });
-
 
 test('muted automatic previews do not sound or interrupt existing voices; explicit Hear still works',async()=>{
   const ctx=AudioContext.current,before=ctx.oscillators.length;
@@ -72,8 +78,12 @@ async function livePlayback(song,phrases,run,range){
  globalThis.clearTimeout=id=>pending.delete(id);
  globalThis.requestAnimationFrame=fn=>{const id=++serial;frames.set(id,fn);return id;};globalThis.cancelAnimationFrame=id=>frames.delete(id);
  const advance=time=>{
+  for(;;){
+   const next=[...pending].sort((a,b)=>a[1].at-b[1].at)[0];
+   if(!next||next[1].at>time+1e-10)break;
+   ctx.currentTime=next[1].at;pending.delete(next[0]);next[1].fn();
+  }
   ctx.currentTime=time;
-  for(const [id,timer] of [...pending].sort((a,b)=>a[1].at-b[1].at))if(timer.at<=time+1e-10&&pending.has(id)){pending.delete(id);timer.fn();}
   const queued=[...frames.values()];frames.clear();queued.forEach(fn=>fn());
  };
  try{await playback(song,phrases,(phrase,id)=>events.push({phrase,id}),()=>ended++,{range,onFrame:frame=>visual.push(frame)});await run({ctx,advance,pending,events,visual,ended:()=>ended});}
@@ -120,9 +130,67 @@ test('repeat passes and following phrases retain their order after live tempo ch
  const before=AudioContext.current.oscillators.length;
  await livePlayback(s,[p,next],({ctx,advance,pending,events,ended})=>{
   advance(2.08);setPlaybackTempo(120);
-  const attacks=ctx.oscillators.slice(before+28).filter((_,i)=>i%7===0);
-  assert.deepEqual(attacks.map(o=>Number(o.startTime.toFixed(2))),[3.08,5.08,7.08]);
-  advance(7.08);assert.deepEqual(events.map(e=>e.phrase),[p.id,p.id,p.id,'next']);
+  advance(7.08);
+  const attacks=ctx.oscillators.slice(before+7).filter((_,i)=>i%7===0&&!ctx.oscillators[before+7+i].stops.includes(undefined));
+  assert.deepEqual(attacks.map(o=>Number(o.startTime.toFixed(2))),[3.08,5.08,7.08]);assert.deepEqual(events.map(e=>e.phrase),[p.id,p.id,p.id,'next']);
   const stale=[...pending.values()].map(t=>t.fn);stop();stale.forEach(fn=>fn());advance(20);assert.equal(ended(),0);assert.equal(setPlaybackTempo(80),false);
  });
+});
+
+test('finished or cancelled piano partials disconnect their shared gain',async()=>{
+ const ctx=AudioContext.current,offset=ctx.gains.length,first=ctx.oscillators.length;
+ await audition([spell(60)]);
+ const master=ctx.gains[offset],partials=ctx.oscillators.slice(first);
+ assert.equal(partials.length,7);assert.equal(master.disconnected,false);
+ stop();partials.slice(0,-1).forEach(o=>o.onended());assert.equal(master.disconnected,false);
+ partials.at(-1).onended();assert.equal(master.disconnected,true);
+ assert.ok(ctx.gains.slice(offset).every(node=>node.disconnected));
+});
+
+test('three profile notebooks play independently even if the previous Play was waiting for audio',async()=>{
+ const state=prepareProfiles(null),first=state.activeProfile,second=addProfile(state,'Second'),third=addProfile(state,'Third');
+ for(const [id,n] of [[first,60],[second,65],[third,72]]){
+  const book=selectProfile(state,id,()=>{}),song=freshSong();insertEvent(song.phrases[0],song,cursorAt(0,song),[spell(n)],1);book.songs.music={song};book.active='music';
+ }
+ const playBook=()=>{const {song}=activeProfile(state).notebook.songs.music;return playback(song,song.phrases,()=>{},()=>{});};
+ const ctx=AudioContext.current,before=ctx.oscillators.length;
+ ctx.state='suspended';const stale=playBook();
+ stop();selectProfile(state,second,()=>{});
+ ctx.state='running';await playBook();
+ ctx.waiters.shift().reject(Error('Old audio resume failed'));await stale;
+ assert.equal(ctx.oscillators.length-before,7);
+ assert.ok(Math.abs(ctx.oscillators[before].frequency.value-440*2**((65-69)/12))<.001);
+ stop();const cancelled=ctx.oscillators.slice(before);
+ selectProfile(state,first,()=>{});await playBook();
+ assert.ok(cancelled.every(o=>o.stops.includes(undefined)));
+ assert.ok(Math.abs(ctx.oscillators.at(-7).frequency.value-440*2**((60-69)/12))<.001);
+ stop();selectProfile(state,third,()=>{});await playBook();
+ assert.ok(Math.abs(ctx.oscillators.at(-7).frequency.value-440*2**((72-69)/12))<.001);
+ assert.equal(Object.keys(state.profiles).length,3);stop();
+});
+
+test('an interrupted context cancels playback without a false end or loop and the next Play resumes cleanly',async()=>{
+ const s=freshSong(),p=s.phrases[0],ctx=AudioContext.current;insertEvent(p,s,cursorAt(0,s),[spell(60)],4);
+ const original={setTimeout,clearTimeout};let step,ended=0,interrupted=0;
+ globalThis.setTimeout=fn=>{step=fn;return 1;};globalThis.clearTimeout=()=>{};
+ try{
+  await playback(s,[p],()=>{},()=>ended++,{onInterrupt:()=>interrupted++});
+  const old=step;ctx.state='interrupted';step();old();
+  assert.equal(ended,0);assert.equal(interrupted,1);assert.equal(setPlaybackTempo(90),false);
+  ctx.state='running';const first=ctx.oscillators.length;
+  await playback(s,[p],()=>{},()=>ended++);
+  assert.equal(ctx.oscillators.length-first,7);
+ }finally{stop();ctx.state='running';Object.assign(globalThis,original);}
+});
+
+test('a late scheduler callback does not end playback ahead of the audio clock',async()=>{
+ const s=freshSong(),ctx=AudioContext.current,p=s.phrases[0];s.tempo=60;
+ for(let beat=0;beat<4;beat++)insertEvent(p,s,cursorAt(beat,s),[spell(60+beat)],1);
+ const original={setTimeout,clearTimeout};let step,ended=0;
+ globalThis.setTimeout=fn=>{step=fn;return 1;};globalThis.clearTimeout=()=>{};
+ try{
+  ctx.currentTime=0;await playback(s,[p],()=>{},()=>ended++);
+  step();assert.equal(ended,0);ctx.currentTime=3.5;step();assert.equal(ended,0);
+  ctx.currentTime=4.08;step();assert.equal(ended,1);
+ }finally{stop();Object.assign(globalThis,original);}
 });

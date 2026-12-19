@@ -41,6 +41,7 @@ import {download,exportPDF,safeName,cardHeight} from './pdf.js';
 import {pageLayout,pagePhraseSVG,practicePiece,practiceHeading} from './page-layout.js';
 import {commitSongDeletion,restoreNotebookSong,freshSong,hasContent,prepareNotebook,prepareStarterDraft,recoverLearningDrafts,prepareReadableNotebook} from './notebook.js';
 const WRITTEN={written:true};
+let playbackRun=0;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const STORAGE='music-phrasebook-users-v1',LEGACY_STORAGE='phrase-piano-v1';let storageOK=true,savedNotebook=null,startupStorageError=false;
 try{const raw=localStorage.getItem(STORAGE)??localStorage.getItem(LEGACY_STORAGE);if(raw)savedNotebook=JSON.parse(raw);}catch{startupStorageError=true;}
@@ -341,7 +342,7 @@ function updateOverviewKeys(chosen=null){
  for(const key of $$('#piano [data-key]')){const n=Number(key.dataset.key);key.classList.toggle('chosen',selectedKeys.has(n));key.classList.toggle('sounding',sounding.has(n));key.classList.toggle('pressed',pressed.has(n));}
 }
 function renderPiano(){const target=pianoEditTarget(),chosen=target?pianoEditNotes(target.pitches,selected.pitch):pianoNotes;const kb=$('#piano');if(!kb)return;let white=WHITE_KEYS.map(n=>keyboardPitch(n,'C'));kb.innerHTML=white.map(p=>`<button class="piano-white ${midi(p)===60?'middle-c':''} ${chosen.some(n=>midi(n)===midi(p))?'chosen':''}" data-key="${midi(p)}" aria-label="Piano ${pitchName(p)}" aria-pressed="${chosen.some(n=>midi(n)===midi(p))}">${keyboardLabel(p)}${midi(p)===60?'<small>Middle C</small>':''}</button>`).join('');white.slice(0,-1).forEach((p,i)=>{if([0,1,3,4,5].includes(p.step%7)){let n=midi(p)+1;kb.insertAdjacentHTML('beforeend',`<button class="piano-black ${chosen.some(p=>midi(p)===n)?'chosen':''}" data-key="${n}" aria-label="Piano ${esc(pitchName(pianoPitch(n)))}" aria-pressed="${chosen.some(p=>midi(p)===n)}" style="left:calc(${(i+1)/white.length*100}% - var(--black-key-half,13px))">${esc(keyboardLabel(pianoPitch(n)))}</button>`);}});updateOverviewKeys(chosen.map(midi));}
-function selectPhrase(id){selected={phrase:id,event:null};cursor={bar:0,beat:0,staff:0};clearPianoDraft();activePage=phrase()?.page||0;setView('create');renderPages();renderList();renderEditor();}
+function selectPhrase(id){if(isPlaying)stopPlayback();selected={phrase:id,event:null};cursor={bar:0,beat:0,staff:0};clearPianoDraft();activePage=phrase()?.page||0;setView('create');renderPages();renderList();renderEditor();}
 function selectEvent(id,pitch=null,{add=false,range=false}={}){const p=phrase(),e=p?.events.find(e=>e.id===id);if(!e)return;let ids=selectionIds();const item=selectedItems(p,song,[id],WRITTEN)[0],canonical=item?.event.id||id;
   if(range&&event()&&event().staff===e.staff){const a=selectedItems(p,song,[event().id],WRITTEN)[0].at,b=item.at;ids=[...new Set([...ids,...selectedItems(p,song,p.events.map(n=>n.id),WRITTEN).filter(i=>i.event.staff===e.staff&&i.at>=Math.min(a,b)&&i.at<=Math.max(a,b)).map(i=>i.event.id)])];}
   else if(add){ids=ids.includes(canonical)?ids.filter(i=>i!==canonical):[...ids,canonical];}else ids=[canonical];
@@ -415,12 +416,12 @@ function renderPlaybackButton(){
  button.setAttribute('aria-pressed',String(isPlaying));button.setAttribute('aria-label',isPlaying?'Stop playback':'Play');button.title=isPlaying?'Stop playback (Space)':'Play selected music or from the cursor (Space)';syncPracticeTransport();
 
 }
-function stopPlayback(){stop();soundingPianoKeys=[];playbackGeometry.clear();$$('.sounding').forEach(el=>el.classList.remove('sounding'));$$('.playing-cursor').forEach(el=>el.remove());isPlaying=false;playing=null;renderPlaybackButton();updateOverviewKeys();}
+function stopPlayback(){playbackRun++;stop();soundingPianoKeys=[];playbackSources.clear();playbackGeometry.clear();$$('.sounding').forEach(el=>el.classList.remove('sounding'));$$('.playing-cursor').forEach(el=>el.remove());isPlaying=false;playing=null;renderPlaybackButton();updateOverviewKeys();}
 function showPlaybackFrame(frame){
- const previous=playing;playing=frame;const active=new Set(frame?.events||[]);
- if(previous?.phrase!==frame?.phrase||previous?.events?.join(',')!==frame?.events?.join(','))for(const el of $$('[data-phrase] [data-event]'))el.classList.toggle('sounding',el.closest('[data-phrase]').dataset.phrase===frame?.phrase&&active.has(el.dataset.event));
- if(!frame){soundingPianoKeys=[];updateOverviewKeys();$$('.playing-cursor').forEach(el=>el.remove());return;}
- const p=playbackSources.get(frame.phrase)||song.phrases.find(p=>p.id===frame.phrase);if(!p)return;soundingPianoKeys=p.events.filter(e=>active.has(e.id)).flatMap(e=>e.pitches.map(midi));updateOverviewKeys();const score=p.practiceScore?{...song,...p.practiceScore}:song;
+ const previous=playing;playing=frame;const active=new Set(frame?.events||[]),notesChanged=previous?.phrase!==frame?.phrase||previous?.events?.join(',')!==frame?.events?.join(',');
+ if(notesChanged)for(const el of $$('[data-phrase] [data-event]'))el.classList.toggle('sounding',el.closest('[data-phrase]').dataset.phrase===frame?.phrase&&active.has(el.dataset.event));
+ if(!frame){if(soundingPianoKeys.length){soundingPianoKeys=[];updateOverviewKeys();}$$('.playing-cursor').forEach(el=>el.remove());return;}
+ const p=playbackSources.get(frame.phrase)||song.phrases.find(p=>p.id===frame.phrase);if(!p)return;if(notesChanged){soundingPianoKeys=p.events.filter(e=>active.has(e.id)).flatMap(e=>e.pitches.map(midi));updateOverviewKeys();}const score=p.practiceScore?{...song,...p.practiceScore}:song;
  for(const svg of $$(`svg[data-phrase="${p.id}"]`)){
   const editor=!!svg.closest('.editor-stave'),key=p.id+(editor?':edit:'+editorWidth():':page');let g=playbackGeometry.get(key);if(!g){g=editor?editorGeometry(p):pageGeometry(p,song);playbackGeometry.set(key,g);}if(!g.rows.some(r=>r.bars.some(b=>b.bar===frame.bar))){svg.querySelector('.playing-cursor')?.remove();continue;}const pos=positionAt(g,p,score,frame.bar,frame.beat),top=pos.row.staffTops[0]-12,bottom=pos.row.staffTops.at(-1)+52;
   let line=svg.querySelector('.playing-cursor');if(!line){line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('class','playing-cursor');line.setAttribute('pointer-events','none');line.setAttribute('stroke','#c48435');line.setAttribute('stroke-width','2');svg.append(line);}
@@ -430,7 +431,10 @@ function showPlaybackFrame(frame){
 }
 async function playPhrases(phrases,range=null){
  if(!phrases.length){toast('Add a phrase first.');return;}stopPlayback();isPlaying=true;renderPlaybackButton();updateOverviewKeys();
- playbackSources=new Map(phrases.map(p=>[p.id,p]));const sequence=phrases;try{await playback(song,phrases,()=>{},()=>{if(loop&&isPlaying)playPhrases(sequence,range);else stopPlayback();},{range,onFrame:showPlaybackFrame});}catch{stopPlayback();toast('Audio could not start. Tap Play to try again.');}
+ const run=playbackRun;
+ playbackSources=new Map(phrases.map(p=>[p.id,p]));const sequence=phrases;
+ try{await playback(song,phrases,()=>{},()=>{if(run!==playbackRun)return;if(loop&&isPlaying)playPhrases(sequence,range);else stopPlayback();},{range,onFrame:frame=>{if(run===playbackRun)showPlaybackFrame(frame);},onInterrupt:()=>{if(run===playbackRun){stopPlayback();toast('Audio was interrupted. Tap Play to restart.');}}});}
+ catch{if(run===playbackRun){stopPlayback();toast('Audio could not start. Tap Play to try again.');}}
 }
 
 function openSong(id){clearTimeout(saveTimer);const next=readSavedSong(db,id,()=>save());if(!next)return false;clearPianoDraft();moreOpen=false;builderOpen=false;songId=id;song=next;selected={phrase:song.phrases[0]?.id,event:null};cursor={bar:0,beat:0,staff:0};undo=[];redo=[];layoutUndo=[];layoutRedo=[];selectedPractice=null;layoutControlEdit=null;textLayoutEdit=null;activePage=0;stopPlayback();renderDetails();changed();$('#songs-dialog').close();return true;}
@@ -518,6 +522,7 @@ function loadLocalUser(id){
  openActiveNotebook();
 }
 function openActiveNotebook(){
+ pressedPianoKeys.clear();loop=false;$('#loop-btn').setAttribute('aria-pressed','false');
  storedNotebook=JSON.stringify(activeProfile(profileStore).notebook);lastSaveError=null;
  db=prepareStarterDraft(prepareReadableNotebook(activeProfile(profileStore).notebook));activeProfile(profileStore).notebook=db;
  stopPlayback();musicClipboard=null;selectedPractice=null;textLayoutEdit=null;manualPageZoom=null;pageFitMode='half';lastPhraseTap=null;lyricEditTarget=null;spacingEdit=false;clearPianoDraft();moreOpen=builderOpen=false;
@@ -866,6 +871,9 @@ $('#phrase-list').addEventListener('keydown',e=>{if(e.key==='F2'){const button=e
 $('#editor-body').addEventListener('pointerdown',e=>{const key=e.target.closest('#piano [data-key]');if(!key)return;pressedPianoKeys.set(e.pointerId,Number(key.dataset.key));updateOverviewKeys();},true);
 for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>{if(pressedPianoKeys.delete(e.pointerId))updateOverviewKeys();});
 
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pressedPianoKeys.clear();stopPlayback();}});
+window.addEventListener('pagehide',()=>{pressedPianoKeys.clear();stopPlayback();});
 
 mountUpdateNotice({document,window,beforeReload:()=>{
  if(isPlaying)return 'Stop playback before refreshing.';
