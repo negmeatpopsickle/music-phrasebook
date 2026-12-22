@@ -1408,3 +1408,9 @@
  #roman-dialog #roman-value{font-size:20px;letter-spacing:0}
 }
 .profile-welcome:not([open])>.profile-picker-menu{display:none}
+
+/* Tap-to-toggle additive selection without changing the toolbar height. */
+@media screen {
+ body[data-controls]:not(.arrange-view) #editor #multi-select[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+ body[data-controls]:not(.arrange-view) #editor-body:has(#multi-select[aria-pressed=true]) .editor-stave :is(.note:not(.pending-note),.chord-label){cursor:crosshair}
+}
