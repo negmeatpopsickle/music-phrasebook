@@ -82,7 +82,7 @@ export function organisePiano(document){
  const rhythm=document.createElement('div');rhythm.className='expanded-duration-tools';
  rhythm.append(...middle.querySelectorAll('.duration-tools > [data-expanded],.duration-tools > #triplet-toggle,.duration-tools > #tie-toggle'));
  const actions=q('.piano-controls');actions.classList.add('piano-toolbar-actions');actions.setAttribute('role','group');actions.setAttribute('aria-label','Edit and sound');
- actions.append(q('#delete-note'),q('#selection-sound'));
+ actions.append(q('#multi-select'),q('#delete-note'),q('#selection-sound'));
  const edits=document.createElement('div');edits.className='expanded-edit-tools';edits.setAttribute('role','group');edits.setAttribute('aria-label','Copy, paste and duplicate');
  appendPresent(edits,q('#copy-notes'),q('#paste-notes'),q('#duplicate-note'));
  const advanced=document.createElement('div');advanced.className='piano-expanded-tools';advanced.setAttribute('data-reserve-expanded','');advanced.setAttribute('role','group');advanced.setAttribute('aria-label','Expanded piano controls');

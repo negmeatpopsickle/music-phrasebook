@@ -11,7 +11,7 @@ test('successful autosaves leave no label; saving failures remain visible',()=>{
 });
 test('piano controls contain adjacent copy, paste, duplicate and a rightmost sound toggle',()=>{
  const workspace=source('workspace.js'),app=source('app.js');
- assert.match(workspace,/actions\.append\(q\('#delete-note'\),q\('#selection-sound'\)\)/);
+ assert.match(workspace,/actions\.append\(q\('#multi-select'\),q\('#delete-note'\),q\('#selection-sound'\)\)/);
  assert.match(workspace,/q\('#copy-notes'\),q\('#paste-notes'\),q\('#duplicate-note'\)/);
  assert.doesNotMatch(app,/hear-piano|clear-piano/);
  assert.equal((app.match(/data-expanded data-chord-accidental=/g)||[]).length,2);
@@ -158,15 +158,18 @@ test('three groups keep their common control order and move existing advanced no
  assert.deepEqual(selectors(right),['.expanded-edit-tools','#piano-tools-toggle','Trash','Sound']);
 });
 
-test('the separate multi-select mode and its height-changing hint are removed',()=>{
- const app=source('app.js'),workspace=source('workspace.js');
- assert.doesNotMatch(app,/multiSelect|multi-select|finish-selecting|Selecting several|tripletAssist/);
- assert.doesNotMatch(workspace,/#multi-select/);
- assert.match(workspace,/appendPresent\(edits,q\('#copy-notes'\),q\('#paste-notes'\),q\('#duplicate-note'\)\)/);
- // Existing direct score-selection gestures still support ties, triplets and editing.
- assert.match(app,/add=e\.ctrlKey\|\|e\.metaKey\|\|e\.shiftKey,range=e\.shiftKey/);
+test('expanded multi-select toggles additive score selection without a height-changing hint',()=>{
+ const app=source('app.js'),workspace=source('workspace.js'),css=source('workspace.css');
+ assert.match(app,/iconButton\('multi-select','multi','Multi-select:/);
+ assert.match(app,/aria-pressed="\$\{Boolean\(selected\.multiSelect\)\}"/);
+ assert.match(app,/case'multi-select':selected\.multiSelect=!selected\.multiSelect/);
+ assert.match(workspace,/actions\.append\(q\('#multi-select'\),q\('#delete-note'\),q\('#selection-sound'\)\)/);
+ assert.match(css,/#multi-select\[aria-pressed=true\]\{background:var\(--green\)/);
+ assert.match(app,/add=selected\.multiSelect\|\|e\.ctrlKey\|\|e\.metaKey\|\|e\.shiftKey,range=e\.shiftKey/);
+ assert.match(app,/else if\(add\)\{ids=ids\.includes\(canonical\)\?ids\.filter/);
  assert.match(app,/if\(a\.ids\.length\)setSelection\(a\.ids\)/);
  assert.match(app,/if\(!status\.ok\)\{toast\(status\.message\);return;\}/);
+ assert.doesNotMatch(app,/finish-selecting|Selecting several|tripletAssist/);
 });
 
 test('the chord-name field uses Name only as a placeholder, retaining its accessible label and actual chord value',()=>{
@@ -229,14 +232,18 @@ test('mobile Compact omits the suggestion container and fits the shared controls
  }
 });
 
-test('the expanded lower row fits normal mobile widths with all note lengths, edit and sound controls',()=>{
+test('expanded note row includes multi-select with the existing narrow-phone scroll fallback',()=>{
  const css=source('workspace.css');
  assert.match(css,/\.piano-note-row\{[^}]*--piano-phone-icon-width:clamp\(20px,6\.1vw,32px\)/);
- // Three shared lengths, rest, six notation tools, trash and sound.
- // 36px Add, 3 middle gaps, 2 shared note gaps, 5 advanced gaps,
- // one action gap and a 4px gap between note and action groups.
- for(const viewport of [320,360,375,393,412,430,700]){
+ assert.match(css,/\.piano-note-row\{[^}]*overflow-x:auto/);
+ // Three shared lengths, rest, six notation tools, multi-select, trash and sound.
+ // 36px Add, 16px of gaps; the last controls can scroll on narrow phones.
+ for(const viewport of [393,412,430,700]){
   const available=viewport-28,icon=Math.max(20,Math.min(32,viewport*.061));
-  assert.ok(36+12*icon+15<=available,`expanded lower row would overflow at ${viewport}px`);
+  assert.ok(36+13*icon+16<=available,`expanded lower row would overflow at ${viewport}px`);
+ }
+ for(const viewport of [320,360,375]){
+  const available=viewport-28,icon=Math.max(20,Math.min(32,viewport*.061));
+  assert.ok(36+11*icon+15<=available,`multi-select should be reachable at ${viewport}px`);
  }
 });
